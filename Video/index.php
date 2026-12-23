@@ -1,5 +1,5 @@
 <?php require_once __DIR__.'/../Shared/authlib.php'; au_gate_page(); ?>
-<?php $v = max(@filemtime(__DIR__.'/../Shared/js/tagtypes.js'), bundle_mtime(__DIR__.'/app', 'js'), filemtime(__DIR__.'/style.css'), bundle_mtime(__DIR__.'/../Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/../Shared/js/hub', 'js')); ?>
+<?php $v = max(@filemtime(__DIR__.'/../Shared/js/tagtypes.js'), bundle_mtime(__DIR__.'/app', 'js'), bundle_mtime(__DIR__.'/style', 'css'), bundle_mtime(__DIR__.'/../Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/../Shared/js/hub', 'js')); ?>
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8">
@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="../Shared/css/collections.css?v=<?= @filemtime(__DIR__."/../Shared/css/collections.css") ?>">
 <script src="../Shared/js/collections.js?v=<?= @filemtime(__DIR__."/../Shared/js/collections.js") ?>"></script>
 <script src="../Shared/js/sync.js?v=<?= @filemtime(__DIR__."/../Shared/js/sync.js") ?>"></script>
-<link rel="stylesheet" href="style.css?v=<?= $v ?>">
+<link rel="stylesheet" href="style.php?v=<?= $v ?>">
 <link rel="stylesheet" href="../Shared/css/hub.php?v=<?= $v ?>"><link rel="stylesheet" href="../Shared/css/hbg.css?v=<?= @filemtime(__DIR__.'/../Shared/css/hbg.css') ?>"><script src="../Shared/js/hbg.js?v=<?= @filemtime(__DIR__.'/../Shared/js/hbg.js') ?>" defer></script><link rel="stylesheet" href="../Shared/css/tagtypes.css?v=<?= @filemtime(__DIR__."/../Shared/css/tagtypes.css") ?>"><link rel="stylesheet" href="../Shared/css/tags.css?v=<?= @filemtime(__DIR__."/../Shared/css/tags.css") ?>">
 <link rel="stylesheet" href="../Shared/css/fx.css?v=<?= @filemtime(__DIR__."/../Shared/css/fx.css") ?>"><script src="../Shared/js/fx.js?v=<?= @filemtime(__DIR__."/../Shared/js/fx.js") ?>" defer></script>
 </head><body>

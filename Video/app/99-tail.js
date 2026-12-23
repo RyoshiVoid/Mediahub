@@ -7,10 +7,20 @@ const SCN = new Map();   // video id -> {st: 'loading' | 'ready' | 'none', d: sp
 function sceneGet(id) {
   let o = SCN.get(id); if (o) return o.p;
   o = {st: 'loading'}; SCN.set(id, o); if (SCN.size > 80) SCN.delete(SCN.keys().next().value);
-  o.p = fetch('sprite.php?id=' + id).then(r => r.json()).then(d => new Promise(res => {
-    if (!d || !d.ok) { o.st = 'none'; return res(o); }
-    const im = new Image(); im.onload = () => { o.st = 'ready'; o.d = d; res(o); }; im.onerror = () => { o.st = 'none'; res(o); }; im.src = d.url;
-  })).catch(() => { o.st = 'none'; return o; });
+  o.p = (async () => {
+    let wasBusy = false;
+    for (let t = 0; t < 20; t++) {
+      let d = null; try { d = await (await fetch('sprite.php?id=' + id)).json(); } catch (e) {}
+      if (!d) break;
+      if (d.busy) { wasBusy = true; await new Promise(r => setTimeout(r, Math.min(3000, 500 + t * 200))); continue; }
+      if (!d.ok) break;
+      const ok = await new Promise(r => { const im = new Image(); im.onload = () => r(true); im.onerror = () => r(false); im.src = d.url; });
+      if (ok) { o.st = 'ready'; o.d = d; return o; }
+      break;
+    }
+    o.st = 'none'; if (wasBusy && SCN.get(id) === o) SCN.delete(id);   // busy for too long: let a later hover ask again
+    return o;
+  })();
   return o.p;
 }
 function stopPrev() {
@@ -35,20 +45,49 @@ function startPrev(th) {
 }
 /* Scene warm-up: when you stop for a moment, the scene pictures of the first cards on screen are made in the background, one after the other, so the hover is instant
    (the server makes each one with ffmpeg, once, then keeps it). Not on phones (no hover there), not while a video is open or with "Preview on hover" off.
-   localStorage key vwarm = 0 turns it off. */
+   Only while the page is idle and the visible thumbnails are done, so it never competes with them. localStorage key vwarm = 0 turns it off. */
 let warmT = 0, warmBusy = false, warmStop = false;
+const warmIdle = () => new Promise(r => window.requestIdleCallback ? requestIdleCallback(() => r(), {timeout: 1000}) : setTimeout(r, 200));
+function warmThumbsBusy() {
+  for (const c of grid.querySelectorAll('.card')) {
+    const r = c.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) continue;
+    const im = c.querySelector('.th img'); if (!im) continue;
+    if (im._hs && !im._hd) return true;   // HubLoad is fetching this thumbnail
+    const s = im.getAttribute('src') || '';
+    if (window.HubLoad && s.indexOf('data:') === 0) { if (im._vis && !im._hd) return true; }
+    else if (s && !im.complete) return true;
+    if (im.naturalWidth === 4 && im.naturalHeight === 4) return true;   // busy placeholder, waiting for its retry
+  }
+  return false;
+}
 function warmScenes() {
   clearTimeout(warmT); if (hasTouch || noPrev() || selOn || get('vwarm', '1') === '0') return;
-  warmT = setTimeout(async () => {
-    if (warmBusy || document.hidden || !$('#player').hidden) return; warmBusy = true; warmStop = false;
-    try {
-      const ids = [...grid.querySelectorAll('.card')].filter(c => { const r = c.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }).slice(0, 12).map(c => +c.dataset.id);
-      for (const id of ids) {
-        if (SCN.has(id)) continue; if (warmStop || document.hidden || !$('#player').hidden) break;
-        await sceneGet(id); await new Promise(r => setTimeout(r, 400));
+  if (window.HubLoad && /^(hover|off)$/.test(HubLoad.cfg().thumbs)) return;   // these modes keep pictures off the wire until asked
+  warmT = setTimeout(warmRun, 2500);
+}
+async function warmRun() {
+  warmT = 0; if (warmBusy) { warmT = setTimeout(warmRun, 1200); return; }
+  if (document.hidden || !$('#player').hidden || selOn) return;
+  warmBusy = true; warmStop = false;
+  const stopped = () => warmStop || document.hidden || !$('#player').hidden || selOn || hasTouch || noPrev();
+  try {
+    for (let w = 0; w < 40; w++) {
+      if (stopped()) return;
+      if (!warmThumbsBusy()) {
+        await warmIdle(); if (stopped()) return;
+        if (!warmThumbsBusy()) break;
       }
-    } finally { warmBusy = false; }
-  }, 2500);
+      await new Promise(r => setTimeout(r, 400));
+    }
+    if (stopped() || warmThumbsBusy()) return;
+    const ids = [...grid.querySelectorAll('.card')].filter(c => { const r = c.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }).slice(0, 12).map(c => +c.dataset.id);
+    for (const id of ids) {
+      if (stopped()) break;
+      if (SCN.has(id)) continue;
+      await warmIdle(); if (stopped()) break;
+      await sceneGet(id); await new Promise(r => setTimeout(r, 400));
+    }
+  } finally { warmBusy = false; }
 }
 addEventListener('scroll', () => { warmStop = true; warmScenes(); }, {passive: true});
 new MutationObserver(warmScenes).observe(grid, {childList: true});

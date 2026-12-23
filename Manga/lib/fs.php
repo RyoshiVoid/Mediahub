@@ -88,6 +88,25 @@ function makeThumb($src, $out, $w = 320) {   // 3:4 cover crop; returns false if
     if (is_file($tmp) && @rename($tmp, $out)) return true;
     @unlink($tmp); return is_file($out);
 }
+function mthumb_orig($src) {   // GD missing or format unsupported: send the original picture bytes
+    $mt = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'avif' => 'image/avif', 'gif' => 'image/gif'][strtolower(pathinfo($src, PATHINFO_EXTENSION))] ?? 'application/octet-stream';
+    header("Content-Type: $mt"); header('Cache-Control: public,max-age=86400'); if (strncmp($src, 'ZIP|', 4) === 0) echo (string)zipData($src); else readfile($src); exit;
+}
+function mthumb_jobs() {   // how many manga pictures may be decoded at once: the Speed setting (default 2), capped at 4 to keep memory in check
+    $f = sroot().'/perf.json'; $d = is_file($f) ? json_decode((string)@file_get_contents($f), true) : null;
+    $n = is_array($d) && isset($d['jobs']) ? (int)$d['jobs'] : 2;
+    return max(1, min(4, $n));
+}
+function mthumb_slot($dir, $wait = 40) {   // one of N lock slots shared by cover.php / pthumb.php; null when all stayed busy for $wait seconds
+    @mkdir($dir, 0777, true); $n = mthumb_jobs(); $end = microtime(true) + max(0, $wait);
+    do {
+        for ($i = 0; $i < $n; $i++) { $h = @fopen($dir.'/.lock'.($i ? $i : ''), 'c'); if ($h && flock($h, LOCK_EX | LOCK_NB)) return $h; if ($h) fclose($h); }
+        if (microtime(true) >= $end) break;
+        usleep(20000);
+    } while (true);
+    return null;
+}
+function mthumb_unlock($h) { if ($h) { flock($h, LOCK_UN); fclose($h); } }
 
 // Hand-made tags per folder, stored in storage/mtags.json  {"cat/series": ["tag", ...]}
 function mtags_load() { $f = sroot().'/mtags.json'; return is_file($f) ? (json_decode(file_get_contents($f), true) ?: []) : []; }

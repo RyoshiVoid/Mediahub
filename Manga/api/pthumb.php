@@ -12,10 +12,14 @@ else { $n = 0; foreach (natList($dir) as $f) if (is_file("$dir/$f") && in_array(
 if (!$src) pt_none();
 $cd = sroot().'/mthumbs/p'; @mkdir($cd, 0777, true); $out = $cd.'/'.md5($rel.'|'.(int)@filemtime($dir)).'_'.$i.'.jpg';
 if (!is_file($out)) {
-    $lk = @fopen($cd.'/.lock', 'c'); if ($lk) flock($lk, LOCK_EX);   // one decode at a time: a 100 page gallery must not decode 100 big pictures together
-    if (!is_file($out) && !makeThumb($src, $out, 200)) {   // GD missing / format unsupported: send the original
-        $mt = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'avif' => 'image/avif', 'gif' => 'image/gif'][strtolower(pathinfo($src, PATHINFO_EXTENSION))] ?? 'application/octet-stream';
-        header("Content-Type: $mt"); header('Cache-Control: public,max-age=86400'); if (strncmp($src, 'ZIP|', 4) === 0) echo (string)zipData($src); else readfile($src); exit;
+    $slot = mthumb_slot(sroot().'/mthumbs'); $orig = null;   // same bounded pool as cover.php, so covers + page thumbs never decode more than mthumb_jobs() pictures together
+    if ($slot) {
+        try {
+            if (!is_file($out) && !makeThumb($src, $out, 200)) $orig = $src;   // GD missing / format unsupported: send the original
+        } finally { mthumb_unlock($slot); }
+    } elseif (!is_file($out)) {
+        $orig = $src;
     }
+    if ($orig !== null) mthumb_orig($orig);
 }
 header('Content-Type: image/jpeg'); header('Cache-Control: public,max-age=86400'); readfile($out);

@@ -11,13 +11,21 @@ $cd = sroot().'/mthumbs'; @mkdir($cd, 0777, true);
 $out = $cd.'/'.md5($rel).'.jpg';
 if ($dir && is_file("$out.none") && (filemtime($dir) > filemtime("$out.none") || time() - filemtime("$out.none") > 600)) @unlink("$out.none");   // "no picture" is only remembered for a while: pictures may arrive later
 if ($dir && !is_file($out) && !is_file("$out.none")) {
-    $lk = @fopen($cd.'/.lock', 'c'); if ($lk) flock($lk, LOCK_EX);   // one cover at a time (24 cards no longer decode 24 big pictures together); released at script end
-    if (is_file($out)) $src = null; else $src = is_file($dir) ? (($zl = zipImages($dir)) ? 'ZIP|'.$dir.'|'.$zl[0] : null) : firstImage($dir, 3);   // (another request may have made it while we waited)
-    if (!$src && !is_file($out)) touch("$out.none");
-    elseif ($src && !makeThumb($src, $out)) {   // GD missing or format unsupported: send the original instead
-        $mt = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'avif' => 'image/avif', 'gif' => 'image/gif'][strtolower(pathinfo($src, PATHINFO_EXTENSION))] ?? 'application/octet-stream';
-        header("Content-Type: $mt"); header('Cache-Control: public,max-age=86400'); if (strncmp($src, 'ZIP|', 4) === 0) echo (string)zipData($src); else readfile($src); exit;
+    $slot = mthumb_slot($cd); $orig = null;
+    if ($slot) {
+        try {
+            if (is_file($out) || is_file("$out.none")) $src = null;   // another request may have made it while we waited
+            else {
+                $src = is_file($dir) ? (($zl = zipImages($dir)) ? 'ZIP|'.$dir.'|'.$zl[0] : null) : firstImage($dir, 3);
+                if (!$src) touch("$out.none");
+                elseif (!makeThumb($src, $out)) $orig = $src;   // GD missing or format unsupported: send the original instead
+            }
+        } finally { mthumb_unlock($slot); }
+    } else {   // all slots stayed busy: do not pile up more decodes, send the original (or the placeholder below) now
+        $src = is_file($dir) ? (($zl = zipImages($dir)) ? 'ZIP|'.$dir.'|'.$zl[0] : null) : firstImage($dir, 3);
+        if ($src) $orig = $src;
     }
+    if ($orig !== null) mthumb_orig($orig);
 }
 if (is_file($out) && function_exists('rm_active') && rm_active() && rm_get()['thumbs']) {   // data saver: a ~220 px WebP of the cover (about a quarter of the size), kept for a day
     $sf = rm_variant('c|'.$rel.'|'.filemtime($out), function () use ($out) { return @file_get_contents($out); }, ['w' => 220, 'q' => 55, 'min' => 0, 'spread' => false]);

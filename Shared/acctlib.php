@@ -33,10 +33,11 @@ function acct_on() { return true; }   // accounts are the only mode now (kept as
 function acct_has_owner() { try { return (int)acct_db()->query("SELECT COUNT(*) FROM users WHERE role='owner'")->fetchColumn() === 1; } catch (Throwable $e) { return false; } }
 function acct_guest_ok() { return acct_get('guest_access', '1') === '1'; }
 function acct_https() { return !empty($_SERVER['HTTPS']) || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'; }
-function acct_loopback_owner() {   // the computer the hub runs on: same rule as the IP sessions (a request handed over by a proxy on this computer is somebody else)
-    $b = sess_bin(sess_ip()); if ($b === null) return false;
-    if (!(sess_in($b, '127.0.0.0/8') || sess_in($b, '::1'))) return false;
-    return !(sess_proxied() && !sess_cfg()['trust_proxy']);
+function acct_loopback_owner() {   // this computer itself: a DIRECT request from loopback, addressed to localhost. Proxied / tunneled requests never get owner access from headers
+    $b = sess_bin($_SERVER['REMOTE_ADDR'] ?? '');   // the socket must come from this computer
+    if ($b === null || !(sess_in($b, '127.0.0.0/8') || sess_in($b, '::1'))) return false;
+    if (sess_proxied()) return false;   // even with trust_proxy on (that only fixes the visitor address for logs / limits), a forwarded request is somebody else
+    return sess_host_loopback();   // a tunnel forwarding a public host name (even without proxy headers) is not the owner
 }
 function acct_row($id) { $s = acct_db()->prepare('SELECT * FROM users WHERE id=?'); $s->execute([(int)$id]); return $s->fetch(PDO::FETCH_ASSOC) ?: null; }
 function acct_pub($u, $via = 'cookie') { return ['id' => (int)$u['id'], 'name' => $u['name'], 'display' => $u['display'], 'role' => $u['role'], 'sid' => $u['sid'], 'via' => $via]; }

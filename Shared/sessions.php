@@ -55,15 +55,64 @@ function sess_local($bin) {   // this computer, or an address of a private netwo
     foreach (['127.0.0.0/8', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '::1', 'fc00::/7'] as $r) if (sess_in($bin, $r)) return true;
     return false;
 }
-function sess_proxied() { foreach (['HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'HTTP_CF_CONNECTING_IP', 'HTTP_FORWARDED'] as $h) if (!empty($_SERVER[$h])) return true; return false; }
+function sess_proxied() {   // any header a proxy / tunnel adds. Even when trust_proxy is off, these must stop a loopback request being taken for the owner
+    foreach (['HTTP_X_FORWARDED_FOR', 'HTTP_X_FORWARDED_HOST', 'HTTP_X_FORWARDED_PROTO', 'HTTP_X_FORWARDED_PORT', 'HTTP_X_FORWARDED_SERVER',
+        'HTTP_X_REAL_IP', 'HTTP_X_CLIENT_IP', 'HTTP_TRUE_CLIENT_IP', 'HTTP_CF_CONNECTING_IP', 'HTTP_CF_RAY', 'HTTP_CF_VISITOR', 'HTTP_CF_IPCOUNTRY',
+        'HTTP_FORWARDED', 'HTTP_VIA', 'HTTP_X_ORIGINAL_FORWARDED_FOR', 'HTTP_X_FORWARDED'] as $h) if (isset($_SERVER[$h])) return true;
+    return false;
+}
+function sess_host() {   // the name the browser asked for (Host header, lowercase, port removed); '' when absent or malformed
+    $h = trim((string)($_SERVER['HTTP_HOST'] ?? ''));
+    if ($h === '') return '';
+    if ($h[0] === '[') {
+        $p = strpos($h, ']'); if ($p === false) return '';
+        $host = substr($h, 1, $p - 1); $rest = substr($h, $p + 1);
+        if ($rest !== '' && !preg_match('/^:\d+$/', $rest)) return '';
+    } elseif (preg_match('/^([^:]+):\d+$/', $h, $m)) $host = $m[1];
+    elseif (strpos($h, ':') === false) $host = $h;
+    else return '';
+    return strtolower(rtrim($host, '.'));
+}
+function sess_host_loopback() {   // addressed to this computer (localhost / 127.x / ::1), not to a public tunnel host name
+    $h = sess_host(); if ($h === '') return false;
+    if ($h === 'localhost' || substr($h, -10) === '.localhost') return true;
+    $b = sess_bin($h); return $b !== null && (sess_in($b, '127.0.0.0/8') || sess_in($b, '::1'));
+}
+function sess_addr($v) {   // one address from a forwarding header (plain, ip:port, [v6]:port, quoted) -> canonical text or null
+    $v = trim((string)$v, " \t\r\n\"");
+    if ($v === '') return null;
+    if ($v[0] === '[') {
+        $p = strpos($v, ']'); if ($p === false) return null;
+        $host = substr($v, 1, $p - 1); $rest = substr($v, $p + 1);
+        if ($rest !== '' && !preg_match('/^:\d+$/', $rest)) return null;
+        $b = sess_bin($host);
+    } elseif (preg_match('/^([^:]+):\d+$/', $v, $m)) $b = sess_bin($m[1]);
+    else $b = sess_bin($v);
+    return $b === null ? null : inet_ntop($b);
+}
+function sess_forwarded_ip() {   // the visitor address named by a trusted proxy on THIS computer (trust_proxy + loopback REMOTE_ADDR), or null
+    if (!sess_cfg()['trust_proxy']) return null;
+    $rb = sess_bin($_SERVER['REMOTE_ADDR'] ?? '');
+    if ($rb === null || !(sess_in($rb, '127.0.0.0/8') || sess_in($rb, '::1'))) return null;
+    if (isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        $l = array_map('trim', explode(',', (string)$_SERVER['HTTP_X_FORWARDED_FOR']));   // the LAST entry is the one our own proxy added
+        return sess_addr(end($l));
+    }
+    if (isset($_SERVER['HTTP_CF_CONNECTING_IP'])) return sess_addr($_SERVER['HTTP_CF_CONNECTING_IP']);
+    if (isset($_SERVER['HTTP_TRUE_CLIENT_IP'])) return sess_addr($_SERVER['HTTP_TRUE_CLIENT_IP']);
+    if (isset($_SERVER['HTTP_X_REAL_IP'])) return sess_addr($_SERVER['HTTP_X_REAL_IP']);
+    if (isset($_SERVER['HTTP_X_CLIENT_IP'])) return sess_addr($_SERVER['HTTP_X_CLIENT_IP']);
+    if (isset($_SERVER['HTTP_FORWARDED'])) {   // RFC 7239: last element, its for= parameter
+        $parts = preg_split('/,(?=(?:[^"]*"[^"]*")*[^"]*$)/', (string)$_SERVER['HTTP_FORWARDED']);
+        $last = end($parts);
+        foreach (explode(';', (string)$last) as $kv) if (preg_match('/^\s*for\s*=\s*(.*?)\s*$/i', $kv, $m)) return sess_addr($m[1]);
+    }
+    return null;
+}
 function sess_ip() {   // the visitor's address. Behind your own proxy / tunnel turn on "trust_proxy" so the address the proxy saw is used.
     static $ip = null; if ($ip !== null) return $ip;
     $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
-    if (sess_cfg()['trust_proxy'] && ($b = sess_bin($ip)) !== null && sess_local($b)) {
-        $l = array_map('trim', explode(',', (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''))); $last = end($l);   // the LAST entry is the one our own proxy added
-        if ($last !== false && sess_bin($last) !== null) $ip = $last;
-        elseif (!empty($_SERVER['HTTP_CF_CONNECTING_IP']) && sess_bin($_SERVER['HTTP_CF_CONNECTING_IP']) !== null) $ip = $_SERVER['HTTP_CF_CONNECTING_IP'];
-    }
+    $f = sess_forwarded_ip(); if ($f !== null) $ip = $f;
     return $ip;
 }
 function sess_id() {

@@ -1,6 +1,6 @@
 <?php require_once __DIR__.'/Shared/authlib.php'; au_gate_page(); ?>
-<?php // The name dictionary: franchises, characters, artists and their aliases. Engine: Shared/dict.php, API: Shared/api/dict.php, page logic: Shared/js/dictpage.js
-$dv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/Shared/js/hub', 'js'), @filemtime(__DIR__.'/Shared/js/dictpage.js'), @filemtime(__DIR__.'/Shared/css/dictpage.css')); ?>
+<?php // The name dictionary: franchises, characters, artists and their aliases. Engine: Shared/dict.php, API: Shared/api/dict.php, page logic: Shared/js/dictpage.php
+$dv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/Shared/js/hub', 'js'), bundle_mtime(__DIR__.'/Shared/js/dictpage', 'js'), @filemtime(__DIR__.'/Shared/css/dictpage.css')); ?>
 <!DOCTYPE html>
 <html lang="en" class="fx hubpage">
 <head>
@@ -89,6 +89,6 @@ $dv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
 
 <div class="dpmask" id="dpmask" hidden><div class="dpmod" role="dialog" aria-modal="true" id="dpmod"></div></div>
 <div class="toast" id="toast" hidden></div>
-<script src="Shared/js/dictpage.js?v=<?= $dv ?>"></script>
+<script src="Shared/js/dictpage.php?v=<?= $dv ?>"></script>
 </body>
 </html>

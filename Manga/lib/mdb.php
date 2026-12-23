@@ -8,6 +8,7 @@
 //   vseries    = chapters that sit loose in a category but belong together ("Title 1", "Title ch2"): grouped on screen only, nothing moves on disk
 require_once __DIR__.'/fs.php';
 require_once __DIR__.'/../../Shared/nameparse.php';
+require_once __DIR__.'/../../Shared/dict.php';
 const MDB_V = 1;
 function mdb() {
     static $db = null; if ($db) return $db;

@@ -231,7 +231,37 @@ function probe_run($file, &$raw = null) {   // runs ffprobe, returns its decoded
     return is_array($j) ? $j : null;
 }
 function probe_one($file) {   // ffprobe: length, size and codecs of ONE file -> array, or null if it cannot be read
-    $j = probe_run($file); if (!$j || empty($j['format'])) return null;
+    $j = probe_run($file); return $j ? probe_parse($j) : null;
+}
+function probe_many($files, $onDone, $parallel = 4, $secs = 8) {   // several ffprobe at once. $files = [id => path]. No new one is started after $secs; each is stopped after 15 s
+    global $cfg; $nul = DIRECTORY_SEPARATOR === '\\' ? 'NUL' : '/dev/null'; $bin = $cfg['ffprobe'] ?? 'ffprobe';
+    $t0 = microtime(true); $run = [];
+    while ($files || $run) {
+        while ($files && count($run) < $parallel && microtime(true) - $t0 <= $secs) {
+            $id = array_key_first($files); $file = $files[$id]; unset($files[$id]);
+            $onDone($id, null, true);   // about to be read
+            $cmd = [$bin, '-v', 'error', '-probesize', '20000000', '-analyzeduration', '10000000', '-show_entries', 'stream=codec_type,codec_name,width,height:format=duration', '-of', 'json', $file];
+            // output goes to a temp file: works the same on Windows, where pipes cannot be read without blocking
+            $out = tempnam(sys_get_temp_dir(), 'prb');
+            $p = is_file($file) ? @proc_open($cmd, [1 => ['file', $out, 'w'], 2 => ['file', $nul, 'w']], $pipes) : false;
+            if (!is_resource($p)) { @unlink($out); $onDone($id, null, false); continue; }
+            $run[$id] = [$p, $out, microtime(true)];
+        }
+        if (!$run) break;
+        usleep(10000);
+        foreach ($run as $id => [$p, $out, $start]) {
+            $on = proc_get_status($p)['running'];
+            if ($on && microtime(true) - $start <= 15) continue;
+            if ($on) proc_terminate($p);
+            proc_close($p);
+            $j = $on ? null : json_decode((string)file_get_contents($out), true); @unlink($out);
+            unset($run[$id]);
+            $onDone($id, is_array($j) ? probe_parse($j) : null, false);
+        }
+    }
+}
+function probe_parse($j) {   // ffprobe JSON -> length, size and codecs, or null
+    if (empty($j['format'])) return null;
     $r = ['dur' => (float)($j['format']['duration'] ?? 0), 'w' => 0, 'h' => 0, 'vc' => '', 'ac' => ''];
     foreach ($j['streams'] ?? [] as $s) {
         if (($s['codec_type'] ?? '') === 'video' && $r['vc'] === '') { $r['vc'] = (string)($s['codec_name'] ?? ''); $r['w'] = (int)($s['width'] ?? 0); $r['h'] = (int)($s['height'] ?? 0); }
@@ -239,8 +269,8 @@ function probe_one($file) {   // ffprobe: length, size and codecs of ONE file ->
     }
     return $r;
 }
-function probe_batch($db, $ids = [], $max = 8, $secs = 8) {   // reads a few videos (the ones on screen first); stops after $secs so a request never waits long
-    global $root; $t0 = microtime(true); $did = 0;
+function probe_batch($db, $ids = [], $max = 16, $secs = 8) {   // reads a few videos (the ones on screen first); stops after $secs so a request never waits long
+    global $root; $did = 0;
     $left = fn() => (int)$db->query('SELECT COUNT(*) FROM videos WHERE pr IS NULL')->fetchColumn();
     if (!ffprobe_ok()) return ['left' => $left(), 'did' => 0, 'error' => 'ffprobe not found'];   // nothing is marked as failed, so installing ffprobe later just works
     $rows = $ids ? $db->query('SELECT id,path FROM videos WHERE pr IS NULL AND id IN('.implode(',', array_map('intval', $ids)).') LIMIT '.(int)$max)->fetchAll(PDO::FETCH_ASSOC) : [];
@@ -250,13 +280,12 @@ function probe_batch($db, $ids = [], $max = 8, $secs = 8) {   // reads a few vid
     }
     $up = $db->prepare('UPDATE videos SET dur=?,w=?,h=?,vc=?,ac=?,pr=? WHERE id=?');
     $mark = $db->prepare('UPDATE videos SET pr=3 WHERE id=?');
-    foreach ($rows as $r) {
-        if (microtime(true) - $t0 > $secs) break;
-        $mark->execute([$r['id']]);   // 3 = being read: if PHP dies in the middle of this file, the next request skips it instead of choking on it again
-        $f = "$root/{$r['path']}"; $p = is_file($f) ? probe_one($f) : null;
-        if ($p) $up->execute([$p['dur'], $p['w'], $p['h'], $p['vc'], $p['ac'], 1, $r['id']]); else $up->execute([0, 0, 0, '', '', 2, $r['id']]);   // 2 = unreadable: not retried until the file changes
+    $files = []; foreach ($rows as $r) $files[$r['id']] = "$root/{$r['path']}";
+    probe_many($files, function ($id, $p, $starting) use ($up, $mark, &$did) {
+        if ($starting) { $mark->execute([$id]); return; }   // 3 = being read: if PHP dies in the middle, the next request skips it
+        if ($p) $up->execute([$p['dur'], $p['w'], $p['h'], $p['vc'], $p['ac'], 1, $id]); else $up->execute([0, 0, 0, '', '', 2, $id]);   // 2 = unreadable: not retried until the file changes
         $did++;
-    }
+    }, 4, $secs);
     if ($did) vres_sync($db);   // new sizes known: their resolution tags
     return ['left' => $left(), 'did' => $did];
 }

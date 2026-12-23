@@ -1,6 +1,6 @@
   panes.push({id: 'loading', icon: 'activity', title: 'Loading', sub: 'How thumbnails, manga pages and video previews load on THIS device. For slow connections. Saved in this browser only, every device picks its own.', build: function () {
     var HL = window.HubLoad;
-    if (!HL) return [el('p', {class: 'note'}, 'Shared/js/loadmode.js did not load.')];
+    if (!HL) return [el('p', {class: 'note'}, 'Shared/js/loadmode.php did not load.')];
     var box = el('div', {class: 'panel'}), info = el('p', {class: 'note'}), st = HL.state(), preset = st.preset, vals = Object.assign({}, st.effective); delete vals.preset;
     function base(p) { return p === 'auto' ? HL.PRESETS[HL.hint() ? 'slow' : 'normal'] : HL.PRESETS[p]; }
     function persist(note) { HL.save(preset, preset === 'custom' ? vals : null); say(note || 'Saved. Pages that are already open need a reload'); }

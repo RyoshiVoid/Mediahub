@@ -1,11 +1,11 @@
-/* Loading modes for slow connections (Settings > Loading). Used by Shared/js/loadmode.js */
+/* Loading modes for slow connections (Settings > Loading). Used by Shared/js/loadmode.php */
 /* thumbnails that wait for the loader */
 img[data-hsrc]:not(.hok){background-color:rgba(128,128,128,.12)}
 img[data-hsrc].hbusy{animation:hubpulse 1.2s ease-in-out infinite}
 img[data-hsrc].hfail{background-color:rgba(255,107,107,.2)}
 @keyframes hubpulse{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){img[data-hsrc].hbusy{animation:none}}
-/* chapter pages: waiting / loading / failed (the picture itself is a small drawing made by loadmode.js) */
+/* chapter pages: waiting / loading / failed (the picture itself is a small drawing made by loadmode.php) */
 html .manga-page.pg-wait,html .manga-page.pg-load,html .manga-page.pg-fail{background-repeat:no-repeat;background-position:center;background-size:300px 110px}
 html .manga-page.pg-fail{cursor:pointer;background-color:rgba(255,107,107,.1)}
 /* a failed page: a real Retry button on top of the grey box (the wrapper has no height, so nothing below it moves) */

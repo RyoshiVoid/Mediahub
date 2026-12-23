@@ -7,7 +7,7 @@ function msort_plan() {
     $inbox = msort_inbox(); $out = ['inbox' => $inbox, 'rows' => [], 'skipped' => [], 'nothing' => 0];
     if ($inbox === '') { $out['error'] = 'Choose the manga folder to sort first (for example your nhentai category).'; return $out; }
     $root = mroot(); if (!safeDir($inbox) || !is_dir("$root/$inbox")) { $out['error'] = 'That folder does not exist in the manga library.'; return $out; }
-    $db = mdb(); if (!(int)$db->query('SELECT COUNT(*) FROM nodes')->fetchColumn() || !mdb_fresh($inbox)) mdb_scan();
+    $db = mdb(); if (!(int)$db->query('SELECT COUNT(*) FROM nodes')->fetchColumn()) mdb_scan(); elseif (!mdb_fresh($inbox)) mdb_scan_changed($inbox);
     $q = $db->prepare("SELECT kind FROM nodes WHERE path=?"); $q->execute([$inbox]); if ($q->fetchColumn() === 'series') { $out['error'] = 'That folder is a series (its folders are chapters). Pick a category or a plain folder of galleries.'; return $out; }
     $cat = explode('/', $inbox)[0]; $idxE = dict_index();
     $q = $db->prepare("SELECT id,path,kind FROM nodes WHERE kind IN ('chapter','series') AND path LIKE ? ESCAPE '!' ORDER BY path"); $q->execute([str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $inbox).'/%']);

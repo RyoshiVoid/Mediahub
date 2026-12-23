@@ -32,7 +32,7 @@ if ($a === 'cats') {
     $out(['cats' => $l]); exit;
 }
 if ($a === 'cat') {   // what the category shows: series and loose galleries, nothing else
-    $name = (string)($_GET['name'] ?? ''); if ($name !== '' && is_dir(mroot().'/'.$name) && !mdb_fresh($name)) mdb_scan();   // something was added / renamed / removed in this category since the last scan
+    $name = (string)($_GET['name'] ?? ''); if ($name !== '' && is_dir(mroot().'/'.$name) && !mdb_fresh($name)) mdb_scan_changed($name);   // something was added / renamed / removed in this category since the last scan
     $q = $db->prepare("SELECT * FROM nodes WHERE cat=? AND ((kind IN ('series','vseries')) OR (kind='chapter' AND parent IS NULL)) ORDER BY title COLLATE NOCASE"); $q->execute([$name]);
     $rows = $q->fetchAll(PDO::FETCH_ASSOC); usort($rows, fn($x, $y) => strnatcasecmp(codeless($x['title']), codeless($y['title'])));
     $pre = []; $hasSeries = false; $hasV = false;
@@ -111,7 +111,7 @@ if ($a === 'why') {   // what the scan made of one folder (for when a folder is 
     $out($info); exit;
 }
 if ($a === 'kids') {   // the chapters (picture folders / archives) that sit directly inside a folder: name => id. These cards open the chapter page.
-    $p = trim(str_replace('\\', '/', (string)($_GET['path'] ?? '')), '/'); if (!mdb_fresh($p)) mdb_scan();   // a gallery you added a minute ago must get its chapter page too
+    $p = trim(str_replace('\\', '/', (string)($_GET['path'] ?? '')), '/'); if (!mdb_fresh($p)) mdb_scan_changed($p);   // a gallery you added a minute ago must get its chapter page too
     $q = $db->prepare("SELECT id,path FROM nodes WHERE kind='chapter' AND path LIKE ? ESCAPE '!'"); $q->execute([$p === '' ? '%' : str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $p).'/%']); $o = [];
     foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) if ($p === '' ? strpos($r['path'], '/') === false : dirname($r['path']) === $p) $o[basename($r['path'])] = (int)$r['id'];
     $coll = false; if ($p !== '') { require_once __DIR__.'/../../Shared/dict.php'; $coll = isset(mdb_dict_names()[dict_norm(basename($p))]) || (strpos($p, '/') !== false && isset(mdb_franchise_names()[dict_norm(basename(dirname($p)))])); }   // a franchise / character folder, or a folder right inside a franchise folder

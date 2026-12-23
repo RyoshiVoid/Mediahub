@@ -19,7 +19,7 @@ function mdict_sources($path) {   // folder names above + the chapter's own name
     return $s;
 }
 function mdict_prepare($rel = '') {   // make sure the ids exist for what is on disk, then bring the dictionary tags up to date
-    $db = mdb(); if (!(int)$db->query('SELECT COUNT(*) FROM nodes')->fetchColumn() || ($rel !== '' && !mdb_fresh($rel))) mdb_scan();
+    $db = mdb(); if (!(int)$db->query('SELECT COUNT(*) FROM nodes')->fetchColumn()) mdb_scan(); elseif ($rel !== '' && !mdb_fresh($rel)) mdb_scan_changed($rel);
     return mdict_sync();
 }
 function mdict_sync($force = false) {

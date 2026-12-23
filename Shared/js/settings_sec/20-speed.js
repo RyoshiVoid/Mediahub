@@ -15,7 +15,7 @@
     drawSub();
     box.appendChild(row('Speed profile', 'Lite = no blur / animations, for phones and old devices (this device). Balanced = the normal look. Max = everything on, and the server uses more of the PC. The profile changes this device\'s look and the server\'s thumbnail work.', s));
     var OWN = !(window.HubAU && HubAU.acct && HubAU.acct.role && HubAU.acct.role !== 'owner');   // how many ffmpeg runs / hardware decoding = how the SERVER works: the owner's
-    if (OWN) box.appendChild(row('Thumbnails at the same time', 'How many ffmpeg runs may work in parallel when thumbnails / seek-bar previews are made. Your Core i5-8600 has 6 cores: 3-4 is a good value.', jobs));
+    if (OWN) box.appendChild(row('Thumbnails at the same time', 'How many ffmpeg runs may make thumbnails in parallel. Seek-bar previews use one separate slot and never hold up a thumbnail. Your Core i5-8600 has 6 cores: 3-4 is a good value.', jobs));
     if (OWN) box.appendChild(row('Use the graphics card for ffmpeg', 'Lets ffmpeg decode video on the graphics card when making thumbnails and previews. The right decoder is picked automatically (NVIDIA CUDA, AMD / Intel VAAPI or QSV, Apple VideoToolbox, Windows auto). Every thumbnail also tries the CPU, so a file or card that cannot decode it still gets its picture.', hw));
     return [box, el('p', {class: 'note', html: 'For the biggest PHP speed-up on XAMPP (Windows) open <code>php.ini</code> and set <code>opcache.enable=1</code>, <code>opcache.memory_consumption=256</code>, <code>realpath_cache_size=4096K</code>, <code>realpath_cache_ttl=600</code>, then restart Apache.'})];
   }});

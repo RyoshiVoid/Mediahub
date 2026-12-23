@@ -81,3 +81,18 @@ function setLock(on, quiet) {
 }
 const toast = m => { if (window.VIsland) { VIsland.notify(m); return; } const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4000); };
 
+{
+  /* Every ffmpeg slot busy: thumb.php answers at once with a 4x4 dark placeholder (no PHP worker waits). Ask again with backoff until a slot is free. */
+  const tsrc = im => { const s = im.currentSrc || im.src || ''; return /\/thumb\.php\?/.test(s) ? s : ''; };
+  document.addEventListener('load', e => {
+    const im = e.target; if (!im || im.tagName !== 'IMG') return;
+    const src = tsrc(im); if (!src) return;
+    if (im.naturalWidth !== 4 || im.naturalHeight !== 4) { im._tbusy = 0; return; }
+    const n = im._tbusy = (im._tbusy || 0) + 1; if (n > 40) return;
+    setTimeout(() => {
+      if (!im.isConnected || tsrc(im) !== src) return;
+      const u = new URL(src, location.href); u.searchParams.set('_r', n + '-' + Date.now());
+      im.src = u.href;
+    }, Math.min(4000, 350 * Math.pow(1.28, n)));
+  }, true);
+}

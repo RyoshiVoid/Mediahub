@@ -7,26 +7,34 @@ require __DIR__.'/lib/db.php';
 $st = $db->prepare('SELECT path FROM videos WHERE id=?'); $st->execute([(int)($_GET['id'] ?? 0)]);
 $rel = $st->fetchColumn(); $out = null;
 if ($rel) {
-    $out = dirname(__DIR__).'/storage/thumbs/'.md5($rel).'.jpg';
+    $dir = dirname(__DIR__).'/storage/thumbs/'; @mkdir($dir, 0777, true);
+    $out = $dir.md5($rel).'.jpg';
     if (!is_file($out) && !is_file("$out.fail")) {
         set_time_limit(180);
-        $lk = ff_lock(dirname($out));   // one ffmpeg at a time: 24 cards no longer start 24 ffmpegs at once
+        $lk = ff_lock($dir);   // one of the thumbnail slots; a request that finds them all busy answers at once (no PHP worker waits)
         clearstatcache();
-    }
-    if (!is_file($out) && !is_file("$out.fail")) {
-        $tmp = "$out.tmp.jpg";
-        foreach (ff_hw_candidates() as $hwargs) {   // GPU first, then the CPU: a card that cannot decode this file never costs the thumbnail
-            foreach ([8, 0] as $ss) {
-                @unlink($tmp);
-                exec(sprintf('"%s" -v error -y %s-ss %d -i %s -frames:v 1 -vf scale=400:-2 -q:v 6 %s 2>&1',
-                    $cfg['ffmpeg'], $hwargs !== '' ? $hwargs.' ' : '', $ss, escapeshellarg("$root/$rel"), escapeshellarg($tmp)));
-                if (is_file($tmp) && filesize($tmp) && @getimagesize($tmp)) { @rename($tmp, $out); break 2; }
-                @unlink($tmp);
-            }
+        if ($lk) {
+            try {
+                if (!is_file($out) && !is_file("$out.fail")) {
+                    $tmp = "$out.tmp.jpg";
+                    foreach (ff_hw_candidates() as $hwargs) {   // GPU first, then the CPU: a card that cannot decode this file never costs the thumbnail
+                        foreach ([8, 0] as $ss) {
+                            @unlink($tmp);
+                            exec(sprintf('"%s" -v error -y %s-ss %d -i %s -frames:v 1 -vf scale=400:-2 -q:v 6 %s 2>&1',
+                                $cfg['ffmpeg'], $hwargs !== '' ? $hwargs.' ' : '', $ss, escapeshellarg("$root/$rel"), escapeshellarg($tmp)));
+                            if (is_file($tmp) && filesize($tmp) && @getimagesize($tmp)) { @rename($tmp, $out); break 2; }
+                            @unlink($tmp);
+                        }
+                    }
+                    if (!is_file($out)) touch("$out.fail");
+                }
+            } finally { ff_unlock($lk); }
+        } elseif (!is_file($out) && !is_file("$out.fail")) {
+            header('Content-Type: image/svg+xml'); header('Cache-Control: no-store'); header('Retry-After: 1');
+            echo '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4" viewBox="0 0 4 4"><rect width="4" height="4" fill="#18181d"/></svg>';
+            exit;
         }
-        if (!is_file($out)) touch("$out.fail");
     }
-    if (!empty($lk)) { flock($lk, LOCK_UN); fclose($lk); }
 }
 if ($out && is_file($out) && rm_active() && rm_get()['thumbs']) {   // data saver: ~260 px WebP instead of the 400 px JPEG
     $sf = rm_variant('v|'.$out.'|'.filemtime($out), function () use ($out) { return @file_get_contents($out); }, ['w' => 260, 'q' => 55, 'min' => 0, 'spread' => false]);

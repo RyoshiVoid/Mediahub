@@ -31,7 +31,7 @@ if ($uv < 5) {   // sort key: a folder's own files first, then its sub-folders, 
     foreach ($db->query('SELECT id,path FROM videos')->fetchAll(PDO::FETCH_ASSOC) as $r) $up->execute([sortkey($r['path']), $r['id']]);
     bump($db); $db->commit(); $db->exec('PRAGMA user_version=5');
 }
-function perf() {   // speed profile from Settings > Speed (storage/perf.json): how many ffmpeg jobs may run at once, and whether ffmpeg may decode on the graphics card
+function perf() {   // speed profile from Settings > Speed (storage/perf.json): how many thumbnail ffmpeg jobs may run at once, and whether ffmpeg may decode on the graphics card
     static $p = null; if ($p !== null) return $p;
     $f = __DIR__.'/../../storage/perf.json'; $d = is_file($f) ? json_decode((string)@file_get_contents($f), true) : null; $d = is_array($d) ? $d : [];
     // No saved choice yet: use the graphics card when one was found (Settings still shows it on, and it can be switched off).
@@ -42,13 +42,30 @@ function ff_hw_candidates() {   // GPU decoder options first, then the CPU. Ever
     return gpu_candidates($GLOBALS['cfg']['ffmpeg'] ?? gpu_ffmpeg_path(), perf()['hw']);
 }
 function ff_hw() { $c = ff_hw_candidates(); return $c[0] !== '' ? $c[0].' ' : ''; }   // kept for callers that only want one run
-function ff_lock($dir) {   // one of N lock slots (N = jobs): slot 0 is the old single ".lock", so nothing changes with 1 job
-    $n = perf()['jobs']; $dir = rtrim($dir, '/\\');
-    for ($t = 0; $t < 400; $t++) {
-        for ($i = 0; $i < $n; $i++) { $h = @fopen($dir.'/.lock'.($i ? $i : ''), 'c'); if ($h && flock($h, LOCK_EX | LOCK_NB)) return $h; if ($h) fclose($h); }
-        usleep(50000);
+function ff_lock_count() { return max(1, min(6, perf()['jobs'])); }
+function ff_lock($dir, $name = 'thumb', $slots = null, $wait = 0.0) {   // a free named slot: thumbnails and seek-bar previews never hold each other's lock
+    $n = max(1, (int)($slots ?? ff_lock_count())); $dir = rtrim($dir, '/\\');
+    $until = microtime(true) + max(0.0, (float)$wait);
+    do {
+        for ($i = 0; $i < $n; $i++) {
+            $h = @fopen($dir.'/.'.$name.'.lock'.($i ? $i : ''), 'c');
+            if ($h && flock($h, LOCK_EX | LOCK_NB)) return $h;
+            if ($h) fclose($h);
+        }
+        if (microtime(true) >= $until) break;
+        usleep(20000);
+    } while (true);
+    return null;
+}
+function ff_unlock($h) { if ($h) { flock($h, LOCK_UN); fclose($h); } }
+function ff_lock_busy($dir, $name = 'thumb', $slots = null) {   // true while any slot of this kind is being used (no wait, no lock kept)
+    $n = max(1, (int)($slots ?? ff_lock_count())); $dir = rtrim($dir, '/\\');
+    for ($i = 0; $i < $n; $i++) {
+        $h = @fopen($dir.'/.'.$name.'.lock'.($i ? $i : ''), 'c'); if (!$h) continue;
+        if (!flock($h, LOCK_EX | LOCK_NB)) { fclose($h); return true; }
+        flock($h, LOCK_UN); fclose($h);
     }
-    $h = @fopen($dir.'/.lock', 'c'); if ($h) flock($h, LOCK_EX); return $h;
+    return false;
 }
 function sortkey($path) {
     $parts = explode('/', $path); $n = count($parts); $k = [];

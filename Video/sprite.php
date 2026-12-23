@@ -21,12 +21,17 @@ if (sprite_reply($img, $meta, $h)) exit;
 if (is_file("$img.fail")) { echo json_encode(['error' => 'No preview for this video']); exit; }
 
 set_time_limit(900);
-$lk = ff_lock($dir);   // one ffmpeg at a time (the same lock thumb.php uses)
+$lk = ff_lock($dir, 'sprite', 1);   // its own lock: a preview never holds up a thumbnail, and only one preview runs at a time
 clearstatcache();
-if (!sprite_reply($img, $meta, $h)) {   // (another request may have made it while we waited for the lock)
-    ob_start();   // sprite_reply prints: keep the first, failed attempt silent
-    sprite_make($r, $file, $img, $meta);
-    ob_end_clean();
+if (!$lk) {
+    if (sprite_reply($img, $meta, $h)) exit;   // finished just before we looked
+    echo json_encode(['busy' => 1, 'error' => 'The preview is being made, try again']); exit;
 }
-if ($lk) { flock($lk, LOCK_UN); fclose($lk); }
+try {
+    if (!sprite_reply($img, $meta, $h)) {   // (another request may have made it just before we got the lock)
+        ob_start();   // sprite_reply prints: keep the first, failed attempt silent
+        sprite_make($r, $file, $img, $meta);
+        ob_end_clean();
+    }
+} finally { ff_unlock($lk); }
 if (!sprite_reply($img, $meta, $h)) echo json_encode(['error' => 'Could not make the preview (is ffmpeg installed?)']);

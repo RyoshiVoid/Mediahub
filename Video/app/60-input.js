@@ -103,8 +103,14 @@ const tip = $('#tip'), tipv = $('#tipv'), tipimg = $('#tipimg'), seek = $('#seek
 let SPR = null, sprTok = 0, sprAsked = false;
 function sprReset() { sprTok++; SPR = null; sprAsked = false; tip.classList.remove('spr'); }
 async function loadSprite(id) {   // sprite.php makes ONE picture (a frame every few seconds) with one ffmpeg run, then it is cached; until it is ready the old preview keeps working
-  const tok = sprTok; let d; try { d = await (await fetch('sprite.php?id=' + id)).json(); } catch (e) { return; }
-  if (tok !== sprTok || !cur || cur.id !== id || !d || !d.ok) return;
+  const tok = sprTok; let d = null, wasBusy = false;
+  for (let t = 0; t < 20; t++) {
+    try { d = await (await fetch('sprite.php?id=' + id)).json(); } catch (e) { return; }
+    if (tok !== sprTok || !cur || cur.id !== id) return;
+    if (d && d.busy) { wasBusy = true; await new Promise(r => setTimeout(r, Math.min(3000, 500 + t * 200))); if (tok !== sprTok || !cur || cur.id !== id) return; continue; }
+    break;
+  }
+  if (!d || !d.ok) { if (wasBusy && tok === sprTok) sprAsked = false; return; }
   const im = new Image(); im.onload = () => {
     if (tok !== sprTok || !cur || cur.id !== id) return;
     tipimg.style.backgroundImage = `url("${d.url}")`; tipimg.style.backgroundSize = d.cols * 100 + '% auto'; tipimg.style.aspectRatio = d.tw + ' / ' + d.th;

@@ -34,6 +34,28 @@
     let seq = null, pageIO = null, imgs = [], posT = 0, uiT = 0, restoring = false, scrolled = false, quietUntil = 0, pf = [], pfFor = '';
     const hasAR = typeof CSS !== 'undefined' && !!CSS.supports && CSS.supports('aspect-ratio', '1 / 1');
     function teardown() { seq?.stop(); seq = null; pageIO?.disconnect(); pageIO = null; imgs = []; restoring = false; canvas.innerHTML = ''; }   // frees every decoded page
+    async function restorePage(pg, opts = {}) {   // saved position / bookmark: bring one page into view without loading the whole prefix first
+        if (!imgs[pg]) return false;
+        const alive = opts.alive || (() => true);
+        restoring = true;
+        if (seq) {
+            if (opts.at) seq.at(pg);
+            seq.show(imgs[pg]);
+            await Promise.race([seq.when(pg), new Promise(r => setTimeout(r, 25000))]);
+            await imgs[pg].decode().catch(() => {});
+        } else {
+            const near = imgs.slice(pg, Math.min(imgs.length, pg + 2)), pin = () => { if (restoring && imgs[pg]) imgs[pg].scrollIntoView(); };
+            const oa = reader.style.overflowAnchor; reader.style.overflowAnchor = 'none';   // keep the page still while it and its neighbour load
+            try {
+                near.forEach(i => { i.addEventListener('load', pin, {once: true}); i.src = i.dataset.src; });
+                imgs[pg].scrollIntoView();   // start at the page straight away; the placeholder pages above stay as they are until needed
+                await Promise.race([Promise.all(near.map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 5000))]);
+            } finally { reader.style.overflowAnchor = oa; }
+        }
+        if (!alive() || !imgs[pg]) return false;
+        imgs[pg].scrollIntoView(); restoring = false; quietUntil = Date.now() + 600; paintPage();
+        return true;
+    }
     function curPage() {   // index of the picture at the top of the screen
         if (!imgs.length) return 0;
         let lo = 0, hi = imgs.length - 1; const y = reader.scrollTop + 10;
@@ -82,7 +104,7 @@
         // pages far from the screen are unloaded again, so long galleries don't eat the phone's memory
         pageIO = new IntersectionObserver(es => es.forEach(en => {
             const im = en.target;
-            if (en.isIntersecting) { if (!im.getAttribute('src')) { if (seq) { if (!restoring) seq.show(im); } else im.src = im.dataset.src; } }   // Settings > Loading: "one after another" fetches the pages itself
+            if (en.isIntersecting) { if (!im.getAttribute('src')) { if (seq) { if (!restoring) seq.show(im); } else if (!restoring) im.src = im.dataset.src; } }   // Settings > Loading: "one after another" fetches the pages itself
             else if ((seq && seq.hide(im)) || (im.getAttribute('src') && im.complete && im.naturalHeight)) {
                 if (hasAR) { im.style.aspectRatio = im.naturalWidth + ' / ' + im.naturalHeight; im.style.minHeight = '0'; }   // keeps its height even when the page width (zoom) changes
                 else im.style.height = im.clientHeight + 'px';
@@ -107,14 +129,7 @@
         if (seq && HubLoad.cfg().gate) seq.gate({onBack: () => $('rclose').click()});   // "Loading  0 / N pages  [Skip loading]"
         setPos(p, z ? z.pg : 0, imgs.length); paintPage(); bmLoad();
         if (saved > 0 && imgs[saved]) {
-            restoring = true;
-            if (seq) { seq.show(imgs[saved]); await Promise.race([seq.when(saved), new Promise(r => setTimeout(r, 25000))]); await imgs[saved].decode().catch(() => {}); }   // only THIS page first, the others follow
-            else {
-            imgs.slice(0, saved + 1).forEach(i => i.src = i.dataset.src);
-            await Promise.race([Promise.all(imgs.slice(0, saved + 1).map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 5000))]);
-            }
-            if (tok !== rTok || !cur || cur.path !== p) return;   // another chapter owns the screen now (imgs is not ours any more)
-            imgs[saved].scrollIntoView(); restoring = false; quietUntil = Date.now() + 600; paintPage();
+            if (!await restorePage(saved, {alive: () => tok === rTok && cur && cur.path === p})) return;   // another chapter owns the screen now (imgs is not ours any more)
             // While we jumped, the observer's "this page is on screen" messages were ignored (restoring) and it only talks again when something CHANGES,
             // so the pages around the start page were fetched but never shown. Observing again makes it report the current state once more.
             requestAnimationFrame(() => { if (tok !== rTok || !cur || cur.path !== p || !pageIO) return; imgs.forEach(im => { pageIO.unobserve(im); pageIO.observe(im); }); });

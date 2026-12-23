@@ -16,15 +16,7 @@
         if (!cur || cur.path !== p) return; BM = r.marks || []; bmPaintBtn(); toast('Bookmarked page ' + (pg + 1)); if (!$('bmmodal').hidden) bmPaintList();
         return BM.find(b => b.i === r.i);
     }
-    async function bmJump(pg) {   // the same way the saved position is restored: load the pages above it first so the heights are right
-        if (!imgs[pg]) return; restoring = true;
-        if (seq) { seq.at(pg); seq.show(imgs[pg]); await Promise.race([seq.when(pg), new Promise(r => setTimeout(r, 25000))]); await imgs[pg].decode().catch(() => {}); }
-        else {
-        imgs.slice(0, pg + 1).forEach(i => { if (!i.getAttribute('src')) i.src = i.dataset.src; });
-        await Promise.race([Promise.all(imgs.slice(0, pg + 1).map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 5000))]);
-        }
-        if (imgs[pg]) imgs[pg].scrollIntoView(); restoring = false; quietUntil = Date.now() + 600; paintPage();
-    }
+    async function bmJump(pg) { if (imgs[pg]) await restorePage(pg, {at: true}); }
     $('rmark').onclick = bmOpen;
     $('bmclose').onclick = bmClose; $('bmmodal').onclick = e => { if (e.target === $('bmmodal')) bmClose(); };
     $('bmmodal').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing && e.target.classList.contains('bmnote')) { e.preventDefault(); $('bmclose').focus(); } });   // (focus stays inside the dialog)

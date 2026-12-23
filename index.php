@@ -1,6 +1,6 @@
 <?php require_once __DIR__.'/Shared/authlib.php'; au_gate_page(); ?>
-<?php // Media Hub (home). Settings: settings.php - shared look + logic: Shared/css/hub.css, Shared/js/hub.js
-$hv = max(@filemtime(__DIR__.'/Shared/css/hub.css'), @filemtime(__DIR__.'/Shared/js/hub.js')); ?>
+<?php // Media Hub (home). Settings: settings.php - shared look + logic: Shared/css/hub.php, Shared/js/hub.php
+$hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/Shared/js/hub', 'js')); ?>
 <!DOCTYPE html>
 <html lang="en" class="fx hubpage">
 <head>
@@ -12,12 +12,12 @@ $hv = max(@filemtime(__DIR__.'/Shared/css/hub.css'), @filemtime(__DIR__.'/Shared
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Media Hub</title>
 <?php au_head(); ?>
-<script src="Shared/js/hub.js?v=<?= $hv ?>"></script>
+<script src="Shared/js/hub.php?v=<?= $hv ?>"></script>
 <script>/* "Open on startup" (Settings > Navigation): jump straight into a section. Coming from a section's hub button (?home) always shows this page. */
 (function(){var H=window.Hub;if(!H||/[?&]home\b/.test(location.search)||H.cfg.start==='hub')return;var s=H.cfg.start==='last'?localStorage.getItem('hub_lastsec'):H.cfg.start;if(s==='video'||s==='manga')location.replace(H.target(s));})();</script>
 <script src="Shared/js/nozoom.js?v=<?= @filemtime(__DIR__.'/Shared/js/nozoom.js') ?>"></script>
 <script src="Shared/js/sync.js?v=<?= @filemtime(__DIR__."/Shared/js/sync.js") ?>"></script>
-<link rel="stylesheet" href="Shared/css/hub.css?v=<?= $hv ?>">
+<link rel="stylesheet" href="Shared/css/hub.php?v=<?= $hv ?>">
 <link rel="stylesheet" href="Shared/css/hbg.css?v=<?= @filemtime(__DIR__.'/Shared/css/hbg.css') ?>"><script src="Shared/js/hbg.js?v=<?= @filemtime(__DIR__.'/Shared/js/hbg.js') ?>" defer></script>
 <link rel="stylesheet" href="Shared/css/fx.css?v=<?= @filemtime(__DIR__."/Shared/css/fx.css") ?>"><script src="Shared/js/fx.js?v=<?= @filemtime(__DIR__."/Shared/js/fx.js") ?>" defer></script>
 <link rel="stylesheet" href="Shared/css/dash.css?v=<?= @filemtime(__DIR__."/Shared/css/dash.css") ?>">

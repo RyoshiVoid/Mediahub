@@ -1,6 +1,6 @@
 <?php require_once __DIR__.'/Shared/authlib.php'; au_gate_page(); ?>
 <?php // The name dictionary: franchises, characters, artists and their aliases. Engine: Shared/dict.php, API: Shared/api/dict.php, page logic: Shared/js/dictpage.js
-$dv = max(@filemtime(__DIR__.'/Shared/css/hub.css'), @filemtime(__DIR__.'/Shared/js/hub.js'), @filemtime(__DIR__.'/Shared/js/dictpage.js'), @filemtime(__DIR__.'/Shared/css/dictpage.css')); ?>
+$dv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/Shared/js/hub', 'js'), @filemtime(__DIR__.'/Shared/js/dictpage.js'), @filemtime(__DIR__.'/Shared/css/dictpage.css')); ?>
 <!DOCTYPE html>
 <html lang="en" class="fx hubpage">
 <head>
@@ -9,9 +9,9 @@ $dv = max(@filemtime(__DIR__.'/Shared/css/hub.css'), @filemtime(__DIR__.'/Shared
 <meta name="theme-color" content="#04050d">
 <title>Dictionary - Media Hub</title>
 <?php au_head(); ?>
-<script src="Shared/js/hub.js?v=<?= $dv ?>"></script>
+<script src="Shared/js/hub.php?v=<?= $dv ?>"></script>
 <script src="Shared/js/nozoom.js?v=<?= @filemtime(__DIR__.'/Shared/js/nozoom.js') ?>"></script>
-<link rel="stylesheet" href="Shared/css/hub.css?v=<?= $dv ?>">
+<link rel="stylesheet" href="Shared/css/hub.php?v=<?= $dv ?>">
 <link rel="stylesheet" href="Shared/css/dictpage.css?v=<?= $dv ?>">
 </head>
 <body class="hub dictpage">

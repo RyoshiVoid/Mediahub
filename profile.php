@@ -1,6 +1,6 @@
 <?php require_once __DIR__.'/Shared/authlib.php'; au_gate_page(); ?>
 <?php // Profiles: picture, name, about me, numbers, people. API: Shared/api/profile.php, page logic: Shared/js/profile.js
-$pv = max(@filemtime(__DIR__.'/Shared/css/hub.css'), @filemtime(__DIR__.'/Shared/js/hub.js'), @filemtime(__DIR__.'/Shared/js/profile.js'), @filemtime(__DIR__.'/Shared/css/profile.css')); ?>
+$pv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/Shared/js/hub', 'js'), @filemtime(__DIR__.'/Shared/js/profile.js'), @filemtime(__DIR__.'/Shared/css/profile.css')); ?>
 <!DOCTYPE html>
 <html lang="en" class="fx hubpage">
 <head>
@@ -9,9 +9,9 @@ $pv = max(@filemtime(__DIR__.'/Shared/css/hub.css'), @filemtime(__DIR__.'/Shared
 <meta name="theme-color" content="#04050d">
 <title>Profile - Media Hub</title>
 <?php au_head(); ?>
-<script src="Shared/js/hub.js?v=<?= $pv ?>"></script>
+<script src="Shared/js/hub.php?v=<?= $pv ?>"></script>
 <script src="Shared/js/nozoom.js?v=<?= @filemtime(__DIR__.'/Shared/js/nozoom.js') ?>"></script>
-<link rel="stylesheet" href="Shared/css/hub.css?v=<?= $pv ?>">
+<link rel="stylesheet" href="Shared/css/hub.php?v=<?= $pv ?>">
 <link rel="stylesheet" href="Shared/css/profile.css?v=<?= $pv ?>">
 </head>
 <body class="hub profilepage">

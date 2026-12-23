@@ -1,5 +1,5 @@
 <?php require_once __DIR__.'/../Shared/authlib.php'; au_gate_page(); ?>
-<?php $v = max(@filemtime(__DIR__.'/../Shared/js/tagtypes.js'), filemtime(__DIR__.'/app.js'), filemtime(__DIR__.'/style.css'), @filemtime(__DIR__.'/../Shared/css/hub.css'), @filemtime(__DIR__.'/../Shared/js/hub.js')); ?>
+<?php $v = max(@filemtime(__DIR__.'/../Shared/js/tagtypes.js'), filemtime(__DIR__.'/app.js'), filemtime(__DIR__.'/style.css'), bundle_mtime(__DIR__.'/../Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/../Shared/js/hub', 'js')); ?>
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8">
@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#04050d">
 <title>Videos</title>
 <?php au_head(); ?>
-<script src="../Shared/js/hub.js?v=<?= $v ?>"></script><script src="../Shared/js/binpanel.js?v=<?= filemtime(__DIR__ . "/../Shared/js/binpanel.js") ?>"></script>
+<script src="../Shared/js/hub.php?v=<?= $v ?>"></script><script src="../Shared/js/binpanel.js?v=<?= filemtime(__DIR__ . "/../Shared/js/binpanel.js") ?>"></script>
 <script>var r=document.documentElement;r.classList.add('fx');try{r.dataset.theme=localStorage.vt||'dark';if(localStorage.hubfx==='0')r.classList.add('nofx')}catch(e){r.dataset.theme='dark'}</script>
 <script src="../Shared/js/nozoom.js?v=<?= @filemtime(__DIR__.'/../Shared/js/nozoom.js') ?>"></script>
 <script src="../Shared/js/tagtypes.js?v=<?= @filemtime(__DIR__."/../Shared/js/tagtypes.js") ?>"></script>
@@ -25,7 +25,7 @@
 <script src="../Shared/js/collections.js?v=<?= @filemtime(__DIR__."/../Shared/js/collections.js") ?>"></script>
 <script src="../Shared/js/sync.js?v=<?= @filemtime(__DIR__."/../Shared/js/sync.js") ?>"></script>
 <link rel="stylesheet" href="style.css?v=<?= $v ?>">
-<link rel="stylesheet" href="../Shared/css/hub.css?v=<?= $v ?>"><link rel="stylesheet" href="../Shared/css/hbg.css?v=<?= @filemtime(__DIR__.'/../Shared/css/hbg.css') ?>"><script src="../Shared/js/hbg.js?v=<?= @filemtime(__DIR__.'/../Shared/js/hbg.js') ?>" defer></script><link rel="stylesheet" href="../Shared/css/tagtypes.css?v=<?= @filemtime(__DIR__."/../Shared/css/tagtypes.css") ?>"><link rel="stylesheet" href="../Shared/css/tags.css?v=<?= @filemtime(__DIR__."/../Shared/css/tags.css") ?>">
+<link rel="stylesheet" href="../Shared/css/hub.php?v=<?= $v ?>"><link rel="stylesheet" href="../Shared/css/hbg.css?v=<?= @filemtime(__DIR__.'/../Shared/css/hbg.css') ?>"><script src="../Shared/js/hbg.js?v=<?= @filemtime(__DIR__.'/../Shared/js/hbg.js') ?>" defer></script><link rel="stylesheet" href="../Shared/css/tagtypes.css?v=<?= @filemtime(__DIR__."/../Shared/css/tagtypes.css") ?>"><link rel="stylesheet" href="../Shared/css/tags.css?v=<?= @filemtime(__DIR__."/../Shared/css/tags.css") ?>">
 <link rel="stylesheet" href="../Shared/css/fx.css?v=<?= @filemtime(__DIR__."/../Shared/css/fx.css") ?>"><script src="../Shared/js/fx.js?v=<?= @filemtime(__DIR__."/../Shared/js/fx.js") ?>" defer></script>
 </head><body>
 <?php readfile(__DIR__.'/../Shared/icons.svg'); ?>

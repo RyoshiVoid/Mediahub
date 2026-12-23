@@ -1,6 +1,6 @@
 <?php require_once __DIR__.'/Shared/authlib.php'; au_gate_page(); ?>
 <?php // The hub's recycle bin: everything Video and Manga "deleted" is waiting here until you restore it or erase it. UI: Shared/js/binpanel.js, data: Shared/bin.php
-$bv = max(@filemtime(__DIR__.'/Shared/css/hub.css'), @filemtime(__DIR__.'/Shared/js/hub.js'), @filemtime(__DIR__.'/Shared/js/binpanel.js')); ?>
+$bv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/Shared/js/hub', 'js'), @filemtime(__DIR__.'/Shared/js/binpanel.js')); ?>
 <!DOCTYPE html>
 <html lang="en" class="fx hubpage">
 <head>
@@ -12,10 +12,10 @@ $bv = max(@filemtime(__DIR__.'/Shared/css/hub.css'), @filemtime(__DIR__.'/Shared
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Recycle bin - Media Hub</title>
 <?php au_head(); ?>
-<script src="Shared/js/hub.js?v=<?= $bv ?>"></script>
+<script src="Shared/js/hub.php?v=<?= $bv ?>"></script>
 <script src="Shared/js/binpanel.js?v=<?= $bv ?>"></script>
 <script src="Shared/js/nozoom.js?v=<?= @filemtime(__DIR__.'/Shared/js/nozoom.js') ?>"></script>
-<link rel="stylesheet" href="Shared/css/hub.css?v=<?= $bv ?>">
+<link rel="stylesheet" href="Shared/css/hub.php?v=<?= $bv ?>">
 </head>
 <body class="hub binpage">
 <?php readfile(__DIR__.'/Shared/icons.svg'); ?>

@@ -1,6 +1,6 @@
 <?php require_once __DIR__.'/Shared/authlib.php'; au_gate_page(); ?>
 <?php // Settings for the whole hub. Stored in this browser (localStorage); the look and the player / reader settings are also kept the same on your other devices (Shared/js/sync.js -> Shared/api/sync.php, switch: Sync).
-$hv = max(@filemtime(__DIR__.'/Shared/css/hub.css'), @filemtime(__DIR__.'/Shared/js/hub.js')); ?>
+$hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/Shared/js/hub', 'js')); ?>
 <!DOCTYPE html>
 <html lang="en" class="fx hubpage">
 <head>
@@ -12,11 +12,11 @@ $hv = max(@filemtime(__DIR__.'/Shared/css/hub.css'), @filemtime(__DIR__.'/Shared
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Settings - Media Hub</title>
 <?php au_head(); ?>
-<script src="Shared/js/hub.js?v=<?= $hv ?>"></script>
+<script src="Shared/js/hub.php?v=<?= $hv ?>"></script>
 <script src="Shared/js/nozoom.js?v=<?= @filemtime(__DIR__.'/Shared/js/nozoom.js') ?>"></script>
 <script src="Shared/js/settings_sec.js?v=<?= @filemtime(__DIR__.'/Shared/js/settings_sec.js') ?>"></script>
 <script src="Shared/js/sync.js?v=<?= @filemtime(__DIR__."/Shared/js/sync.js") ?>"></script>
-<link rel="stylesheet" href="Shared/css/hub.css?v=<?= $hv ?>">
+<link rel="stylesheet" href="Shared/css/hub.php?v=<?= $hv ?>">
 <link rel="stylesheet" href="Shared/css/fx.css?v=<?= @filemtime(__DIR__."/Shared/css/fx.css") ?>"><script src="Shared/js/fx.js?v=<?= @filemtime(__DIR__."/Shared/js/fx.js") ?>" defer></script>
 </head>
 <body class="hub settings">

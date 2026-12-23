@@ -41,7 +41,7 @@ Use `start.bat` (optionally `start.bat 9000`). It sets up the bundled PHP and ff
 
 ### Existing web server
 
-Serving the project folder with Apache works with the included `.htaccess` files. Whatever server you use, **do not expose `storage/`, `database/` or `bin/` directly**: media must be streamed through `Shared/media.php`, and private data (`*.db`, `*.json`, accounts, backups) must be denied. The bundled `router.php` implements this for PHP's built-in server, including byte-range streaming for seeking. On Nginx or another server, reproduce those blocks and use the PHP handler for the app.
+Serving the project folder with Apache works with the included `.htaccess` files. Whatever server you use, **do not expose `storage/`, `database/`, `bin/` or `tests/` directly**: media must be streamed through `Shared/media.php`, and private data (`*.db`, `*.json`, accounts, backups) must be denied. The bundled `router.php` implements this for PHP's built-in server, including byte-range streaming for seeking. On Nginx or another server, reproduce those blocks and use the PHP handler for the app.
 
 ### First run
 
@@ -164,7 +164,7 @@ tests/        isolated PHP integration tests (see above)
 storage/      media and runtime data (ignored by git)
 database/     SQLite databases (ignored by git except .htaccess)
 bin/          downloaded PHP/ffmpeg binaries (ignored by git)
-router.php    PHP built-in-server router: streaming, storage protection, compression/cache
+router.php    PHP built-in-server router: streaming, storage/tests protection, compression/cache
 ```
 
 ## Platform notes and limitations

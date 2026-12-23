@@ -21,7 +21,7 @@ function t_sandbox() {
     $dst = rtrim(sys_get_temp_dir(), '/\\').DIRECTORY_SEPARATOR.'mediahub-tests-'.getmypid().'-'.bin2hex(random_bytes(4));
     if (!@mkdir($dst, 0777, true)) throw new RuntimeException("Cannot create sandbox $dst");
     foreach (scandir($src) as $n) {
-        if ($n === '.' || $n === '..' || in_array($n, ['.git', 'storage', 'database', 'bin', 'tests'], true)) continue;
+        if ($n === '.' || $n === '..' || in_array($n, ['.git', 'storage', 'database', 'bin'], true)) continue;
         t_copy($src.DIRECTORY_SEPARATOR.$n, $dst.DIRECTORY_SEPARATOR.$n);
     }
     foreach (['storage', 'storage/videos', 'storage/manga', 'storage/thumbs', 'storage/web', 'storage/backups', 'database'] as $d) @mkdir($dst.DIRECTORY_SEPARATOR.$d, 0777, true);

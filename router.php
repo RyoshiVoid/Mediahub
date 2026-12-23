@@ -22,7 +22,7 @@ if (preg_match('~/\.[^/]~', $path)) $deny();                                    
 if ($inStorage && preg_match('~^/storage/avatars(/|$)~i', $path)) $deny();   // profile pictures: only through Shared/api/avatar.php (sign-in checked)
 if ($inStorage && preg_match('~^/storage/database(/|$)~i', $path)) $deny();
 if (preg_match('~^/database(/|$)~i', $path)) $deny();
-if (preg_match('~^/(bin|php)(/|$)~i', $path)) $deny();   // the bundled programs (PHP, ffmpeg, mediatool) are only run by the server, never downloaded
+if (preg_match('~^/(bin|php|tests)(/|$)~i', $path)) $deny();   // bundled programs and the test folder are never served by the web server
 if ($inStorage && preg_match('~\.(json|db(-wal|-shm|-journal)?|sqlite3?|log|tmp|lock|php[0-9]?|phtml)$~i', $path)) $deny();   // the data files of the hub (same list as storage/.htaccess)
 
 // media: always through Shared/media.php (Range + sign-in check)

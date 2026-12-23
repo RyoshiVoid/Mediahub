@@ -54,6 +54,11 @@ $srv = t_server($sb);
 $PUBLIC = 'hub.example.test';
 $XFF = ['X-Forwarded-For: 198.51.100.10'];
 
+$r = t_request($srv, '/tests/lib.php', 'GET', null, 'localhost');
+t_same($r['status'], 403, 'the built-in-server router refuses direct access to the tests folder');
+$r = t_request($srv, '/tests/test_permissions.php', 'GET', null, 'localhost');
+t_same($r['status'], 403, 'test files are not executable through the web server');
+
 function p_status($srv, $host, $headers = [], $cookie = null) {
     $r = t_request($srv, '/Shared/api/accounts.php?a=status', 'GET', null, $host, $headers, $cookie);
     t_same($r['status'], 200, 'status HTTP code for '.$host);

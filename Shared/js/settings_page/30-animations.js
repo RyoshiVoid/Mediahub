@@ -162,6 +162,5 @@
     return [el('div', {class: 'panel'}, [sc]), el('p', {class: 'note', html: 'Inside Video press <span class="kbd">?</span> for its shortcuts. In the manga reader the arrow keys scroll, <span class="kbd">Ctrl</span> + <span class="kbd">↑ ↓</span> change the auto-scroll speed.'})];
   }});
 
-  /* accounts / privacy / speed / data saver (Shared/js/settings_sec.js) */
+  /* accounts / privacy / speed / data saver (Shared/js/settings_sec.php) */
   if (window.HubSecPanes) panes = panes.concat(HubSecPanes({el: el, row: row, grp: grp, say: say, seg: seg, ls: ls, lsSet: lsSet}));
-

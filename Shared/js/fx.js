@@ -1,6 +1,6 @@
 /* Motion polish, see Shared/css/fx.css. Pure DOM observers: the apps' own code is not touched.
    1 skeleton cards   2 card -> player / reader zoom   5 card hover highlight that slides
-   between cards   6 Manga double-tap zoom   (3, the page slide, is Shared/js/hub.js + fx.css). Debug: localStorage.fxdebug='1' logs why a zoom was skipped. */
+   between cards   6 Manga double-tap zoom   (3, the page slide, is Shared/js/hub.php + fx.css). Debug: localStorage.fxdebug='1' logs why a zoom was skipped. */
 (function () {
   'use strict';
   var H = document.documentElement;

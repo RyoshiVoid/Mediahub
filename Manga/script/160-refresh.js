@@ -13,7 +13,7 @@
     addEventListener('hub:refresh', async e => { e.preventDefault(); toast('Reading the folder again…'); NAMES = null; await loadState(); await refreshListing(true); toast('Up to date'); });   // the menu's Refresh
     addEventListener('bin:changed', async e => { if (e.detail?.section === 'manga' || e.detail?.section === 'trash') { NAMES = null; await loadState(); await refreshListing(true); } });   // restored folders show up at once
 
-    /* ---------- the menu drawer (Shared/js/hub.js): theme + Refresh live there; these are Manga's own actions ---------- */
+    /* ---------- the menu drawer (Shared/js/hub.php): theme + Refresh live there; these are Manga's own actions ---------- */
     window.Hub?.menu([
         {icon: 'layers', label: 'Folders & chapters', hint: 'C', run: () => openDrawer()},
         {icon: 'check', label: 'Select folders', hint: 'S', run: () => setSel(true)},
@@ -22,4 +22,3 @@
         {icon: 'pencil', label: 'Edit mode', hint: 'folders · tags', run: () => setTagEdit(true)},
         {icon: 'search', label: 'Search', hint: '/', run: () => { if (reading()) $('rclose').click(); $('msearch').focus(); }}
     ]);
-

@@ -1,4 +1,4 @@
-    /* (theme: Shared/js/hub.js sets body.light-mode; the switch lives in the menu drawer) */
+    /* (theme: Shared/js/hub.php sets body.light-mode; the switch lives in the menu drawer) */
 
     /* ---------- page width ---------- */
     const scaler = $('imageScaler'), scaleN = $('scaleNum');
@@ -22,4 +22,3 @@
     drawer.inert = true;   // nothing inside a closed drawer can be tabbed to
     backdrop.onclick = $('dclose').onclick = closeDrawer;
     $('drawerBtn').onclick = () => drawer.classList.contains('open') ? closeDrawer() : openDrawer();
-

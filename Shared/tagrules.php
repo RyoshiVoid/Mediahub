@@ -112,7 +112,7 @@ function tt_title($name, array $types, $video = false) {   // the title part of 
     $name = preg_replace('/[\s._#-]*\d+(?:\.\d+)?(?:\s*[-~]\s*\d+(?:\.\d+)?)?\s*$/u', '', $name);
     return trim($name);
 }
-// Every tag one type finds in one text. $ctx = ['ext' => 'mkv', 'size' => bytes] (Video only). Same results as the page's own copy of these rules (Manga/script.js).
+// Every tag one type finds in one text. $ctx = ['ext' => 'mkv', 'size' => bytes] (Video only). Same results as the page's own copy of these rules (Manga/script.php).
 function tt_eval(array $ty, $text, array $all, $ctx = [], $video = false) {
     $out = []; $rule = $ty['rule'] ?? '';
     if ($rule === 'sign') {

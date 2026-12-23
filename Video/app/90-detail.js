@@ -101,4 +101,4 @@ async function episodes(id) {
 }
 $('#epl').onclick = e => { const b = e.target.closest('.ep'); if (b && cur && +b.dataset.id !== cur.id) { ctx = 'eps'; openPlayer(+b.dataset.id, 'replace', true); } };
 
-/* ---------- the menu drawer (Shared/js/hub.js): theme + Refresh live there; these are Video's own actions ---------- */
+/* ---------- the menu drawer (Shared/js/hub.php): theme + Refresh live there; these are Video's own actions ---------- */

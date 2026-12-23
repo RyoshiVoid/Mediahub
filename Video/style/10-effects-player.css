@@ -81,7 +81,7 @@ html.nofx body::after{display:none}
 @keyframes spdpop{45%{transform:scale(1.16)}}
 #renerr{color:#f59e0b;font-size:.85rem;margin-top:8px}#renerr:empty{display:none}
 
-/* edit dialog (the dialog frame itself: .hmodal / .mbox in Shared/css/hub.css) */
+/* edit dialog (the dialog frame itself: .hmodal / .mbox in Shared/css/hub.php) */
 #newname{width:100%;border-radius:14px;user-select:text;-webkit-user-select:text;pointer-events:auto}
 
 /* phone preview: image must not catch the long-press; ▶ fallback when the phone blocks autoplay (Low Power Mode) */
@@ -126,4 +126,3 @@ html.nofx body::after{display:none}
 #estatus:disabled{opacity:.4}
 #smodal .mbox{width:min(420px,100%)}
 #toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:300;padding:11px 18px;border-radius:99px;background:rgba(20,20,24,.95);color:#fff;border:1px solid rgba(255,255,255,.14);font-size:.9rem;max-width:92vw;text-align:center}
-

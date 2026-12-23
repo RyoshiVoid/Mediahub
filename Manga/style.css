@@ -161,7 +161,7 @@ body.light-mode .chapter-badge {
 .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); z-index: 1000; }
 .drawer-backdrop.show { display: block; }
 
-/* the chapter drawer: its look (.hdrawer) and open / close animation live in Shared/css/hub.css, like the menu drawer */
+/* the chapter drawer: its look (.hdrawer) and open / close animation live in Shared/css/hub.php, like the menu drawer */
 #scanCount { font-weight: 600; }
 
 .next-chapter-card { padding: 30px; text-align: center; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; margin: 20px 0; width: min(90%, 600px); }
@@ -209,4 +209,3 @@ body.light-mode .chapter-badge {
 @media (max-width: 700px) { .chl { grid-template-columns: repeat(2, 1fr); } }
 
 .chl { max-height: 164px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
-

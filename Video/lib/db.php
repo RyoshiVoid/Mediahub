@@ -281,7 +281,7 @@ function probe_parse($j) {   // ffprobe JSON -> length, size and codecs, or null
     return $r;
 }
 function probe_batch($db, $ids = [], $max = 16, $secs = 8) {   // reads a few videos (the ones on screen first); stops after $secs so a request never waits long
-    global $root; $did = 0;
+    global $root; $did = 0; $done = [];
     $left = fn() => (int)$db->query('SELECT COUNT(*) FROM videos WHERE pr IS NULL')->fetchColumn();
     if (!ffprobe_ok()) return ['left' => $left(), 'did' => 0, 'error' => 'ffprobe not found'];   // nothing is marked as failed, so installing ffprobe later just works
     $rows = $ids ? $db->query('SELECT id,path FROM videos WHERE pr IS NULL AND id IN('.implode(',', array_map('intval', $ids)).') LIMIT '.(int)$max)->fetchAll(PDO::FETCH_ASSOC) : [];
@@ -292,13 +292,13 @@ function probe_batch($db, $ids = [], $max = 16, $secs = 8) {   // reads a few vi
     $up = $db->prepare('UPDATE videos SET dur=?,w=?,h=?,vc=?,ac=?,pr=? WHERE id=?');
     $mark = $db->prepare('UPDATE videos SET pr=3 WHERE id=?');
     $files = []; foreach ($rows as $r) $files[$r['id']] = "$root/{$r['path']}";
-    probe_many($files, function ($id, $p, $starting) use ($up, $mark, &$did) {
+    probe_many($files, function ($id, $p, $starting) use ($up, $mark, &$did, &$done) {
         if ($starting) { $mark->execute([$id]); return; }   // 3 = being read: if PHP dies in the middle, the next request skips it
         if ($p) $up->execute([$p['dur'], $p['w'], $p['h'], $p['vc'], $p['ac'], 1, $id]); else $up->execute([0, 0, 0, '', '', 2, $id]);   // 2 = unreadable: not retried until the file changes
-        $did++;
+        $did++; $done[(int)$id] = 1;
     }, 4, $secs);
     if ($did) vres_sync($db);   // new sizes known: their resolution tags
-    return ['left' => $left(), 'did' => $did];
+    return ['left' => $left(), 'did' => $did, 'ids' => array_map('intval', array_keys($done))];
 }
 function vres_sync($db) {   // the RESOLUTION tag (4k, 1440p, 1080p, 720p, 480p, sd): a fact read from the picture itself (width x height from ffprobe), never from the file name. lvl -3.
     $e = 'MAX(MIN(w,h), CAST(ROUND(MAX(w,h)*9/16.0) AS INTEGER))';   // a letterboxed 1920x800 film is still 1080p

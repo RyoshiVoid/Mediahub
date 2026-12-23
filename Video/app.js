@@ -130,6 +130,47 @@ async function load(reset, limit) {
   io.unobserve($('#sentinel')); io.observe($('#sentinel'));
   if (keepY >= 0) { scrollTo(0, keepY); requestAnimationFrame(() => { scrollTo(0, keepY); grid.style.minHeight = ''; }); }
 }
+/* ---------- small updates after probing: re-render only the cards whose shown data changed ---------- */
+const CARD_FIELDS = ['name', 'dur', 'w', 'h', 'ext', 'vc', 'ac', 'web', 'thumb', 'fav', 'st', 'tags'];
+const sameCard = (a, b) => CARD_FIELDS.every(k => k === 'tags' ? JSON.stringify(a.tags || []) === JSON.stringify(b.tags || []) : (a[k] ?? '') === (b[k] ?? ''));
+function paintCards(rows) {
+  const at = new Map(); order.forEach((id, i) => at.set(+id, i));
+  let n = 0; const keepY = scrollY;
+  for (const x of rows) {
+    const id = +x.id, i = at.get(id);
+    if (i == null || !V[id]) continue;
+    const old = V[id], same = sameCard(old, x);
+    if (cur && cur.id === id && !cur.slim) { Object.assign(cur, x, {slim: 0}); if (same) continue; }
+    else { V[id] = x; if (same) continue; }
+    const c = grid.querySelector(`.card[data-id="${id}"]`); if (!c) continue;
+    if (typeof hv !== 'undefined' && hv && hv.el.closest('.card') === c) stopPrev();
+    c.insertAdjacentHTML('afterend', card(V[id], '', i)); c.remove(); n++;
+  }
+  if (n) { paintSel(); if (scrollY !== keepY) scrollTo(0, keepY); }
+  return n;
+}
+function probeListSensitive() {   // these list settings depend on length / resolution, which probing fills in
+  if (S.minlen || S.minh || S.cant) return true;
+  if (S.sort === 'long' || S.sort === 'short' || S.sort === 'res') return true;
+  const RES = /^(?:4k|sd|(?:2160|1440|1080|720|480)p?)$/i, qs = S.q.trim().split(/\s+/).filter(Boolean);
+  if (qs.some(w => RES.test(w.replace(/^-/, '')) || /^(?:res|dur|len|length):/i.test(w.replace(/^-/, '')))) return true;
+  return [...S.tags].some(t => RES.test(t));
+}
+async function refreshProbeMeta() {   // probing can add the Resolution type and change its tag counts
+  let got = false;
+  try { const d = await (await fetch('api.php?a=types')).json(); if (d && Array.isArray(d.types)) { setTT(d); got = true; } } catch (e) {}
+  if (got) renderTags();
+  loadCompat(); loadFacets();
+}
+async function refreshProbeCards(ids) {
+  const want = [...new Set(ids.map(Number))].filter(id => order.includes(id));
+  if (!want.length) { refreshProbeMeta(); return; }
+  if (probeListSensitive()) { load(true, order.length || PER); loadCompat(); return; }   // membership / order can change: keep the old full refresh
+  let d; try { d = await (await fetch('api.php?a=cards&ids=' + want.slice(0, 200).join(','))).json(); } catch (e) {}
+  if (!d || !Array.isArray(d.videos)) { load(true, order.length || PER); loadCompat(); return; }   // older server without a=cards
+  paintCards(d.videos);
+  refreshProbeMeta();
+}
 function listParams() {   // the current search + filters + sort, the same for the list, "Select all" and the tag rows
   const p = new URLSearchParams({q: S.q, tags: [...S.tags].join(','), view: S.view, status: S.status, sort: S.sort});
   if (S.view === 'resume') p.set('ids', resumeIds().join(','));
@@ -175,7 +216,6 @@ async function scanWatch() {   // the library is also scanned by itself every mi
 }
 setInterval(scanWatch, 2500);
 addEventListener('hub:refresh', e => { e.preventDefault(); rescan(); });
-
 /* search + tag drop-down under it */
 const sug = $('#sug');
 async function suggest(val) {
@@ -550,16 +590,24 @@ $('#ab').onclick = abStep;
 let probing = false;
 async function probeLoop() {
   if (probing) return; probing = true; let bad = 0, total = 0, did = 0;
+  const pending = new Set(), flush = async () => { if (!pending.size) return; const ids = [...pending]; pending.clear(); await refreshProbeCards(ids); };
   try {
     for (let round = 1; round <= 400; round++) {
       let d; try { d = await (await fetch('api.php?a=probe&ids=' + order.slice(0, 40).join(','))).json(); } catch (e) { if (++bad > 6) break; await new Promise(r => setTimeout(r, 1500)); continue; }   // one failed answer (a file that hung PHP) must not end the whole job: the server skips that file next time
       if (!d || d.left == null) break;                                  // an old server without probing
       did += d.did || 0; total = Math.max(total, d.left + (d.did || 0)); if (d.left > 0 && d.did) Jobs.set('probe', 'Reading video info…', {sub: d.left.toLocaleString() + ' videos left (length, resolution)', pct: total ? (1 - d.left / total) * 100 : 0});
-      if (d.did > 0 && (round % 6 === 0 || d.left === 0)) { load(true, order.length || PER); loadCompat(); }   // show the new badges every few batches
+      if (Array.isArray(d.ids)) d.ids.forEach(id => pending.add(+id));   // new servers say which cards they updated
+      if (d.did > 0 && (round % 6 === 0 || d.left === 0 || pending.size >= 96)) {
+        if (!Array.isArray(d.ids)) { load(true, order.length || PER); loadCompat(); }   // older server: keep the old full reload
+        else await flush();   // show the new badges every few batches without rebuilding the list
+      }
       if (d.left === 0 || !d.did) break;                                // all read, or no progress (ffprobe missing)
       await new Promise(r => setTimeout(r, 300));
     }
-  } finally { probing = false; if (did > 0) Jobs.done('probe', 'Video info read for ' + did.toLocaleString() + ' video' + (did === 1 ? '' : 's')); else Jobs.clear('probe'); }
+  } finally {
+    if (pending.size) await flush();
+    probing = false; if (did > 0) Jobs.done('probe', 'Video info read for ' + did.toLocaleString() + ' video' + (did === 1 ? '' : 's')); else Jobs.clear('probe');
+  }
 }
 
 /* lock-screen / headphone / keyboard media keys */
@@ -753,7 +801,6 @@ addEventListener('keydown', e => {
   else if (k === 'Escape' && !fsEl()) stage.classList.contains('fs') ? exitFS() : $('#close').click();
 });
 addEventListener('keyup', e => { if (e.key === ' ' && !keysOff() && document.activeElement.tagName === 'BUTTON') e.preventDefault(); });   // Space on a focused button must not click it a second time
-
 /* ---------- tags + rename for the open video ---------- */
 const slug = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
 /* folder tags ("system" tags) come from the folder names: shown with a folder mark and no ×, exactly like the name tags in Manga */

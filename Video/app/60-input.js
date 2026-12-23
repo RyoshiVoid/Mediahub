@@ -24,16 +24,24 @@ $('#ab').onclick = abStep;
 let probing = false;
 async function probeLoop() {
   if (probing) return; probing = true; let bad = 0, total = 0, did = 0;
+  const pending = new Set(), flush = async () => { if (!pending.size) return; const ids = [...pending]; pending.clear(); await refreshProbeCards(ids); };
   try {
     for (let round = 1; round <= 400; round++) {
       let d; try { d = await (await fetch('api.php?a=probe&ids=' + order.slice(0, 40).join(','))).json(); } catch (e) { if (++bad > 6) break; await new Promise(r => setTimeout(r, 1500)); continue; }   // one failed answer (a file that hung PHP) must not end the whole job: the server skips that file next time
       if (!d || d.left == null) break;                                  // an old server without probing
       did += d.did || 0; total = Math.max(total, d.left + (d.did || 0)); if (d.left > 0 && d.did) Jobs.set('probe', 'Reading video info…', {sub: d.left.toLocaleString() + ' videos left (length, resolution)', pct: total ? (1 - d.left / total) * 100 : 0});
-      if (d.did > 0 && (round % 6 === 0 || d.left === 0)) { load(true, order.length || PER); loadCompat(); }   // show the new badges every few batches
+      if (Array.isArray(d.ids)) d.ids.forEach(id => pending.add(+id));   // new servers say which cards they updated
+      if (d.did > 0 && (round % 6 === 0 || d.left === 0 || pending.size >= 96)) {
+        if (!Array.isArray(d.ids)) { load(true, order.length || PER); loadCompat(); }   // older server: keep the old full reload
+        else await flush();   // show the new badges every few batches without rebuilding the list
+      }
       if (d.left === 0 || !d.did) break;                                // all read, or no progress (ffprobe missing)
       await new Promise(r => setTimeout(r, 300));
     }
-  } finally { probing = false; if (did > 0) Jobs.done('probe', 'Video info read for ' + did.toLocaleString() + ' video' + (did === 1 ? '' : 's')); else Jobs.clear('probe'); }
+  } finally {
+    if (pending.size) await flush();
+    probing = false; if (did > 0) Jobs.done('probe', 'Video info read for ' + did.toLocaleString() + ' video' + (did === 1 ? '' : 's')); else Jobs.clear('probe');
+  }
 }
 
 /* lock-screen / headphone / keyboard media keys */
@@ -227,4 +235,3 @@ addEventListener('keydown', e => {
   else if (k === 'Escape' && !fsEl()) stage.classList.contains('fs') ? exitFS() : $('#close').click();
 });
 addEventListener('keyup', e => { if (e.key === ' ' && !keysOff() && document.activeElement.tagName === 'BUTTON') e.preventDefault(); });   // Space on a focused button must not click it a second time
-

@@ -47,6 +47,47 @@ async function load(reset, limit) {
   io.unobserve($('#sentinel')); io.observe($('#sentinel'));
   if (keepY >= 0) { scrollTo(0, keepY); requestAnimationFrame(() => { scrollTo(0, keepY); grid.style.minHeight = ''; }); }
 }
+/* ---------- small updates after probing: re-render only the cards whose shown data changed ---------- */
+const CARD_FIELDS = ['name', 'dur', 'w', 'h', 'ext', 'vc', 'ac', 'web', 'thumb', 'fav', 'st', 'tags'];
+const sameCard = (a, b) => CARD_FIELDS.every(k => k === 'tags' ? JSON.stringify(a.tags || []) === JSON.stringify(b.tags || []) : (a[k] ?? '') === (b[k] ?? ''));
+function paintCards(rows) {
+  const at = new Map(); order.forEach((id, i) => at.set(+id, i));
+  let n = 0; const keepY = scrollY;
+  for (const x of rows) {
+    const id = +x.id, i = at.get(id);
+    if (i == null || !V[id]) continue;
+    const old = V[id], same = sameCard(old, x);
+    if (cur && cur.id === id && !cur.slim) { Object.assign(cur, x, {slim: 0}); if (same) continue; }
+    else { V[id] = x; if (same) continue; }
+    const c = grid.querySelector(`.card[data-id="${id}"]`); if (!c) continue;
+    if (typeof hv !== 'undefined' && hv && hv.el.closest('.card') === c) stopPrev();
+    c.insertAdjacentHTML('afterend', card(V[id], '', i)); c.remove(); n++;
+  }
+  if (n) { paintSel(); if (scrollY !== keepY) scrollTo(0, keepY); }
+  return n;
+}
+function probeListSensitive() {   // these list settings depend on length / resolution, which probing fills in
+  if (S.minlen || S.minh || S.cant) return true;
+  if (S.sort === 'long' || S.sort === 'short' || S.sort === 'res') return true;
+  const RES = /^(?:4k|sd|(?:2160|1440|1080|720|480)p?)$/i, qs = S.q.trim().split(/\s+/).filter(Boolean);
+  if (qs.some(w => RES.test(w.replace(/^-/, '')) || /^(?:res|dur|len|length):/i.test(w.replace(/^-/, '')))) return true;
+  return [...S.tags].some(t => RES.test(t));
+}
+async function refreshProbeMeta() {   // probing can add the Resolution type and change its tag counts
+  let got = false;
+  try { const d = await (await fetch('api.php?a=types')).json(); if (d && Array.isArray(d.types)) { setTT(d); got = true; } } catch (e) {}
+  if (got) renderTags();
+  loadCompat(); loadFacets();
+}
+async function refreshProbeCards(ids) {
+  const want = [...new Set(ids.map(Number))].filter(id => order.includes(id));
+  if (!want.length) { refreshProbeMeta(); return; }
+  if (probeListSensitive()) { load(true, order.length || PER); loadCompat(); return; }   // membership / order can change: keep the old full refresh
+  let d; try { d = await (await fetch('api.php?a=cards&ids=' + want.slice(0, 200).join(','))).json(); } catch (e) {}
+  if (!d || !Array.isArray(d.videos)) { load(true, order.length || PER); loadCompat(); return; }   // older server without a=cards
+  paintCards(d.videos);
+  refreshProbeMeta();
+}
 function listParams() {   // the current search + filters + sort, the same for the list, "Select all" and the tag rows
   const p = new URLSearchParams({q: S.q, tags: [...S.tags].join(','), view: S.view, status: S.status, sort: S.sort});
   if (S.view === 'resume') p.set('ids', resumeIds().join(','));
@@ -92,4 +133,3 @@ async function scanWatch() {   // the library is also scanned by itself every mi
 }
 setInterval(scanWatch, 2500);
 addEventListener('hub:refresh', e => { e.preventDefault(); rescan(); });
-

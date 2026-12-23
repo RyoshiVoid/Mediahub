@@ -301,6 +301,12 @@ if ($a === 'video') {
     $st = $db->prepare('SELECT * FROM videos WHERE id=?'); $st->execute([(int)($_GET['id'] ?? 0)]);
     echo json_encode(['video' => shape($db, $st->fetchAll(PDO::FETCH_ASSOC))[0] ?? null]); exit;
 }
+if ($a === 'cards') {   // slim card data for a few ids: the probe loop updates only the cards whose info changed
+    $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', explode(',', $_GET['ids'] ?? ''))))), 0, 200);
+    if (!$ids) { echo json_encode(['videos' => []]); exit; }
+    $rows = $db->query('SELECT * FROM videos WHERE id IN('.implode(',', $ids).')')->fetchAll(PDO::FETCH_ASSOC);
+    echo json_encode(['videos' => shape($db, $rows, true)]); exit;
+}
 if ($a === 'tag' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $t = slug($_POST['tag'] ?? ''); $id = (int)($_POST['id'] ?? 0);
     $st = $db->prepare('SELECT 1 FROM videos WHERE id=?'); $st->execute([$id]);

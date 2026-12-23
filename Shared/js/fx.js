@@ -64,8 +64,8 @@
     var g = document.createElement('div'); g.className = 'fxghost'; g.style.backgroundImage = src ? 'url("' + src.replace(/"/g, '%22') + '")' : 'linear-gradient(135deg,rgba(0,173,181,.55),rgba(80,40,160,.55))';   // no picture: a coloured card still flies
     var box = function (b, r) { return {left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px', borderRadius: r}; };
     document.body.appendChild(g);
-    var d = closing ? 380 : 420, done = 0, fin = function () { if (!done) { done = 1; g.remove(); } };
-    g.animate([box(from, r0), box(to, r1)], {duration: d, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards'});
+    var d = closing ? 200 : 240, done = 0, fin = function () { if (!done) { done = 1; g.remove(); } };
+    g.animate([box(from, r0), box(to, r1)], {duration: d, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards'});
     // opening: visible at the start (it IS the card), gone before it is big. closing: invisible while big, appears as it shrinks onto the card
     var o = g.animate(closing ? [{opacity: 0, offset: 0}, {opacity: 0, offset: .4}, {opacity: 1, offset: .75}, {opacity: 0, offset: 1}] : [{opacity: 1, offset: 0}, {opacity: 1, offset: .1}, {opacity: 0, offset: .5}, {opacity: 0, offset: 1}], {duration: d, easing: 'linear', fill: 'forwards'});
     o.onfinish = o.oncancel = fin; setTimeout(fin, d + 300);

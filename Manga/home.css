@@ -10,15 +10,12 @@ body.lock{overflow:hidden}
 html.fx{background:#04050d}
 html.fx body{background:transparent!important}
 html.fx body::before,html.fx body::after{content:'';position:fixed;z-index:-1;pointer-events:none}
-html.fx body::before{inset:0;background:radial-gradient(60% 50% at 15% 10%,rgba(0,140,255,.38),transparent 70%),radial-gradient(55% 45% at 85% 25%,rgba(130,70,255,.32),transparent 70%),radial-gradient(70% 50% at 50% 105%,rgba(0,210,230,.28),transparent 70%),linear-gradient(#050716,#04050d);animation:neb 24s ease-in-out infinite alternate}
-html.fx body::after{inset:-200px;opacity:.85;background-size:200px 200px;background-image:radial-gradient(1px 1px at 25px 35px,#fff,transparent 60%),radial-gradient(1px 1px at 120px 80px,#bfe3ff,transparent 60%),radial-gradient(1.5px 1.5px at 170px 150px,#fff,transparent 60%),radial-gradient(1px 1px at 60px 170px,#d9c8ff,transparent 60%),radial-gradient(1px 1px at 95px 12px,#fff,transparent 60%);animation:drift 150s linear infinite,tw 6s ease-in-out infinite alternate}
+html.fx body::before{inset:0;background:radial-gradient(60% 50% at 15% 10%,rgba(0,140,255,.38),transparent 70%),radial-gradient(55% 45% at 85% 25%,rgba(130,70,255,.32),transparent 70%),radial-gradient(70% 50% at 50% 105%,rgba(0,210,230,.28),transparent 70%),linear-gradient(#050716,#04050d)}
+html.fx body::after{inset:-200px;opacity:.85;background-size:200px 200px;background-image:radial-gradient(1px 1px at 25px 35px,#fff,transparent 60%),radial-gradient(1px 1px at 120px 80px,#bfe3ff,transparent 60%),radial-gradient(1.5px 1.5px at 170px 150px,#fff,transparent 60%),radial-gradient(1px 1px at 60px 170px,#d9c8ff,transparent 60%),radial-gradient(1px 1px at 95px 12px,#fff,transparent 60%)}
 html.fx body.light-mode::before{background:radial-gradient(60% 50% at 15% 10%,rgba(80,170,255,.45),transparent 70%),radial-gradient(55% 45% at 85% 25%,rgba(180,140,255,.4),transparent 70%),radial-gradient(70% 50% at 50% 105%,rgba(100,230,240,.4),transparent 70%),linear-gradient(#f2f5ff,#e6ecfb)}
 html.fx body.light-mode::after{display:none}
-@keyframes neb{to{transform:scale(1.12) rotate(2deg)}}
-@keyframes drift{to{transform:translate3d(-200px,-200px,0)}}
-@keyframes tw{from{opacity:.45}to{opacity:.95}}
-@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}}
-@keyframes pin{from{opacity:0;transform:translateY(24px)}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+@keyframes pin{from{opacity:0;transform:translateY(6px)}}
 .mhead,.chips button{font:inherit;color:var(--text-color)}
 .mhead{position:sticky;top:0;z-index:50;display:flex;gap:8px;padding:10px;padding-top:max(10px,env(safe-area-inset-top));border-width:0 0 1px}
 .mhead input,.mhead button,.chips button,.roundbtn{background:rgba(255,255,255,.07);border:1px solid var(--glass-border);border-radius:10px;padding:9px 12px;color:var(--text-color);font:inherit;cursor:pointer}
@@ -46,17 +43,17 @@ body.light-mode .mhead input,body.light-mode .mhead button{background:rgba(0,0,0
 .fcard p{padding:6px 8px;font-size:.78rem;margin:0}
 .fcard span{display:none}
 .card.active .th,.card.active .fth,.fcard.active{box-shadow:0 0 0 2px var(--accent)}
-.pen{position:absolute;top:6px;right:6px;width:32px;height:32px;padding:0!important;border-radius:50%!important;background:#000a!important;color:#fff!important;border:0!important;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.pen{position:absolute;top:6px;right:6px;width:32px;height:32px;padding:0!important;border-radius:50%!important;background:#000a!important;color:#fff!important;border:0!important;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s}
 .card:hover .pen,.pen:focus{opacity:1}
 @media(hover:none){.pen{opacity:.85}}
-html.fx .card{animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*35ms)}
-html.fx .th,html.fx .fth{transition:transform .25s,box-shadow .25s}
-@media(hover:hover){html.fx .card:hover .th,html.fx .card:hover .fth{transform:translateY(-3px) scale(1.02);box-shadow:0 10px 28px rgba(0,150,255,.28)}}
+html.fx .card{animation:rise .22s var(--hub-ease) both;animation-delay:min(calc(var(--i,0)*18ms),180ms)}
+html.fx .th,html.fx .fth{transition:transform .18s var(--hub-ease),box-shadow .18s}
+@media(hover:hover){html.fx .card:hover .th,html.fx .card:hover .fth{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,150,255,.28)}}
 .fmsg{grid-column:1/-1;text-align:center;opacity:.7;padding:30px}
 /* reader overlay (side space around the pages = click to go back) */
 #reader{position:fixed;inset:0;z-index:900;overflow-y:auto;background:rgba(4,5,13,.92);-webkit-overflow-scrolling:touch}
 body.light-mode #reader{background:rgba(244,244,240,.95)}
-html.fx #reader{animation:pin .3s cubic-bezier(.2,.8,.2,1)}
+html.fx #reader{animation:pin .2s var(--hub-ease)}
 .manga-page:not([src]){min-height:50vh;background:rgba(128,128,128,.08)}
 body:not(.reading) .bottom-navbar,body:not(.reading) .chapter-badge,body:not(.reading) #scrollTopBtn{display:none!important}
 .roundbtn{position:fixed;z-index:1500;width:42px;height:42px;padding:0!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center}

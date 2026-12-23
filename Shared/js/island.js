@@ -36,7 +36,7 @@
   function drawIcon(name) {   // a new <svg> each time, so the stroke animation starts again from nothing
     var s = D.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
     (SHAPES[name] || SHAPES.info).forEach(function (d, i) {
-      var p = D.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('pathLength', '1'); p.style.animationDelay = (i * 70) + 'ms'; s.appendChild(p);
+      var p = D.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('pathLength', '1'); p.style.animationDelay = (i * 35) + 'ms'; s.appendChild(p);
     });
     ic.textContent = ''; ic.appendChild(s);
   }

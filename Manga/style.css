@@ -32,11 +32,10 @@ body { font-family: 'Inter', 'Segoe UI', sans-serif; min-height: 100vh; min-heig
 .webtoon-container { width: 100%; display: flex; flex-direction: column; align-items: center; padding-bottom: 120px; min-height: 100vh; min-height: 100dvh; }
 .manga-page { width: var(--manga-scale); height: auto; display: block; transition: width 0.15s ease-out; }
 .pdf-frame { width: var(--manga-scale); height: 95vh; border: none; background: #fff; transition: width 0.15s ease-out; }
-.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 80vh; text-align: center; padding: 20px; animation: pulseHint 3s infinite; }
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 80vh; text-align: center; padding: 20px; }
 .empty-state .cursor-icon { font-size: 4rem; margin-bottom: 20px; color: var(--accent); text-shadow: 0 0 20px var(--accent); }
 .empty-state h2 { font-size: 2rem; color: var(--accent); margin-bottom: 10px; }
 .empty-state p { font-size: 1.1rem; opacity: 0.8; max-width: 400px; }
-@keyframes pulseHint { 0% { transform: translateY(0px); opacity: 0.8; } 50% { transform: translateY(-10px); opacity: 1; } 100% { transform: translateY(0px); opacity: 0.8; } }
 
 /* Ultra-Transparent Navbar */
 .bottom-navbar {
@@ -113,7 +112,7 @@ body.light-mode .bottom-navbar {
     text-overflow: ellipsis;
     text-align: center;
     pointer-events: none;
-    transition: all 0.3s ease;
+    transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
 body.light-mode .chapter-badge {

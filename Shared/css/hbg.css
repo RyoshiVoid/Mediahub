@@ -1,51 +1,45 @@
-/* Hover border gradient: a bright highlight running round the border (idea: Aceternity UI "Hover Border Gradient", plain CSS, no build step).
+/* Hover border gradient: a still accent highlight round the border (idea: Aceternity UI "Hover Border Gradient", plain CSS, no build step).
    Generated list of elements: keep it in sync with HOVER / IDLE in hbg.js.
-   - ACTIVE (always a small ring circling): the activated tag / category / view button, and the section you are on in the Hub-Video-Manga switcher.
+   - ACTIVE: the activated tag / category / view button, and the section you are on in the Hub-Video-Manga switcher.
    - HOVER / press / keyboard focus (stronger ring + glow): all of those plus chips, round and dialog buttons (cards: see fx.css, the ring is on the sliding highlight).
    - FOCUS only: the search field while you type.
-   The highlight is a conic-gradient on a square that ROTATES (transform: runs on the GPU, so it stays smooth), cut to a thin border by a mask.
-   Knobs: --hbg-w ring width, --hbg-d seconds per turn (normal speed 3.2s), --hbg-col colour (default: the tag's colour or the accent).
-   Lite (html.nofx) and "reduce motion": no idle ring, no rotation; on hover a calm still ring. */
-@keyframes hbgrot{to{transform:rotate(360deg)}}
-:root{--hbg-w:2px;--hbg-d:2.4s;--hbg-hi:#fff}
+   The highlight is a conic-gradient cut to a thin border by a mask. Nothing loops.
+   Knobs: --hbg-w ring width, --hbg-col colour (default: the tag's colour or the accent).
+   Lite (html.nofx): rings are restored/removed by hbg.js. */
+:root{--hbg-w:2px;--hbg-hi:#fff}
 html[data-theme=light],body.light-mode{--hbg-hi:#14213d}
 hbg-glow,hbg-ring,hbg-base,hbg-spin{display:none}
 @supports ((-webkit-mask-composite:xor) or (mask-composite:exclude)){
 hbg-glow,hbg-ring,hbg-base,hbg-spin{display:block}
 hbg-glow,hbg-ring{position:absolute;inset:0;border-radius:inherit;pointer-events:none;--hbg-c:var(--k,var(--hub-acc,var(--accent,var(--acc,#3b82f6))))}
-hbg-glow{z-index:2;opacity:0;box-shadow:0 0 5px -1px var(--hbg-c),inset 0 0 11px -5px var(--hbg-c);transition:opacity .3s}
-hbg-ring{z-index:3;padding:var(--hbg-w);box-sizing:border-box;overflow:hidden;opacity:0;transition:opacity .3s;
+hbg-glow{z-index:2;opacity:0;box-shadow:0 0 5px -1px var(--hbg-c),inset 0 0 11px -5px var(--hbg-c);transition:opacity .15s}
+hbg-ring{z-index:3;padding:var(--hbg-w);box-sizing:border-box;overflow:hidden;opacity:0;transition:opacity .15s;
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude}
 /* ALWAYS-ON ring: only the ACTIVATED ones (an active tag / category / view button, the section you are on in the switcher) */
 :is(#tags button.on:not(.kmgr),#facets button.on,#views button.on,#mviews button.on,#fstat button.on,#mfstat button.on,#cols button.on,#cols a.on,.chips button.on,.hubsw a.on,.hubsw a[aria-current=page])>hbg-ring{opacity:1}
-hbg-base{position:absolute;inset:0;background:var(--hbg-c);opacity:0;transition:opacity .3s}
-hbg-spin{position:absolute;left:50%;top:50%;width:300%;aspect-ratio:1;margin:-150% 0 0 -150%;will-change:transform;
-  background:conic-gradient(from 0deg,transparent 0deg 230deg,var(--hbg-c) 300deg,var(--hbg-hi) 350deg,transparent 360deg);
-  animation:hbgrot var(--hbg-d) linear infinite;animation-play-state:paused}
-:is(#tags button.on:not(.kmgr),#facets button.on,#views button.on,#mviews button.on,#fstat button.on,#mfstat button.on,#cols button.on,#cols a.on,.chips button.on,.hubsw a.on,.hubsw a[aria-current=page])>hbg-ring hbg-spin{animation-play-state:running}
+hbg-base{position:absolute;inset:0;background:var(--hbg-c);opacity:0;transition:opacity .15s}
+hbg-spin{position:absolute;left:50%;top:50%;width:300%;aspect-ratio:1;margin:-150% 0 0 -150%;
+  background:conic-gradient(from 0deg,transparent 0deg 230deg,var(--hbg-c) 300deg,var(--hbg-hi) 350deg,transparent 360deg)}
 
 /* hover (mouse), press (touch), keyboard focus */
 @media(hover:hover){
   :is(#surprise,#tags button,#facets button,#views button,#mviews button,#fstat button,#mfstat button,#cols button,#cols a,#sug button,#msug button,.chips button,a.chip,.hubsw a,.vflt,.vsort,.roundbtn,header.glass>a,header.glass>button,header.glass .hright button,.mhead>button,.mbox button):hover>hbg-ring{opacity:1}
-  :is(#surprise,#tags button,#facets button,#views button,#mviews button,#fstat button,#mfstat button,#cols button,#cols a,#sug button,#msug button,.chips button,a.chip,.hubsw a,.vflt,.vsort,.roundbtn,header.glass>a,header.glass>button,header.glass .hright button,.mhead>button,.mbox button):hover>hbg-ring hbg-spin{animation-play-state:running}
   :is(#surprise,#tags button,#facets button,#views button,#mviews button,#fstat button,#mfstat button,#cols button,#cols a,#sug button,#msug button,.chips button,a.chip,.hubsw a,.vflt,.vsort,.roundbtn,header.glass>a,header.glass>button,header.glass .hright button,.mhead>button,.mbox button):hover>hbg-ring hbg-base{opacity:.5}
   :is(#surprise,#tags button,#facets button,#views button,#mviews button,#fstat button,#mfstat button,#cols button,#cols a,#sug button,#msug button,.chips button,a.chip,.hubsw a,.vflt,.vsort,.roundbtn,header.glass>a,header.glass>button,header.glass .hright button,.mhead>button,.mbox button):hover>hbg-glow{opacity:.95}
 }
 :is(#surprise,#tags button,#facets button,#views button,#mviews button,#fstat button,#mfstat button,#cols button,#cols a,#sug button,#msug button,.chips button,a.chip,.hubsw a,.vflt,.vsort,.roundbtn,header.glass>a,header.glass>button,header.glass .hright button,.mhead>button,.mbox button):is(:active,:focus-visible)>hbg-ring,:is(.sw,.vflt,.vsort):focus-within>hbg-ring{opacity:1}
-:is(#surprise,#tags button,#facets button,#views button,#mviews button,#fstat button,#mfstat button,#cols button,#cols a,#sug button,#msug button,.chips button,a.chip,.hubsw a,.vflt,.vsort,.roundbtn,header.glass>a,header.glass>button,header.glass .hright button,.mhead>button,.mbox button):is(:active,:focus-visible)>hbg-ring hbg-spin,:is(.sw,.vflt,.vsort):focus-within>hbg-ring hbg-spin{animation-play-state:running}
 :is(#surprise,#tags button,#facets button,#views button,#mviews button,#fstat button,#mfstat button,#cols button,#cols a,#sug button,#msug button,.chips button,a.chip,.hubsw a,.vflt,.vsort,.roundbtn,header.glass>a,header.glass>button,header.glass .hright button,.mhead>button,.mbox button):is(:active,:focus-visible)>hbg-ring hbg-base,:is(.sw,.vflt,.vsort):focus-within>hbg-ring hbg-base{opacity:.5}
 :is(#surprise,#tags button,#facets button,#views button,#mviews button,#fstat button,#mfstat button,#cols button,#cols a,#sug button,#msug button,.chips button,a.chip,.hubsw a,.vflt,.vsort,.roundbtn,header.glass>a,header.glass>button,header.glass .hright button,.mhead>button,.mbox button):is(:active,:focus-visible)>hbg-glow,:is(.sw,.vflt,.vsort):focus-within>hbg-glow{opacity:.95}
 .sw>hbg-glow,.sw>hbg-ring{border-radius:14px}
 :is(#surprise,#tags button,#facets button,#views button,#mviews button,#fstat button,#mfstat button,#cols button,#cols a,#sug button,#msug button,.chips button,a.chip,.hubsw a,.vflt,.vsort,.roundbtn,header.glass>a,header.glass>button,header.glass .hright button,.mhead>button,.mbox button)>hbg-ring{--hbg-w:2px}
 
-/* Lite / reduce motion: no idle ring, no rotation, a still ring on hover */
+/* Lite: no idle ring, a still ring on hover */
 html.nofx :is(#tags button.on:not(.kmgr),#facets button.on,#views button.on,#mviews button.on,#fstat button.on,#mfstat button.on,#cols button.on,#cols a.on,.chips button.on,.hubsw a.on,.hubsw a[aria-current=page]):not(:hover)>hbg-ring{opacity:0}
-html.nofx hbg-spin{animation:none!important;background:var(--hbg-c)}
 html.nofx hbg-ring,html.nofx hbg-glow,html.nofx hbg-base{transition:none}
 }
 
-/* ===== STILL rings: just the accent border (no rotation, no glow) on every tag, button and chip. Only the two big Video / Manga cards of the Hub home page keep the circling light. ===== */
+/* ===== STILL rings: just the accent border on every tag, button and chip. The two big Video / Manga cards of the Hub home page keep a still gradient border. ===== */
 hbg-glow,hbg-spin{display:none!important}
 hbg-base{opacity:1!important}
 .world>hbg-glow{display:block!important}
@@ -53,7 +47,5 @@ hbg-base{opacity:1!important}
 .world>hbg-ring hbg-base{opacity:0!important}
 .world>hbg-ring{opacity:0}
 .world:is(:active,:focus-within)>hbg-ring{opacity:1}
-.world:is(:active,:focus-within)>hbg-ring hbg-spin{animation-play-state:running}
 .world:is(:active,:focus-within)>hbg-glow{opacity:1}
-@media(hover:hover){.world:hover>hbg-ring{opacity:1}.world:hover>hbg-ring hbg-spin{animation-play-state:running}.world:hover>hbg-glow{opacity:1}.world:hover>hbg-ring hbg-base{opacity:.5!important}}
-html.nofx .world>hbg-ring hbg-spin{animation:none;background:var(--hbg-c)}
+@media(hover:hover){.world:hover>hbg-ring{opacity:1}.world:hover>hbg-glow{opacity:1}.world:hover>hbg-ring hbg-base{opacity:.5!important}}

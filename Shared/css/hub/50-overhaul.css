@@ -30,10 +30,10 @@ html.notitles .card>p{display:none}
 .fmsg.gmsg{opacity:1}
 
 /* select mode: a round tick on every card, the picked ones ringed in the accent colour, the rest slightly dimmed */
-.csel{display:none;position:absolute;top:8px;right:8px;z-index:8;width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.92);background:rgba(0,0,0,.35);box-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:none;transition:background .15s,border-color .15s,transform .15s var(--hub-ease)}
-.csel::after{content:'';position:absolute;left:8px;top:3px;width:7px;height:13px;border:solid #000;border-width:0 3px 3px 0;transform:rotate(45deg) scale(.4);opacity:0;transition:opacity .15s,transform .15s var(--hub-ease)}
+.csel{display:none;position:absolute;top:8px;right:8px;z-index:8;width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.92);background:rgba(0,0,0,.35);box-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:none;transition:background .12s,border-color .12s,transform .12s var(--hub-ease)}
+.csel::after{content:'';position:absolute;left:8px;top:3px;width:7px;height:13px;border:solid #000;border-width:0 3px 3px 0;transform:rotate(45deg) scale(.4);opacity:0;transition:opacity .12s,transform .12s var(--hub-ease)}
 body.selecting .csel{display:block}
-body.selecting .card.pick .csel{background:var(--hub-acc);border-color:var(--hub-acc);transform:scale(1.08)}
+body.selecting .card.pick .csel{background:var(--hub-acc);border-color:var(--hub-acc)}
 body.selecting .card.pick .csel::after{opacity:1;transform:rotate(45deg) scale(1)}
 body.selecting .card .cact,body.selecting .card .cmore,body.selecting .card .fvi,body.selecting .card .pen,body.selecting .card .rcont,body.selecting .card .stb{visibility:hidden}
 body.selecting .card{cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -45,8 +45,8 @@ body.selecting #grid,body.selecting #mgrid{padding-bottom:110px}
 #selbar{background:var(--hub-glass-bg);-webkit-backdrop-filter:var(--hub-glass-fx);backdrop-filter:var(--hub-glass-fx);color:var(--hub-txt);z-index:45}
 #selbar .ic{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #bulunfav .ic{opacity:.55}
-html:not(.nofx) #selbar:not([hidden]){animation:selup .25s var(--hub-ease) both}
-@keyframes selup{from{opacity:0;transform:translate(-50%,16px)}}
+html:not(.nofx) #selbar:not([hidden]){animation:selup .2s var(--hub-ease) both}
+@keyframes selup{from{opacity:0;transform:translate(-50%,6px)}}
 
 /* tags: the kind colours from Settings, in both sections */
 .k-top{--k:var(--k-folder)!important}.k-cat{--k:var(--k-cat)!important}.k-char{--k:var(--k-char)!important}.k-tag{--k:var(--k-own)!important}.k-x{--k:var(--k-x)}
@@ -69,8 +69,8 @@ html.nocounts :is(#tags,#facets,#sug,#msug,.chips) button i{display:none!importa
 body.tedit #mtags .chips button[data-t]{outline:1.5px dashed var(--hub-acc);outline-offset:1px}
 
 /* the Manga chapter drawer: the same sheet as the menu */
-.chapter-drawer.hdrawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);padding:0!important;border-radius:22px 0 0 22px;z-index:2003;transform:translateX(105%);transition:transform .32s var(--hub-ease),visibility 0s .32s;visibility:hidden}
-.chapter-drawer.hdrawer.open{transform:none;visibility:visible;transition:transform .32s var(--hub-ease)}
+.chapter-drawer.hdrawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);padding:0!important;border-radius:22px 0 0 22px;z-index:2003;transform:translateX(105%);transition:transform .2s var(--hub-ease),visibility 0s .2s;visibility:hidden}
+.chapter-drawer.hdrawer.open{transform:none;visibility:visible;transition:transform .2s var(--hub-ease)}
 .chapter-drawer .hd-body{display:flex;flex-direction:column;gap:10px;overflow:hidden;padding:10px 12px 0}
 .chapter-drawer #dcrumbs{display:flex;flex-wrap:wrap;gap:4px;padding:0 2px;font-size:.8rem}
 .chapter-drawer #dcrumbs:empty{display:none}
@@ -81,7 +81,7 @@ body.tedit #mtags .chips button[data-t]{outline:1.5px dashed var(--hub-acc);outl
 .chapter-drawer .fcard{background:var(--hub-soft);border-color:var(--hub-line)}
 .chapter-drawer .fcard.active,.chapter-drawer .card.active .fth{box-shadow:0 0 0 2px var(--hub-acc)}
 .drawer-backdrop{background:var(--hub-scrim)!important;-webkit-backdrop-filter:blur(calc(var(--hub-blur) / 5));backdrop-filter:blur(calc(var(--hub-blur) / 5));z-index:2002!important}
-html:not(.nofx) .drawer-backdrop.show{animation:bpfade .2s var(--hub-ease) both}
+html:not(.nofx) .drawer-backdrop.show{animation:bpfade .16s var(--hub-ease) both}
 @media(max-width:520px){.chapter-drawer.hdrawer{width:100vw;border-radius:0;border-left:0}}
 /* the reader's bar: the same glass, icons + text */
 .bottom-navbar{background:var(--hub-glass-bg)!important;-webkit-backdrop-filter:var(--hub-glass-fx)!important;backdrop-filter:var(--hub-glass-fx)!important;border-color:var(--hub-line)!important}
@@ -155,27 +155,26 @@ body #scrollTopBtn{bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px))}
 
 /* ===== Hub button (the one that is left when "Section switcher in the headers" is off): an accent fill slides in from the left, the icon nudges ===== */
 .hubl{position:relative;overflow:hidden;isolation:isolate}
-.hubl::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--hub-acc);opacity:.24;transform:translateX(-101%);transition:transform .4s var(--hub-ease,cubic-bezier(.2,.9,.25,1.05))}
-.hubl .ic{transition:transform .4s var(--hub-ease,cubic-bezier(.2,.9,.25,1.05))}
-@media(hover:hover){.hubl:hover::before{transform:none}.hubl:hover .ic{transform:scale(1.12)}}
+.hubl::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--hub-acc);opacity:.24;transform:translateX(-101%);transition:transform .18s var(--hub-ease)}
+@media(hover:hover){.hubl:hover::before{transform:none}}
 .hubl:focus-visible::before,.hubl:active::before{transform:none}
-html.nofx .hubl::before,html.nofx .hubl .ic{transition:none}
+html.nofx .hubl::before{transition:none}
 
 /* ===== sliding between Hub / Video / Manga =====
    A page transition (the browser keeps the old page on screen while the new one loads): Hub is on the left, Video in the middle, Manga on the right.
    Going right (Hub > Video, Video > Manga) the old page leaves to the left and the new one arrives from the right; going left it is the other way round.
    The highlighted button of the switcher glides to its new place. Browsers without page transitions (Firefox) simply switch. */
 @view-transition{navigation:auto}
-@keyframes hubSlOutL{to{transform:translateX(-26%);opacity:0}}
-@keyframes hubSlOutR{to{transform:translateX(26%);opacity:0}}
-@keyframes hubSlInR{from{transform:translateX(26%);opacity:0}}
-@keyframes hubSlInL{from{transform:translateX(-26%);opacity:0}}
-html:active-view-transition-type(hub-right)::view-transition-old(root){animation:hubSlOutL .42s cubic-bezier(.22,.8,.2,1) both}
-html:active-view-transition-type(hub-right)::view-transition-new(root){animation:hubSlInR .42s cubic-bezier(.22,.8,.2,1) both}
-html:active-view-transition-type(hub-left)::view-transition-old(root){animation:hubSlOutR .42s cubic-bezier(.22,.8,.2,1) both}
-html:active-view-transition-type(hub-left)::view-transition-new(root){animation:hubSlInL .42s cubic-bezier(.22,.8,.2,1) both}
+@keyframes hubSlOutL{to{transform:translateX(-10px);opacity:0}}
+@keyframes hubSlOutR{to{transform:translateX(10px);opacity:0}}
+@keyframes hubSlInR{from{transform:translateX(10px);opacity:0}}
+@keyframes hubSlInL{from{transform:translateX(-10px);opacity:0}}
+html:active-view-transition-type(hub-right)::view-transition-old(root){animation:hubSlOutL .18s var(--hub-ease) both}
+html:active-view-transition-type(hub-right)::view-transition-new(root){animation:hubSlInR .18s var(--hub-ease) both}
+html:active-view-transition-type(hub-left)::view-transition-old(root){animation:hubSlOutR .18s var(--hub-ease) both}
+html:active-view-transition-type(hub-left)::view-transition-new(root){animation:hubSlInL .18s var(--hub-ease) both}
 .hubsw a.on,.hubsw a[aria-current=page]{view-transition-name:hubpill}
-::view-transition-group(hubpill){animation-duration:.42s;animation-timing-function:cubic-bezier(.22,.8,.2,1)}
+::view-transition-group(hubpill){animation-duration:.18s;animation-timing-function:var(--hub-ease)}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 html.nofx::view-transition-group(*),html.nofx::view-transition-old(*),html.nofx::view-transition-new(*){animation:none!important}
 

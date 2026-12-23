@@ -8,7 +8,7 @@
   function navDrop() { try { sessionStorage.removeItem(NKEY); } catch (e) {} }
   function navShift(f, t) {   // the direction the new page slides in from: forward = from the right
     var d = (NAVORDER[t] || 0) - (NAVORDER[f] || 0);
-    return d > 0 ? '16px,0px' : d < 0 ? '-16px,0px' : '0px,10px';   // sideways inside a section: just a small rise
+    return d > 0 ? '10px,0px' : d < 0 ? '-10px,0px' : '0px,6px';   // sideways inside a section: just a small rise
   }
   function navSet(v) { var q = v.split(','); H.style.setProperty('--navx', q[0]); H.style.setProperty('--navy', q[1]); }
   function navClean() {
@@ -28,7 +28,7 @@
     navMark(sec + '>' + section(u.pathname));
     if (!navRoot()) { location.href = a.href; return; }
     navSet('0px,0px'); H.classList.add('nav-out');     // the content fades where it stands; the header stays, so you see where you are going
-    setTimeout(function () { location.href = a.href; }, 140);
+    setTimeout(function () { location.href = a.href; }, 100);
   }, true);
 
   var navPending = cfg.motion && cfg.anPage ? navRead() : null;
@@ -39,7 +39,7 @@
     H.classList.add('nav-in');
     var done = function () { navClean(); };
     root.addEventListener('animationend', done, {once: true});
-    setTimeout(done, 700);           // if the animation never fires the page is still left in a good state
+    setTimeout(done, 600);           // if the animation never fires the page is still left in a good state
   }); else navDrop();
   addEventListener('pagehide', function () { navClean(); if (navPending) { navPending = null; navDrop(); } });
   addEventListener('pageshow', function (e) { if (e.persisted) navClean(); });

@@ -60,18 +60,18 @@ header.glass #surprise .ic,.mhead #surprise .ic{width:19px;height:19px}
 #tags .chips,#facets .frow,#mtags .chips,#mtags *{scrollbar-width:none!important}
 #tags .chips::-webkit-scrollbar,#facets .frow::-webkit-scrollbar,#mtags *::-webkit-scrollbar,#tags::-webkit-scrollbar,#mtags::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 /* ---- the whole toolbar + tag section (#stk) as a header that hides while you scroll down (Shared/js/stickytags.js) ---- */
-html:not(.sticky-tags-off) #stk{position:sticky;top:var(--sth,56px);z-index:40;max-height:min(52vh,420px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;transition:transform .26s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background-color .25s,border-radius .25s}
+html:not(.sticky-tags-off) #stk{position:sticky;top:var(--sth,56px);z-index:40;max-height:min(52vh,420px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;transition:transform .18s var(--hub-ease),box-shadow .15s,background-color .15s,border-radius .15s}
 html:not(.sticky-tags-off) #stk::-webkit-scrollbar{display:none}
 html:not(.sticky-tags-off) #stk.stuck{background:color-mix(in srgb,var(--hub-card,#12141f) 92%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 10px 22px -16px rgba(0,0,0,.8);border-radius:0 0 16px 16px}
 html:not(.sticky-tags-off) #stk.tg-hide{transform:translateY(calc(-100% - var(--sth,56px)));pointer-events:none}
 html.nofx #stk,html.an-ui-off #stk{transition:none!important}
 /* the toolbar comes back as one slim row (when it returns while you scroll up through a long list); the arrow opens the rest */
 html:not(.sticky-tags-off) #stk.tg-mini:not(.tg-open){max-height:58px;overflow:hidden}
-#stk .tg-more{display:grid;place-items:center;position:absolute;right:8px;top:10px;z-index:4;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:inherit;font-size:1.25rem;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transform:scale(.6);transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1)}
+#stk .tg-more{display:grid;place-items:center;position:absolute;right:8px;top:10px;z-index:4;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:inherit;font-size:1.25rem;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transform:scale(.8);transition:opacity .15s,transform .18s var(--hub-ease)}
 #stk.tg-mini .tg-more{opacity:1;pointer-events:auto;transform:none}
 #stk.tg-mini.tg-open .tg-more{transform:rotate(180deg)}
 /* the arrow has a place of its own at the right end of the first row: it never sits on top of a button or a dropdown */
-#stk > :first-child{transition:margin-right .25s cubic-bezier(.2,.8,.2,1)}
+#stk > :first-child{transition:margin-right .18s var(--hub-ease)}
 #stk.tg-mini > :first-child{margin-right:50px}
 html.nofx #stk .tg-more,html.nofx #stk > :first-child{transition:none}
 
@@ -84,8 +84,8 @@ html.nofx #stk .tg-more,html.nofx #stk > :first-child{transition:none}
 /* ---- phones and touch screens: no live blur behind the page, no idle decorative loops ----
    Backdrop blur re-reads a large area under every moving panel and is the most expensive effect on
    phone GPUs. The header, drawers and dialogs keep their tinted backgrounds; only the live blur is
-   dropped. Endless decorative motion (orbit, nebula, sparkles, placeholder shimmer and the ring on
-   the hub cards) is stopped here too. Loading indicators, progress bars and the Privacy-mode blur
+   dropped. Decorative motion (placeholder shimmer and the ring on the hub cards) is stopped here
+   too. Loading indicators, progress bars and the Privacy-mode blur
    are functional and stay. Settings > Animations can still turn everything else off, and the
    Blur slider (Settings > Appearance > Glass) still controls the desktop look. */
 @media (max-width: 700px), (hover: none) and (pointer: coarse) {

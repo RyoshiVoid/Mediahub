@@ -1,10 +1,10 @@
 /* ===== settings ===== */
 .setwrap{display:grid;grid-template-columns:240px 1fr;gap:clamp(16px,3vw,36px);max-width:1040px;margin:0 auto;padding:clamp(16px,3vw,32px) clamp(14px,4vw,34px) 80px}
 .settabs{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:4px}
-.settabs button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid transparent;background:transparent;color:var(--hub-dim);font:600 .95rem/1 inherit;text-align:left;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.settabs button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid transparent;background:transparent;color:var(--hub-dim);font:600 .95rem/1 inherit;text-align:left;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
 .settabs button:hover{background:var(--hub-soft);color:var(--hub-txt)}
 .settabs button.on{background:var(--hub-soft2);color:var(--hub-txt);border-color:var(--hub-line);box-shadow:inset 3px 0 0 var(--hub-acc)}
-.pane{display:none}.pane.on{display:block;animation:hubup .45s var(--hub-ease) both}
+.pane{display:none}.pane.on{display:block;animation:hubup .22s var(--hub-ease) both}
 .pane h2{margin:4px 0 6px;font-size:1.7rem;font-weight:800;letter-spacing:-.015em}
 .pane>p.sub{margin:0 0 14px;color:var(--hub-dim)}
 .panel{border:1px solid var(--hub-line);border-radius:24px;background:linear-gradient(165deg,var(--hub-card),color-mix(in srgb,var(--hub-card) 45%,transparent));backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);padding:4px 22px}
@@ -14,15 +14,15 @@
 .setrow .lab small{display:block;margin-top:3px;color:var(--hub-dim);font-size:.86rem;line-height:1.4}
 .ctl{display:flex;align-items:center;gap:10px;flex:none;flex-wrap:wrap;justify-content:flex-end}
 .seg{display:inline-flex;padding:3px;border-radius:14px;background:var(--hub-soft);border:1px solid var(--hub-line)}
-.seg button{padding:8px 14px;border-radius:11px;border:0;background:transparent;color:var(--hub-dim);font:600 .88rem/1 inherit;cursor:pointer;transition:background .2s,color .2s}
+.seg button{padding:8px 14px;border-radius:11px;border:0;background:transparent;color:var(--hub-dim);font:600 .88rem/1 inherit;cursor:pointer;transition:background .15s,color .15s}
 .seg button:hover{color:var(--hub-txt)}
 .seg button.on{background:var(--hub-acc);color:#000;box-shadow:0 4px 16px -6px var(--hub-acc)}
-.tog{position:relative;width:50px;height:30px;border-radius:99px;border:1px solid var(--hub-line);background:var(--hub-soft2);cursor:pointer;padding:0;transition:background .25s,border-color .25s}
-.tog::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .3s var(--hub-ease)}
+.tog{position:relative;width:50px;height:30px;border-radius:99px;border:1px solid var(--hub-line);background:var(--hub-soft2);cursor:pointer;padding:0;transition:background .15s,border-color .15s}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform 120ms ease}
 .tog.on{background:var(--hub-acc);border-color:transparent}.tog.on::after{transform:translateX(20px)}
 .swatches{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
-.swatches button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;background:var(--c);cursor:pointer;transition:transform .2s var(--hub-ease),box-shadow .2s}
-.swatches button:hover{transform:scale(1.12)}
+.swatches button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;background:var(--c);cursor:pointer;transition:transform .15s var(--hub-ease),box-shadow .15s}
+.swatches button:hover{transform:scale(1.06)}
 .swatches button.on{box-shadow:0 0 0 2px var(--hub-bg),0 0 0 4px var(--c)}
 .swatches input[type=color]{width:34px;height:34px;padding:0;border:2px dashed var(--hub-line);border-radius:50%;background:transparent;cursor:pointer;overflow:hidden}
 .swatches input[type=color]::-webkit-color-swatch-wrapper{padding:0}.swatches input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
@@ -65,14 +65,12 @@ body.hub input[type=number]:focus{outline:2px solid var(--hub-acc);outline-offse
 /* ===== switching between Hub / Video / Manga: a short directional cross-fade of the page content =====
    Nothing covers the page and <html> is never hidden, so there is no overlay to clean up and no way to
    leave a page blank. --navx / --navy are set by hub.js from the direction you came. */
-html:not(.nofx).nav-out main,html:not(.nofx).nav-out .setwrap{animation:navout .14s ease-in both}
-html:not(.nofx).nav-in main,html:not(.nofx).nav-in .setwrap{animation:navin .2s var(--hub-ease) both}
+html:not(.nofx).nav-out main,html:not(.nofx).nav-out .setwrap{animation:navout .1s ease-in both}
+html:not(.nofx).nav-in main,html:not(.nofx).nav-in .setwrap{animation:navin .18s var(--hub-ease) both}
 @keyframes navout{to{opacity:0;transform:translate(var(--navx,0px),calc(var(--navy,0px) * -.4))}}
 @keyframes navin{from{opacity:0;transform:translate(var(--navx,0px),var(--navy,0px))}}
 /* the pill of the section you are in, and the little tilt on the icons */
-html:not(.nofx) .hubsw a.on{animation:hubpop .34s var(--hub-ease) both}
-html:not(.nofx) .hubsw a .ic{transition:transform .3s var(--hub-ease)}
-@keyframes hubpop{from{transform:scale(.86)}}
-@media(hover:hover){html:not(.nofx) .hubsw a:not(.on):hover .ic{transform:rotate(-14deg) scale(1.18)}}
-a.chip{text-decoration:none;color:inherit;transition:border-color .2s,background .2s,transform .2s var(--hub-ease)}
-a.chip:hover{border-color:var(--hub-acc);background:var(--hub-soft2);transform:translateY(-2px)}
+html:not(.nofx) .hubsw a.on{animation:hubpop .16s var(--hub-ease) both}
+@keyframes hubpop{from{opacity:.5}}
+a.chip{text-decoration:none;color:inherit;transition:border-color .15s,background .15s,color .15s}
+a.chip:hover{border-color:var(--hub-acc);background:var(--hub-soft2)}

@@ -6,7 +6,7 @@
 .binview .ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
 .binpage .binview{margin-top:22px}
 .bin-tabs{display:flex;flex-wrap:wrap;gap:8px}
-.bin-tabs button{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:13px;border:1px solid var(--hub-line);background:var(--hub-soft);color:var(--hub-dim);font:700 .88rem/1 inherit;cursor:pointer;transition:background .2s,color .2s,border-color .2s,box-shadow .25s,transform .2s var(--hub-ease)}
+.bin-tabs button{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:13px;border:1px solid var(--hub-line);background:var(--hub-soft);color:var(--hub-dim);font:700 .88rem/1 inherit;cursor:pointer;transition:background .15s,color .15s,border-color .15s,box-shadow .2s,transform .12s var(--hub-ease)}
 .bin-tabs button:hover{color:var(--hub-txt);border-color:var(--hub-acc)}
 .bin-tabs button.on{background:var(--hub-acc);color:#000;border-color:transparent;box-shadow:0 10px 26px -12px var(--hub-acc)}
 .bin-tabs b{min-width:2em;padding:3px 7px;border-radius:99px;background:rgba(0,0,0,.2);font:700 .74rem/1.2 ui-monospace,Consolas,monospace;text-align:center}
@@ -17,12 +17,12 @@
 .bin-all:hover,.bchk:hover{background:var(--hub-soft)}
 .bin-all input,.bchk input{width:18px;height:18px;margin:0;accent-color:var(--hub-acc);cursor:pointer}
 .bin-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;flex:1;min-width:0}
-.crumb{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:10px;border:0;background:transparent;color:var(--hub-dim);font:600 .86rem/1 inherit;cursor:pointer;max-width:32ch;transition:background .2s,color .2s}
+.crumb{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:10px;border:0;background:transparent;color:var(--hub-dim);font:600 .86rem/1 inherit;cursor:pointer;max-width:32ch;transition:background .15s,color .15s}
 .crumb:hover{background:var(--hub-soft);color:var(--hub-txt)}
 .crumb.on{color:var(--hub-txt);cursor:default;background:var(--hub-soft)}
 .crumb span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.csep{opacity:.38}.bgo{opacity:.45;transition:transform .25s var(--hub-ease)}
-.bin-search{display:inline-flex;align-items:center;gap:8px;padding:0 12px;height:36px;border-radius:11px;border:1px solid var(--hub-line);background:var(--hub-soft);color:var(--hub-dim);transition:border-color .2s,color .2s}
+.csep{opacity:.38}.bgo{opacity:.45;transition:transform .15s var(--hub-ease)}
+.bin-search{display:inline-flex;align-items:center;gap:8px;padding:0 12px;height:36px;border-radius:11px;border:1px solid var(--hub-line);background:var(--hub-soft);color:var(--hub-dim);transition:border-color .15s,color .15s}
 .bin-search:focus-within{border-color:var(--hub-acc);color:var(--hub-txt)}
 .bin-search input{width:clamp(9ch,20vw,16ch);border:0;padding:0;background:transparent;color:inherit;font:600 .86rem/1 inherit;outline:0}
 .bin-selbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;border:1px solid color-mix(in srgb,var(--hub-acc) 45%,transparent);background:color-mix(in srgb,var(--hub-acc) 12%,transparent)}
@@ -30,11 +30,11 @@
 .bin-selbar b{font-size:.88rem}.bin-selbar .grow{flex:1}
 .bin-list{display:flex;flex-direction:column;gap:8px}
 .binview.busy .bin-list{opacity:.7;pointer-events:none;transition:opacity .2s}
-.brow{display:flex;align-items:center;gap:6px;padding:7px 10px 7px 4px;border-radius:16px;border:1px solid var(--hub-line);background:linear-gradient(165deg,var(--hub-card),color-mix(in srgb,var(--hub-card) 40%,transparent));transition:transform .25s var(--hub-ease),border-color .2s,box-shadow .25s,opacity .3s,background .2s}
+.brow{display:flex;align-items:center;gap:6px;padding:7px 10px 7px 4px;border-radius:16px;border:1px solid var(--hub-line);background:linear-gradient(165deg,var(--hub-card),color-mix(in srgb,var(--hub-card) 40%,transparent));transition:transform .18s var(--hub-ease),border-color .15s,box-shadow .18s,opacity .2s,background .15s}
 .brow:hover{border-color:color-mix(in srgb,var(--hub-acc) 55%,transparent);box-shadow:0 18px 40px -26px var(--hub-acc)}
 .brow.pick{border-color:var(--hub-acc);background:color-mix(in srgb,var(--hub-acc) 12%,var(--hub-card))}
-.brow.going{opacity:0;transform:translateX(-28px) scale(.97);pointer-events:none}
-html:not(.nofx) .brow{animation:hubup .38s var(--hub-ease) both;animation-delay:min(calc(var(--i,0) * 28ms),420ms)}
+.brow.going{opacity:0;transform:translateX(-12px);pointer-events:none}
+html:not(.nofx) .brow{animation:hubup .22s var(--hub-ease) both;animation-delay:min(calc(var(--i,0) * 14ms),180ms)}
 .brow-main{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left}
 button.brow-main{cursor:pointer}
 .bic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;flex:none;color:var(--hub-acc);background:color-mix(in srgb,var(--hub-acc) 16%,transparent);border:1px solid var(--hub-line)}
@@ -46,7 +46,7 @@ button.brow-main{cursor:pointer}
 .bmeta b{display:block;font-weight:700;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bmeta small{display:block;margin-top:2px;color:var(--hub-dim);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bmeta .bfrom{display:flex;align-items:center;gap:5px}.bmeta .bfrom .ic{width:.95em;height:.95em;opacity:.7}
-button.brow-main:hover .bgo{transform:translateX(4px);opacity:.9}
+button.brow-main:hover .bgo{transform:translateX(2px);opacity:.9}
 .bact{display:flex;align-items:center;gap:6px;flex:none}
 .bact .btn,.bin-selbar .btn{gap:6px}
 .bin-empty{display:grid;place-items:center;gap:10px;padding:clamp(36px,8vw,70px) 18px;text-align:center;border:1px dashed var(--hub-line);border-radius:22px;color:var(--hub-dim)}
@@ -68,7 +68,7 @@ html.noblur .hmodal,html.noblur .bmodal{-webkit-backdrop-filter:none;backdrop-fi
 .hmodal[hidden],.bmodal[hidden]{display:none!important}
 .hmodal>.mbox,.bmodal>.mbox,.mbox{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:22px;border:1px solid var(--hub-line);background:var(--hub-glass-bg);-webkit-backdrop-filter:var(--hub-glass-fx);backdrop-filter:var(--hub-glass-fx);color:var(--hub-txt);box-shadow:0 40px 90px -40px rgba(0,0,0,.85);--txt:var(--hub-txt);--text-color:var(--hub-txt);--soft:var(--hub-soft);--line:var(--hub-line);--glass-border:var(--hub-line)}
 .hmodal>.mbox{background:color-mix(in srgb,var(--hub-panel) max(var(--hub-glass),88%),transparent)}   /* dialogs stay readable even at a low panel opacity */
-html:not(.nofx) .mbox{animation:hubup .26s var(--hub-ease) both}
+html:not(.nofx) .mbox{animation:hubup .2s var(--hub-ease) both}
 .mbox h3{margin:0 0 2px;font-size:1.2rem;font-weight:800}
 .mbox p{margin:0;overflow-wrap:anywhere}
 .mbox .hint{color:var(--hub-dim);font-size:.86rem;opacity:1}
@@ -79,9 +79,9 @@ html:not(.nofx) .mbox{animation:hubup .26s var(--hub-ease) both}
 .mbox select{cursor:pointer}
 .mbox input:focus,.mbox select:focus{border-color:var(--hub-acc)}
 .mrow{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
-.mrow button{padding:11px 18px;border-radius:13px;border:1px solid var(--hub-line);background:var(--hub-soft);color:inherit;font:700 .92rem/1 inherit;cursor:pointer;transition:transform .18s var(--hub-ease),border-color .2s,background .2s}
+.mrow button{padding:11px 18px;border-radius:13px;border:1px solid var(--hub-line);background:var(--hub-soft);color:inherit;font:700 .92rem/1 inherit;cursor:pointer;transition:transform .12s var(--hub-ease),border-color .15s,background .15s}
 .mrow button:hover{border-color:var(--hub-acc)}
-.mrow button:active{transform:scale(.96)}
+.mrow button:active{transform:scale(.98)}
 .mrow button:disabled{opacity:.5;cursor:progress}
 .mrow button.primary{background:var(--hub-acc);border-color:transparent;color:#000}
 .mrow button.primary.danger,.mrow button.danger.solid,.mrow #qyes.red{background:#dc2626;border-color:#dc2626;color:#fff}

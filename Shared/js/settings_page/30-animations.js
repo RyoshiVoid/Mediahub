@@ -8,7 +8,7 @@
     add((function (r) { r.classList.add('stack'); return r; })(row('Background', 'Gradient (you choose the two colours) or Plain. Both are still pictures: nothing moves in the background.', animShared.tiles)));
     add(row('Gradient colours', 'The two colours of the Gradient background.', animShared.gcols));
     rows.push(grp('Highlights'));
-    rows.push(sw('Rings on buttons and tags', 'The accent border round the active tag / category / section and round a button you point at. (Only the two big Video / Manga cards on the Hub home page also have a light running round their border.) Off = not drawn at all.', 'anRing'));
+    rows.push(sw('Rings on buttons and tags', 'The accent border round the active tag / category / section, the two big Video / Manga cards on the Hub, and a button you point at. Off = not drawn at all.', 'anRing'));
     rows.push(sw('Card hover highlight', 'The glass panel with an accent border that glides from card to card in the lists.', 'anCardHl'));
     rows.push(grp('Hub'));
     rows.push(grp('Moving around'));

@@ -67,7 +67,7 @@
     var q = window.Hub && window.Hub.cfg && window.Hub.cfg.bgq, lim = q === 'eco' ? 15000 : q === 'full' ? 0 : 60000;
     if (lim && !idle && Date.now() - lastIn > lim) { idle = true; R.classList.add('hub-idle'); }
   }, 3000);
-  /* window hidden or not focused: CSS animations pause (guard.css) - nothing to animate for */
+  /* window hidden or not focused: keep background work paused (guard.css) */
   function away() { R.classList.toggle('hub-away', D.hidden || !D.hasFocus()); }
   D.addEventListener('visibilitychange', away); addEventListener('blur', away); addEventListener('focus', away); away();
   var pm = ls('hub_perf'); if (pm === 'lite' || pm === 'max') { R.classList.add('perf-' + pm); if (pm === 'lite') R.classList.add('nofx'); }

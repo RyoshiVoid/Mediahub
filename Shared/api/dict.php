@@ -116,7 +116,7 @@ if ($a === 'nhentai') {   // artist, parody and language out of nhentai style na
     $m = new PDO('sqlite:'.$f); $n = 0; $seen = [];
     foreach ($m->query('SELECT path FROM nodes')->fetchAll(PDO::FETCH_COLUMN) as $path) {
         $p = nh_parse(preg_replace('/\.(cbz|zip)$/i', '', basename((string)$path)));
-        if ($p['id'] === null && $p['event'] === null) continue;
+        if ($p['id'] === null && $p['event'] === null && !($p['artist'] && $p['lang'])) continue;   // nhentai style: [id], (event), or [artist] together with [language]
         $add = [['artist', $p['artist']], ['tag', $p['lang']]];
         foreach (explode(',', (string)$p['parody']) as $x) if (strcasecmp(trim($x), 'original') !== 0) $add[] = ['franchise', $x];
         foreach ($add as [$type, $name]) {

@@ -1,5 +1,5 @@
 <?php require_once __DIR__.'/../Shared/authlib.php'; au_gate_page(); ?>
-<?php $v = max(@filemtime(__DIR__.'/../Shared/js/tagtypes.js'), filemtime(__DIR__.'/app.js'), filemtime(__DIR__.'/style.css'), bundle_mtime(__DIR__.'/../Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/../Shared/js/hub', 'js')); ?>
+<?php $v = max(@filemtime(__DIR__.'/../Shared/js/tagtypes.js'), bundle_mtime(__DIR__.'/app', 'js'), filemtime(__DIR__.'/style.css'), bundle_mtime(__DIR__.'/../Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/../Shared/js/hub', 'js')); ?>
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8">
@@ -188,7 +188,7 @@
   <div class="mrow"><button id="bulrno">Cancel</button><button id="bulryes" class="primary">Rename all</button></div>
 </div></div><div id="toast" hidden></div>
 <link rel="stylesheet" href="../Shared/css/comments.css?v=<?= @filemtime(__DIR__."/../Shared/css/comments.css") ?>"><script src="../Shared/js/comments.js?v=<?= @filemtime(__DIR__."/../Shared/js/comments.js") ?>"></script>
-<script src="app.js?v=<?= $v ?>"></script>
+<script src="app.php?v=<?= $v ?>"></script>
 <link rel="stylesheet" href="pplus.css?v=<?= @filemtime(__DIR__.'/pplus.css') ?>"><script src="pplus.js?v=<?= @filemtime(__DIR__.'/pplus.js') ?>"></script><script src="swipe.js?v=<?= @filemtime(__DIR__.'/swipe.js') ?>"></script><script src="cardx.js?v=<?= @filemtime(__DIR__.'/cardx.js') ?>"></script>
 <link rel="stylesheet" href="segments.css?v=<?= @filemtime(__DIR__.'/segments.css') ?>"><script src="segments.js?v=<?= @filemtime(__DIR__.'/segments.js') ?>"></script>
 <script src="stamps.js?v=<?= @filemtime(__DIR__.'/stamps.js') ?>"></script>

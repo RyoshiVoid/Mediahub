@@ -80,3 +80,28 @@ html.nofx #stk .tg-more,html.nofx #stk > :first-child{transition:none}
 .au-box .au-guest{width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:inherit;font:inherit;font-weight:600;cursor:pointer;transition:background .2s,transform .15s}
 .au-box .au-guest:hover{background:rgba(255,255,255,.14)}.au-box .au-guest:active{transform:scale(.97)}
 .au-fine{opacity:.6;font-size:.82rem;line-height:1.45;margin:10px 0 0}
+
+/* ---- phones and touch screens: no live blur behind the page, no idle decorative loops ----
+   Backdrop blur re-reads a large area under every moving panel and is the most expensive effect on
+   phone GPUs. The header, drawers and dialogs keep their tinted backgrounds; only the live blur is
+   dropped. Endless decorative motion (orbit, nebula, sparkles, placeholder shimmer and the ring on
+   the hub cards) is stopped here too. Loading indicators, progress bars and the Privacy-mode blur
+   are functional and stay. Settings > Animations can still turn everything else off, and the
+   Blur slider (Settings > Appearance > Glass) still controls the desktop look. */
+@media (max-width: 700px), (hover: none) and (pointer: coarse) {
+  html body *:not(#hub-bg):not(#hub-bg *),
+  html body *::before,html body *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html.fx body::before,html.fx body::after,
+  html.fx body.hub::before,html.fx body.hub::after,
+  html body .logo,html body .ring,html body .core,html body .orb,
+  html body .empty-state,html body hbg-spin,
+  html body .card.sk .th::after,html body .card.sk .skl::after{animation:none!important}
+}
+/* the operating-system "reduce motion" setting gets the same idle loops even on a desktop */
+@media (prefers-reduced-motion: reduce) {
+  html.fx body::before,html.fx body::after,
+  html.fx body.hub::before,html.fx body.hub::after,
+  html body .logo,html body .ring,html body .core,html body .orb,
+  html body .empty-state,html body hbg-spin,
+  html body .card.sk .th::after,html body .card.sk .skl::after{animation:none!important}
+}

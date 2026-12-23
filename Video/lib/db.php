@@ -87,6 +87,17 @@ if ($uv < 12) {   // folder names no longer make tags: the ones made earlier (lv
     $db->exec('DELETE FROM tags WHERE lvl > 0');
     $db->exec('PRAGMA user_version=12'); backup_soon($db);   // tags.json is written again without them
 }
+if ($uv < 13) {   // vres_sync only runs after the resolution inputs changed (not on every API request)
+    $dirty = "INSERT OR REPLACE INTO meta(k,v) VALUES('vresdirty',1);";
+    $db->exec("CREATE TRIGGER IF NOT EXISTS vres_ai AFTER INSERT ON videos WHEN NEW.w>0 AND NEW.h>0 BEGIN $dirty END;
+        CREATE TRIGGER IF NOT EXISTS vres_au AFTER UPDATE OF w,h ON videos WHEN (OLD.w>0 AND OLD.h>0) OR (NEW.w>0 AND NEW.h>0) BEGIN $dirty END;
+        CREATE TRIGGER IF NOT EXISTS vres_ad AFTER DELETE ON videos WHEN OLD.w>0 AND OLD.h>0 BEGIN $dirty END;
+        CREATE TRIGGER IF NOT EXISTS vres_ti AFTER INSERT ON tags WHEN NEW.lvl=-3 BEGIN $dirty END;
+        CREATE TRIGGER IF NOT EXISTS vres_tu AFTER UPDATE OF tag,lvl ON tags WHEN NEW.lvl=-3 OR OLD.lvl=-3 BEGIN $dirty END;
+        CREATE TRIGGER IF NOT EXISTS vres_td AFTER DELETE ON tags WHEN OLD.lvl=-3 BEGIN $dirty END;
+        CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v INTEGER);");
+    $db->exec("INSERT OR REPLACE INTO meta(k,v) VALUES('vresdirty',1); PRAGMA user_version=13");
+}
 /* SESSIONS (Settings > Connection > Sessions). The library was prepared above on the shared database. A session other than the owner now gets ITS OWN connection:
    its small user.db is "main" (favourites + recently watched) and library.db is attached as "lib", so videos / tags / meta come from the library and favs / recent from the session.
    It must never fall back to the owner's favourites: if that connection cannot be made the request stops. */
@@ -293,13 +304,25 @@ function vres_sync($db) {   // the RESOLUTION tag (4k, 1440p, 1080p, 720p, 480p,
     $e = 'MAX(MIN(w,h), CAST(ROUND(MAX(w,h)*9/16.0) AS INTEGER))';   // a letterboxed 1920x800 film is still 1080p
     $case = "CASE WHEN $e>=2000 THEN '4k' WHEN $e>=1300 THEN '1440p' WHEN $e>=1000 THEN '1080p' WHEN $e>=650 THEN '720p' WHEN $e>=420 THEN '480p' ELSE 'sd' END";
     try {
+        if ((int)$db->query("SELECT v FROM meta WHERE k='vresdirty'")->fetchColumn() === 0) {   // no video size or resolution tag changed since the last pass
+            $n = (int)$db->query('SELECT COUNT(*) FROM tags WHERE lvl=-3')->fetchColumn();
+            if ($n === 0) return false;
+            $rid = null; foreach (vtypes() as $ty) if (strcasecmp((string)($ty['name'] ?? ''), 'Resolution') === 0) { $rid = $ty['id'] ?? null; break; }
+            if ($rid) {
+                $q = $db->prepare('SELECT 1 FROM tags t WHERE t.lvl=-3 AND NOT EXISTS (SELECT 1 FROM tagkind tk WHERE tk.tag=t.tag AND tk.kind=?) LIMIT 1'); $q->execute([$rid]);
+                if (!$q->fetchColumn()) return false;   // still in sync: no write statements on this request
+            }
+        }
         $db->exec("DELETE FROM tags WHERE lvl=-3 AND (video_id NOT IN (SELECT id FROM videos WHERE w>0 AND h>0) OR tag <> (SELECT $case FROM videos WHERE id=tags.video_id))");
         $db->exec("INSERT OR IGNORE INTO tags(video_id,tag,lvl) SELECT id, $case, -3 FROM videos WHERE w>0 AND h>0");   // (a tag of the same name that is yours stays yours)
         if ((int)$db->query('SELECT COUNT(*) FROM tags WHERE lvl=-3')->fetchColumn() > 0) {
             static $typed = false; if (!$typed) { $typed = true; require_once __DIR__.'/../../Shared/dict.php'; $types = vtypes(); [$rid, $nt] = dict_make_type($types, 'Resolution', '#22d3ee', true); if ($nt) vtypes_save($nt);
                 if ($rid) { $db->exec("INSERT OR IGNORE INTO tagkind(tag,kind) SELECT DISTINCT tag, '$rid' FROM tags WHERE lvl=-3"); } }
         }
+        $db->exec("INSERT OR REPLACE INTO meta(k,v) VALUES('vresdirty',0)");
+        return true;
     } catch (Throwable $e2) { error_log('vres_sync: '.$e2->getMessage()); }
+    return false;
 }
 /* ---- answer first, clean-up afterwards ----
    php -S has no fastcgi_finish_request(). api.php buffers the answer of every POST (and of ?a=rev); hub_finish_response() sends it WITH its length, so the browser stops

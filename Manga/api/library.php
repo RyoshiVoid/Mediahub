@@ -3,15 +3,19 @@
 require __DIR__.'/../lib/mdb.php';
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store');
 $a = $_GET['a'] ?? 'cats'; $db = mdb(); $out = fn($d) => print(json_encode($d, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
-$cover = function ($n) use ($db) {   // series: its own icon (cover.jpg ...) or the first chapter's first page
-    $p = $n['path']; if (strncmp($p, '@v/', 3) === 0) { $q = $db->prepare("SELECT path FROM nodes WHERE parent=? ORDER BY num,title LIMIT 1"); $q->execute([$n['id']]); $p = (string)$q->fetchColumn(); }
+$cover = function ($n, $first = false) use ($db) {   // series: its own icon (cover.jpg ...) or the first chapter's first page; $first = preloaded chapter path for a grouped series
+    $p = $n['path']; if (strncmp($p, '@v/', 3) === 0) {
+        if ($first === false) { $q = $db->prepare("SELECT path FROM nodes WHERE parent=? ORDER BY num,title LIMIT 1"); $q->execute([$n['id']]); $first = (string)$q->fetchColumn(); }
+        $p = $first;
+    }
     return $p === '' ? null : 'Manga/api/cover.php?path='.rawurlencode($p);
 };
-$card = function ($n) use ($db, $cover) {
-    $c = ['id' => (int)$n['id'], 'kind' => $n['kind'], 'title' => $n['title'], 'cover' => $cover($n)];
+$card = function ($n, $pre = null) use ($db, $cover) {   // $pre = chapter info preloaded by a=cat (null = look it up per card)
+    $c = ['id' => (int)$n['id'], 'kind' => $n['kind'], 'title' => $n['title'], 'cover' => $cover($n, $pre['first'] ?? false)];
     if ($n['kind'] === 'chapter') { $c += ['path' => $n['path'], 'pages' => (int)$n['pages'], 'meta' => preg_match('/^\[\d{3,7}\]/', basename($n['path'])) ? nh_parse(basename($n['path'])) : null]; if ($c['meta']) $c['title'] = $c['meta']['title'] ?: $n['title']; }
     else {
-        $q = $db->prepare("SELECT path FROM nodes WHERE parent=? AND kind='chapter'"); $q->execute([$n['id']]); $kids = $q->fetchAll(PDO::FETCH_COLUMN); $c['chapters'] = count($kids);
+        if ($pre !== null) { $c['chapters'] = (int)$pre['count']; $kids = $pre['kids'] ?? []; }
+        else { $q = $db->prepare("SELECT path FROM nodes WHERE parent=? AND kind='chapter'"); $q->execute([$n['id']]); $kids = $q->fetchAll(PDO::FETCH_COLUMN); $c['chapters'] = count($kids); }
         if ($n['kind'] === 'vseries') { $c['members'] = array_map('basename', $kids); $c['path'] = $n['cat'].'/'.$n['title']; $c['vkey'] = substr($n['path'], strlen('@v/'.$n['cat'].'/')); } else $c['path'] = $n['path'];   // path of a grouped series = "Category/Title" (how favourites, tags and the editor know it)
     }
     return $c;
@@ -29,9 +33,26 @@ if ($a === 'cats') {
 }
 if ($a === 'cat') {   // what the category shows: series and loose galleries, nothing else
     $name = (string)($_GET['name'] ?? ''); if ($name !== '' && is_dir(mroot().'/'.$name) && !mdb_fresh($name)) mdb_scan();   // something was added / renamed / removed in this category since the last scan
-    $q = $db->prepare("SELECT * FROM nodes WHERE cat=? AND ((kind IN ('series','vseries')) OR (kind='chapter' AND parent IS NULL)) ORDER BY title COLLATE NOCASE"); $q->execute([(string)($_GET['name'] ?? '')]);
+    $q = $db->prepare("SELECT * FROM nodes WHERE cat=? AND ((kind IN ('series','vseries')) OR (kind='chapter' AND parent IS NULL)) ORDER BY title COLLATE NOCASE"); $q->execute([$name]);
     $rows = $q->fetchAll(PDO::FETCH_ASSOC); usort($rows, fn($x, $y) => strnatcasecmp(codeless($x['title']), codeless($y['title'])));
-    $out(['items' => array_map($card, $rows)]); exit;
+    $pre = []; $hasSeries = false; $hasV = false;
+    foreach ($rows as $n) { if ($n['kind'] === 'series') $hasSeries = true; elseif ($n['kind'] === 'vseries') $hasV = true; }
+    if ($hasSeries) {   // one grouped count for every series instead of one query per card
+        $q = $db->prepare("SELECT parent, COUNT(*) FROM nodes WHERE kind='chapter' AND parent IN (SELECT id FROM nodes WHERE kind='series' AND cat=?) GROUP BY parent"); $q->execute([$name]);
+        $counts = []; foreach ($q->fetchAll(PDO::FETCH_NUM) as $r) $counts[(int)$r[0]] = (int)$r[1];
+        foreach ($rows as $n) if ($n['kind'] === 'series') $pre[(int)$n['id']] = ['count' => $counts[(int)$n['id']] ?? 0];
+    }
+    if ($hasV) {   // grouped series: chapter lists, members and first-chapter cover all come from one query
+        $q = $db->prepare("SELECT parent,path,num,title FROM nodes WHERE kind='chapter' AND parent IN (SELECT id FROM nodes WHERE kind='vseries' AND cat=?) ORDER BY parent,id"); $q->execute([$name]);
+        $kids = []; $first = []; $less = function ($a, $b) { if ($a['num'] === null || $b['num'] === null) return $a['num'] === null && $b['num'] !== null; if ((float)$a['num'] != (float)$b['num']) return (float)$a['num'] < (float)$b['num']; return strcmp((string)$a['title'], (string)$b['title']) < 0; };
+        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $pid = (int)$r['parent']; $kids[$pid][] = $r['path'];
+            if (!isset($first[$pid]) || $less($r, $first[$pid])) $first[$pid] = $r;
+        }
+        foreach ($rows as $n) if ($n['kind'] === 'vseries') { $id = (int)$n['id']; $pre[$id] = ['count' => count($kids[$id] ?? []), 'kids' => $kids[$id] ?? [], 'first' => $first[$id]['path'] ?? '']; }
+    }
+    $items = []; foreach ($rows as $n) $items[] = $card($n, $pre[(int)$n['id']] ?? null);
+    $out(['items' => $items]); exit;
 }
 if ($a === 'nodeid') {   // the id of one folder (comments hang on ids): ?a=nodeid&path=Cat/Series
     $q = $db->prepare('SELECT id,kind FROM nodes WHERE path=?'); $q->execute([trim(str_replace('\\', '/', (string)($_GET['path'] ?? '')), '/')]); $r = $q->fetch(PDO::FETCH_ASSOC);

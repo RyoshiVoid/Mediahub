@@ -439,39 +439,58 @@ function scan_run($db) {
     global $root; if (!$root) return 0;
     $n = $rm = $cnt = 0; $seen = [];
     $bk = is_file(BK) ? (json_decode(file_get_contents(BK), true) ?: []) : [];
-    $db->beginTransaction();
     $ins = $db->prepare('INSERT OR IGNORE INTO videos(path,name,size,mtime,sk) VALUES(?,?,?,?,?)');
     $tg  = $db->prepare('INSERT OR IGNORE INTO tags(video_id,tag,lvl) VALUES(?,?,?)');
     $fv  = $db->prepare('INSERT OR IGNORE INTO favs VALUES(?,?,?)');
     $ch  = $db->prepare('UPDATE videos SET size=?,mtime=?,pr=NULL WHERE path=? AND (size!=? OR ABS(mtime-?)>2)');
     $fb  = is_file(FAVBK) ? (json_decode(file_get_contents(FAVBK), true) ?: []) : [];
     require_once __DIR__.'/jobs.php'; $vskip = variants_paths();
+    $batch = []; $changed = [];
+    $flush = function () use ($db, &$batch, &$changed, &$n, $ins, $tg, $fv, $ch, $bk, $fb) {   // short write transactions, not one held during the whole folder walk
+        if (!$batch) return;
+        $db->beginTransaction();
+        try {
+            foreach ($batch as [$rel, $name, $sz, $mt]) {
+                $ins->execute([$rel, $name, $sz, $mt, sortkey($rel)]);
+                if ($ins->rowCount()) {
+                    $n++; video_meta($db->lastInsertId(), $rel, $bk, $fb, $tg, $fv);
+                } else {   // already known: was the file replaced by a different one?
+                    $ch->execute([$sz, $mt, $rel, $sz, $mt]);
+                    if ($ch->rowCount()) $changed[] = [$rel, $mt];
+                }
+            }
+            $db->commit();
+        } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
+        $batch = [];
+        $b = __DIR__.'/../../storage/';
+        foreach ($changed as [$rel, $mt]) {
+            $h = md5($rel);
+            @unlink($b."thumbs/$h.jpg"); @unlink($b."thumbs/$h.jpg.fail");
+            $w = $b."web/$h.mp4"; if (is_file($w) && filemtime($w) < $mt) @unlink($w);   // old conversion of the previous file
+        }
+        $changed = [];
+    };
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS | FilesystemIterator::FOLLOW_SYMLINKS), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD) as $f) {
         $rel = str_replace('\\', '/', substr($f->getPathname(), strlen($root) + 1));
         if (isset($vskip[$rel])) continue;   // a resized copy (4K, 720p ...) that lives next to its original: not a separate video
         if (strpos($rel, 'converted_cache/') === 0 || strpos($rel, 'for delete/') === 0 ||   /* old bin location, still ignored */ !in_array(strtolower($f->getExtension()), EXTS)) continue;
         $seen[$rel] = 1; if (++$cnt % 100 === 0) scan_prog(['run' => 1, 'n' => $cnt, 'added' => $n, 't' => time()]);
-        $ins->execute([$rel, $f->getBasename(), $f->getSize(), $f->getMTime(), sortkey($rel)]);
-        if ($ins->rowCount()) {
-            $n++; video_meta($db->lastInsertId(), $rel, $bk, $fb, $tg, $fv);
-        } else {   // already known: was the file replaced by a different one?
-            $sz = $f->getSize(); $mt = $f->getMTime(); $ch->execute([$sz, $mt, $rel, $sz, $mt]);
-            if ($ch->rowCount()) {
-                $h = md5($rel); $b = __DIR__.'/../../storage/';
-                @unlink($b."thumbs/$h.jpg"); @unlink($b."thumbs/$h.jpg.fail");
-                $w = $b."web/$h.mp4"; if (is_file($w) && filemtime($w) < $mt) @unlink($w);   // old conversion of the previous file
-            }
+        $batch[] = [$rel, $f->getBasename(), $f->getSize(), $f->getMTime()];
+        if (count($batch) >= 200) $flush();
+    }
+    $flush();
+    $db->beginTransaction();
+    try {
+        $gone = [];
+        foreach ($db->query('SELECT id,path FROM videos')->fetchAll(PDO::FETCH_KEY_PAIR) as $id => $p) if (!isset($seen[$p])) {
+            $top = "$root/".explode('/', $p)[0];   // an added folder whose drive is not there: keep its videos
+            if ((is_link($top) && !is_dir($top)) || (is_dir($top) && count(@scandir($top) ?: []) <= 2)) continue;
+            $gone[] = $id;
         }
-    }
-    $gone = [];
-    foreach ($db->query('SELECT id,path FROM videos')->fetchAll(PDO::FETCH_KEY_PAIR) as $id => $p) if (!isset($seen[$p])) {
-        $top = "$root/".explode('/', $p)[0];   // an added folder whose drive is not there: keep its videos
-        if ((is_link($top) && !is_dir($top)) || (is_dir($top) && count(@scandir($top) ?: []) <= 2)) continue;
-        $gone[] = $id;
-    }
-    if ($gone && $seen) { $rm = count($gone); purge($db, $gone); }   // (an empty scan means the drive is probably unplugged: never wipe everything)
-    if ($n || $rm) bump($db);
-    $db->commit();
+        if ($gone && $seen) { $rm = count($gone); purge($db, $gone); }   // (an empty scan means the drive is probably unplugged: never wipe everything)
+        if ($n || $rm) bump($db);
+        $db->commit();
+    } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
     if ($n) backup_soon($db);
     $GLOBALS['scan_last'] = ['n' => $cnt, 'added' => $n, 'removed' => $rm];
     return $n;

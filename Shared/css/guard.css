@@ -10,7 +10,7 @@
 .au-btns button,.au-box button{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;cursor:pointer}
 .au-btns .au-yes,.au-box button{background:#3b82f6;border-color:#3b82f6;color:#04141a;font-weight:600}
 .au-lockpage{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#04050d}
-.au-logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);align-self:center}
+.au-logo{width:46px;height:46px;border-radius:14px;background:#0b0e1a url('../img/mediahub-mark.svg') center/cover no-repeat;align-self:center}
 .au-box h1{text-align:center}
 .au-panic{position:fixed;inset:0;z-index:2147483647;background:#202124;cursor:default}
 .au-quick{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9000;display:flex;gap:6px;opacity:.28;transition:opacity .2s}

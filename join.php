@@ -4,7 +4,7 @@ require_once __DIR__.'/Shared/authlib.php';
 header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store'); header('Referrer-Policy: no-referrer');
 $t = (string)($_GET['t'] ?? ''); $inv = acct_invite_get($t); $cur = acct_on() ? acct_current() : null;
 $h = fn($s) => htmlspecialchars($s, ENT_QUOTES);
-echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#04050d"><meta name="robots" content="noindex"><title>Join</title><link rel="stylesheet" href="Shared/css/guard.css"></head><body class="au-lockpage">';
+echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#04050d"><meta name="robots" content="noindex"><title>Join</title>'.au_icon_links('').'<link rel="stylesheet" href="Shared/css/guard.css"></head><body class="au-lockpage">';
 if (!$inv) {
     echo '<div class="au-box"><div class="au-logo"></div><h1>Invite not valid</h1><p>This link was already used, has expired or was taken back. Ask for a new one.</p>'.($cur ? '<p><a href="index.php" style="color:inherit">Open the hub</a></p>' : '<p><a href="index.php" style="color:inherit">Sign in</a></p>').'</div></body></html>'; exit;
 }

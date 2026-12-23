@@ -41,7 +41,7 @@ function au_role_check($page = false) {   // the role this request needs (acct_n
 }
 function au_forbidden_page($msg) {
     http_response_code(403); header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store'); $rel = au_rel();
-    echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#04050d"><title>Not allowed</title><link rel="stylesheet" href="'.htmlspecialchars($rel.'Shared/css/guard.css', ENT_QUOTES).'"></head><body class="au-lockpage"><div class="au-box"><div class="au-logo"></div><h1>Not allowed</h1><p>'.htmlspecialchars($msg).'</p><p><a href="'.htmlspecialchars($rel.'index.php', ENT_QUOTES).'" style="color:inherit">Back to the hub</a></p></div></body></html>'; exit;
+    echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#04050d"><title>Not allowed</title>'.au_icon_links($rel).'<link rel="stylesheet" href="'.htmlspecialchars($rel.'Shared/css/guard.css', ENT_QUOTES).'"></head><body class="au-lockpage"><div class="au-box"><div class="au-logo"></div><h1>Not allowed</h1><p>'.htmlspecialchars($msg).'</p><p><a href="'.htmlspecialchars($rel.'index.php', ENT_QUOTES).'" style="color:inherit">Back to the hub</a></p></div></body></html>'; exit;
 }
 function au_gate_json() { au_csrf(); if (!au_valid()) au_json(401, ['error' => 'Sign in first', 'locked' => 1, 'login' => 1]); au_role_check(); }
 function au_gate_plain() { au_csrf(); if (!au_valid()) { http_response_code(401); header('Content-Type: text/plain'); echo 'Sign in first'; exit; } if (acct_rank() < acct_need()) { http_response_code(403); header('Content-Type: text/plain'); echo acct_deny_text(acct_need()); exit; } }
@@ -54,6 +54,7 @@ function au_login_page() {   // nobody is signed in
     http_response_code(401); header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store');
     $rel = au_rel(); $api = $rel.'Shared/api/accounts.php'; $guest = acct_guest_ok();
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#04050d"><title>Sign in</title>'
+       . au_icon_links($rel)
        . '<link rel="stylesheet" href="'.htmlspecialchars($rel.'Shared/css/guard.css', ENT_QUOTES).'"></head><body class="au-lockpage"><form class="au-box" id="f"><div class="au-logo"></div><h1>Sign in</h1>'
        . '<input id="n" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Name" aria-label="Name" autofocus>'
        . '<input id="p" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button type="submit">Sign in</button><p id="m" role="alert"></p>'
@@ -97,6 +98,14 @@ function au_htaccess() {
 function au_media_url($rel, $q = '') {   // $rel = "videos/a/b.mp4" (relative to storage/); the URL is relative to a file in a sub-folder (Video/, Manga/). Always through media.php: it knows who is asking.
     return '../Shared/media.php?f='.rawurlencode($rel).($q !== '' ? '&'.$q : '');
 }
+/* favicon / home-screen icon and the web-app manifest: one logo mark in SVG + PNG, relative to the page */
+function au_icon_links($rel = '') {
+    $r = htmlspecialchars($rel, ENT_QUOTES);
+    return '<link rel="icon" type="image/svg+xml" href="'.$r.'Shared/img/mediahub-mark.svg">'."\n"
+         . '<link rel="icon" type="image/png" sizes="32x32" href="'.$r.'Shared/img/mediahub-32.png">'."\n"
+         . '<link rel="apple-touch-icon" href="'.$r.'Shared/img/mediahub-180.png">'."\n"
+         . '<link rel="manifest" href="'.$r.'Shared/manifest.php">'."\n";
+}
 /* <head> helper: guard.css + guard.js (privacy blur, panic key, sign-in redirect) and the role of the visitor. Put it right before hub.js. */
 function au_boot() {   // FIRST thing in <head>: puts this session's saved look (accent, background, theme, ...) into the browser BEFORE hub.js runs.
     // Without it a new device / cleared browser draws the defaults first, then fetches the saved settings and reloads the page (the flash you could see).
@@ -109,6 +118,7 @@ function au_head() {
     au_boot();
     au_htaccess(); require_once __DIR__.'/remotelib.php'; $rel = au_rel(); $v = max((int)@filemtime(__DIR__.'/js/guard.js'), (int)@filemtime(__DIR__.'/css/guard.css'));
     $u = acct_current();
+    echo au_icon_links($rel);
     echo '<link rel="stylesheet" href="'.htmlspecialchars($rel.'Shared/css/guard.css?v='.$v, ENT_QUOTES).'">'."\n";
     echo '<link rel="stylesheet" href="'.htmlspecialchars($rel.'Shared/css/roles.css?v='.(int)@filemtime(__DIR__.'/css/roles.css'), ENT_QUOTES).'">'."\n";
     echo '<script>document.documentElement.setAttribute("data-role",'.json_encode($u ? $u['role'] : 'guest').');</script>'."\n";

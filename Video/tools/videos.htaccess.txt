@@ -1,0 +1,14 @@
+# Copy this file to  storage/videos/.htaccess  (rename it to exactly .htaccess).  Apache (XAMPP) then serves videos the way iPhone Safari likes.
+# - never compress video on the fly (it breaks Content-Length and Range = slow start / no seeking)
+# - always say Accept-Ranges, the right MIME types, and let the phone cache what it already got
+<IfModule mod_deflate.c>
+  SetEnv no-gzip 1
+</IfModule>
+<IfModule mod_mime.c>
+  AddType video/mp4 .mp4 .m4v
+  AddType video/quicktime .mov
+</IfModule>
+<IfModule mod_headers.c>
+  Header set Accept-Ranges bytes
+  Header set Cache-Control "public, max-age=604800"
+</IfModule>

@@ -1,0 +1,4 @@
+/* see Shared/js/cardcull.js. contain-intrinsic-size:auto must be on EVERY card from the start: while a card is drawn the browser remembers its real height, and keeps using it once the card is skipped (so the scroll bar does not jump). On its own it changes nothing. */
+.grid>.card{contain-intrinsic-size:auto 230px}
+#mgrid>.card{contain-intrinsic-size:auto 340px}
+.card.cull{content-visibility:hidden}

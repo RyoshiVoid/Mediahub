@@ -1,0 +1,190 @@
+NEW / CHANGED FILES (copy over your project, same folders)
+ Shared/zipstream.php        NEW  streaming zip writer with ZIP64 (no 4 GB / 65535-file limit)
+ Video/zip.php               NEW  multi-video download
+ Manga/api/zip.php           CHANGED  now also does multi-download; old GET ?folder= still works, no 4 GB limit
+ Video/segments.php          NEW  API for intro/ending times
+ Video/lib/segments.php      NEW  chapters + audio-fingerprint detection
+ Video/segments.js/.css      NEW  Skip button, editor, seek-bar colours
+ Video/index.php, Video/app.js, Manga/index.php, Manga/script.js, Shared/api/backup.php   small edits
+
+STEP 2 (Windows start)
+ Video/config.php            CHANGED  looks in Video/tools/ffmpeg/ first, then C:\ffmpeg, then PATH
+ start.bat                   NEW      double-click on Windows: downloads PHP + ffmpeg on first run, starts the site, opens the browser (UNTESTED - written without a Windows machine)
+
+STEP 3 (manga ids - backend only, page not connected yet)
+ Shared/nameparse.php        NEW  reads nhentai style names and "Title ch2" style chapter names
+ Manga/lib/mdb.php           NEW  storage/manga.db: id for every category / series / chapter / gallery, folder scan, move detection, grouping
+ Manga/api/library.php       NEW  ?a=scan | cats | cat&name= | series&id= | setmode (POST cat, mode)
+
+STEP 3b (manga pages now use the ids)
+ Manga/script.js, Manga/index.php, Manga/style.css   CHANGED  series cards show chapters, grouped chapters = one card, series header (cover / chapters / pages / Continue / Start), category bar to switch grouping
+ Manga/api/library.php       CHANGED  lazy rescan when a category changes, members of grouped series, setmode guard
+
+STEP 3c (gallery page)
+ Manga/api/pthumb.php        NEW      small picture of page i (cached in storage/mthumbs/p)
+ Manga/script.js, style.css  CHANGED  single chapters / galleries of a category open a page first: cover, artist / circle / parody / language / group, page count, Read / Continue / Download, thumbnails of every page (click = reader at that page)
+
+STEP 3d (chapter pages with series header)
+ Manga/api/library.php       CHANGED  ?a=kids&path= (which folders are chapters), ?a=chapter&path= (chapter + its series + previous / next)
+ Manga/script.js, style.css  CHANGED  every chapter opens its own page (info + page thumbnails) with a series strip (series link, "chapter 2 of 12", previous / next); toggle in the series header to skip that page
+
+STEP 3e (short chapter lists)
+ Manga/api/library.php, script.js, index.php, style.css   CHANGED  series page shows 4 (phone) / 6 (computer) chapters + "Show more"; chapter pages get a chapter list (starts at the current chapter); standalone galleries get "More by <artist>"
+
+STEP 3f (pages cap, not chapters)
+ Manga/script.js, style.css  CHANGED  chapter page shows 4 (phone) / 6 (computer) PAGES + "Show more pages"; series page shows all chapters again; the chapter list on a chapter page is a scrollable 2-row window onto all chapters
+ Manga/lib/mdb.php           CHANGED  a folder with 3+ pages of its own is a chapter even if it also has a sub-folder (e.g. "extra")
+ Manga/api/library.php       CHANGED  ?a=why&path=<folder> shows what the scan decided about one folder
+
+STEP 3g (chapter pages for galleries added later)
+ Manga/lib/mdb.php           CHANGED  mdb_fresh(): every listing checks that the index knows the folders that are really there (new / removed) and rescans if not
+ Manga/api/library.php       CHANGED  kids + cat use it
+
+STEP 3h (standalone chapters get the header strip)
+ Manga/script.js             CHANGED  a chapter that sits alone in its category gets the same strip as series chapters: category link, "single chapter · chapter 1 of 1"
+
+STEP 4a (name dictionary - engine and API, no page yet)
+ Shared/dict.php             NEW  storage/dict.db: franchises / characters / artists with aliases, matcher with reasons, folder suggestion, text import / export, unknown-word suggestions
+ Shared/api/dict.php         NEW  ?a=list | export | test | suggest&source=video|manga   POST add | update | delete | import | priority  (changes are owner only)
+
+STEP 5 (dictionary page)
+ dictionary.php, Shared/js/dictpage.js, Shared/css/dictpage.css   NEW  the page: add / edit / delete franchises, characters, artists; bulk paste + export; "Try it" box; "Find in my library"; sorting priority
+ index.php                   CHANGED  "Dictionary" button in the hub header
+
+STEP 6a (dictionary tags on videos)
+ Video/lib/dictsync.php      NEW      every video gets tags from the dictionary (lvl -2) with the reason (dwhy); "never tag this here" = removing one remembers it in dict.db (keyed by the video's path)
+ Video/api.php, lib/db.php   CHANGED  dictionary tags are removable (tag editor, player, bulk); rules (lvl -1) no longer touch them; a tag you add by hand becomes yours
+ Video/app.js, style.css     CHANGED  dictionary tags show a book icon + the reason on hover
+ Shared/dict.php, api/dict.php CHANGED  revision counter (any dictionary change = tags worked out again), exclusion helpers
+
+STEP 6b (dictionary types + manga)
+ Video/lib/dictsync.php, db.php, api.php   CHANGED  an artist from the dictionary fills the video's ARTIST field (not a tag; what you set by hand wins; clearing it sticks); franchises get the tag type "Franchise" (made automatically), characters the built-in Character kind
+ Manga/lib/mdict.php         NEW      same for manga: tags per series / chapter / gallery (types "Franchise" and "Characters"), artist field, reasons, "never tag this here"
+ Manga/api/browse.php, state.php, rename.php, tagop.php   CHANGED  dictionary tags show in listings and the editor, are never copied into your own tags, can be removed (and stay removed), a tag you add by hand is yours
+ Manga/script.js             CHANGED  reasons on the chips
+ Shared/dict.php             CHANGED  dict_make_type()
+
+STEP 7a (sorting videos into folders)
+ Shared/sorter.php, Video/lib/vsort.php   NEW      plan / run / undo of moving videos into the dictionary's folders; log in storage/sortlog.json
+ Video/api.php               CHANGED  do_rename split into do_move (a video can move to another folder and everything follows it); actions sortplan / sortrun / sortundo / sortlog / sortinbox (moving = owner only)
+ dictionary.php, Shared/js/dictpage.js, Shared/css/dictpage.css   CHANGED  "Sort files into folders": folder to sort from, preview with a checkbox per move, Move, history with Undo
+
+STEP 7b (sorting manga into folders)
+ Manga/lib/msort.php, Manga/api/sort.php   NEW      plan / run / undo for manga: <category>/<Franchise>/<Character>/<gallery>; tags, artists, favourites + recent of every session, cover cache and the ids follow the move
+ Manga/lib/mdb.php, api/library.php, script.js   CHANGED  a folder named like a dictionary franchise / character is a COLLECTION (its galleries stay standalone, no "chapter 3 of 40" strip, no series header)
+ dictionary.php, Shared/js/dictpage.js   CHANGED  the sorter section has a Videos / Manga switch
+
+STEP 8 (phone player)
+ Video/swipe.js              NEW      swipe left / right on the picture = skip / rewind (label shows where you land, jumps when you lift your finger)
+ Video/app.js, style.css     CHANGED  fullscreen: a tap shows / hides the controls at once (double tap still seeks / pauses and undoes that), touch no longer re-shows them by accident, they hide by themselves after 3.5 s while playing and stay up while you use them, tapping the empty part of the control bar hides them, subtitles are lifted above the bar while it is visible
+ Video/pplus.js, index.php   CHANGED  setting text; loads swipe.js
+
+FIX (videos did not load after using the dictionary: "no such table: dartist")
+ Video/lib/db.php            CHANGED  upgrade step 11 creates dwhy / dartist / dictfp in an EXISTING library (they were only created for a brand new one); $sharedDb = the library connection
+ Video/lib/dictsync.php      CHANGED  always works on the library connection (also when a friend's request triggers it), creates its tables if they are missing
+
+STEP 6c (folders make characters, tags written like sara_(genshin_impact))
+ Shared/dict.php             CHANGED  a folder inside a franchise folder is a character of it (Genshin Impact/Sara -> sara_(genshin_impact)) even when it is not in the dictionary; a name written like sara_(genshin_impact) says the same; character tags are written name_(franchise), franchise tags like the folder tag (genshin-impact)
+ Video/lib/db.php, Manga/lib/fs.php   CHANGED  slug() / mslug() keep the form sara_(genshin_impact) as it is (typed by hand, or a folder called that, gives the same tag)
+ Manga/lib/mdb.php, mdict.php, api/library.php   CHANGED  a folder right inside a franchise folder is a collection of separate galleries (no series header)
+ Video/lib/dictsync.php, Shared/js/dictpage.js   CHANGED  reasons of implied characters
+
+STEP 9 (accounts: name + password instead of IP addresses; roles owner / member / guest; invite links)
+ Shared/acctlib.php          NEW      storage/users.db (users, invites, login cookies, failed-login counters); cookie hub_acct holds a random token, only its hash is stored; sign-in throttle; acct_need() = the table of which request needs which role
+ Shared/api/accounts.php     NEW      status | login | logout | join | enable | me_password | me_display; owner: invite_create / invite_revoke / user_role / user_disable / user_enable / user_delete / user_password / public_url / accounts_off
+ join.php                    NEW      invite link page (pick a name + password, signed in at once)
+ Shared/sessions.php         CHANGED  with accounts on, the signed-in account decides the session (owner = "main" = all existing files, others = storage/s/<sid>/, an invite can take over an old IP session); not signed in = "anon" (nothing read or written)
+ Shared/authlib.php          CHANGED  gates ask for sign-in (login page) and check the role; the PIN then only applies to the owner; au_confirm() is now also owner-only through acct_need(); window.HubAU.acct for the pages
+ Video/api.php               CHANGED  a member's editor save keeps tags / artist but refuses a file rename
+ Manga/api/rename.php        CHANGED  a member cannot rename a folder (tags still saved)
+ Shared/js/settings_sec.js, settings.php   CHANGED  "Accounts" section (turn on, people, invites, password, HTTPS advice); members / guests do not see PIN, Sessions, Data saver (server), System
+ index.php                   CHANGED  "Sign out" button in the hub header (not shown on the computer the hub runs on)
+ Roles: guest = watch / read, own favourites, positions, bookmarks, collections.  member = guest + tags, artists, covers, subtitles, time steps, light copies, downloads, scan.  owner = everything else (delete, rename, bin, sort, dictionary, backup, PIN, sessions, accounts).
+ NOTE: the role rules also apply WITHOUT accounts: an address-based friend session now counts as a member (it used to be able to delete / rename).
+
+STEP 10 (owner-only buttons hidden for members / guests)
+ Shared/css/roles.css        NEW      html[data-role] rules: Delete, Rename, Bin, tag-folder rename, duplicates are not shown to members / guests; guests also lose tag editing, artist and download buttons; the name field is greyed out
+ Shared/authlib.php          CHANGED  au_head() sets <html data-role> and loads roles.css; avatars folder blocked (Apache rule + router.php)
+ Video/app.js                CHANGED  "Find duplicates" menu entry only for the owner
+ Shared/acctlib.php          CHANGED  Manga tag-type ops assign / assignmany / retag = member (tagging); making / changing the types = owner
+
+STEP 11 (comments + profiles - need accounts)
+ Shared/sociallib.php        NEW      storage/social.db (comments, profiles), avatar handling (any picture -> 192x192 JPEG, needs PHP GD), stats
+ Shared/api/comments.php     NEW      GET thread | POST add / edit / delete. Read: everyone signed in; write: member + owner; delete: own or owner. One level of answers, 2000 characters, 8 comments a minute, soft delete (a deleted comment with answers stays as a gap)
+ Shared/api/profile.php, avatar.php   NEW   profile (picture, about me, numbers, recent comments), people list; pictures only through avatar.php (sign-in checked, direct /storage/avatars/ = 403)
+ Shared/js/comments.js, css/comments.css   NEW   the thread widget; video comments can carry a time stamp (click = jump there)
+ profile.php, Shared/js/profile.js, css/profile.css   NEW   the profile page; hub header gets a "Profile" button
+ Video/index.php, app.js     CHANGED  comments under the player (thread video:<video id>)
+ Manga/index.php, script.js, api/library.php   CHANGED  threads under the series header / chapter page: chapter page = "Chapter comments" + "Series comments" (a standalone chapter = one "Comments" thread); library.php ?a=nodeid
+ Threads hang on ids (video id, manga node id), not paths: they survive renames and moves (also by the sorter).
+
+STEP 12 (fixes + grouped series + old rules + big-library speed)
+ FIX reader: opening a chapter at a page other than the first left most pages blank (the page loader ignored "this page is on screen" while jumping and never asked again)
+ Manga/script.js             CHANGED  the reader asks again once it has jumped to your page; Next / Previous chapter follow the search or tags active in the folder you opened it from (Video already did: Next / Previous follow the filtered list)
+ Shared/nameparse.php        CHANGED  ch_key(): "Chapter 15 - The Title", "16 END", "(2019)" in the middle, "v8", "Vol 3 Ch 12", .cbr/.rar now group correctly
+ Manga/lib/mdb.php           CHANGED  grouping can be changed by hand: tables gov (chapter forced into / out of a group), gal (merged groups), gtitle (group name); a group keeps its name and id from scan to scan
+ Manga/api/library.php       CHANGED  ?a=regroup (POST op = merge | group | split | rename | reset; owner only), ?a=vinfo, grouped series have a path "Category/Title"
+ Manga/lib/fs.php, api/state.php, api/cover.php, api/rename.php   CHANGED  a grouped series can be a favourite, has a cover and an editor (tags / artist / favourite; its name is changed through regroup)
+ Manga/script.js, index.php  CHANGED  grouped cards get heart / pencil / tick; select bar: Group, Take out, Automatic; favourites + recent show groups
+ Shared/api/rules.php, Shared/js/rulesprune.js, dictionary.php   NEW/CHANGED  "Old automatic tag rules": suggests which self-filling tag types the dictionary replaces (brackets, word lists, patterns), keeps file type / size / year / resolution; backs up vtagtypes.json, mtagtypes.json, tagkinds.json to storage/backup-rules/<time>/ first, switches rules OFF (nothing deleted), Restore button
+ SPEED (measured with 12,000 manga / 12,000 videos, plain PHP):
+   Shared/sorter.php         CHANGED  sort_match_case listed the whole inbox folder for every item: plan 240 s -> 0.3 s
+   Manga/lib/msort.php       CHANGED  tags / artists / favourites / index are renamed ONCE per batch, not once per moved folder: 12,000 moves 80+ s (and growing with your tag files) -> about 1 s
+   Video/api.php, lib/db.php, lib/vsort.php   CHANGED  same for videos (subtitle folder listed once per request, backup files renamed once per batch): 12,000 moves about 100 s -> 3 s
+   Shared/js/dictpage.js, api/sort.php, Video/api.php   CHANGED  the preview shows 500 rows; "Move all N" moves the whole plan (the server works it out again) instead of 24 rounds
+
+STEP 13 (accounts only: no PIN, no address sessions, guests, roles, dictionary suggestions, retired tag rules, new dictionary look)
+ SIGN-IN  Shared/acctlib.php, authlib.php, sessions.php, api/accounts.php   REWRITTEN
+   - The PIN is gone. Address-based sessions (Settings > Sessions, Shared/api/sessions.php) are gone. Accounts are the only mode.
+   - The computer the hub runs on is always the OWNER (no sign-in), also before any account exists. Everybody else sees the sign-in page: name + password, or "Continue as guest".
+   - A guest = cookie hub_guest = a session of his own (storage/s/g<random>/, deleted after 90 unused days); role guest. Switch off in Settings > Accounts ("Guests without an account").
+   - Settings > Accounts: make the owner account (from the computer), People, invite links (no more "take over an old session"), guest switch, "a proxy / tunnel runs on this computer" (storage/sessions.json {"trust_proxy"}).
+   - Media files are ALWAYS served through Shared/media.php (it asks who you are); router.php / .htaccess never serve storage/videos, manga ... directly.
+ ROLES    Shared/acctlib.php acct_need(), roles.css, settings.php, settings_sec.js
+   - Owner only: recycle bin, everything that moves / renames / deletes, conversion & copies, backup, System, the server's speed profile, the data saver's space and statistics, accounts, dictionary changes.
+   - Everybody: look, speed (this device), data saver (each account's OWN choice: Shared/remotelib.php + storage/s/<id>/remote.json), loading, privacy blur.
+   - Dictionary: Shared/api/dict.php a=propose (members) / proposals / proposal_done (owner); table proposals in dict.db. Tab "Suggestions" with a badge for the owner; "Add" opens the form filled in.
+ TAG RULES  Shared/tagrules.php, Video/lib/db.php, Manga/api/tagtypes.php, Shared/js/tagtypes.js   RETIRED
+   - Every tag type is manual (name + colour). Old rule fields are ignored and cleaned up; the tags the rules made disappear on the next Video request. The three settings files are copied once to storage/backup-rules/<time>-before-rules-were-removed/.
+   - The prune tool (Shared/api/rules.php, rulesprune.js) is deleted (it is no longer needed).
+ LOOK     dictionary.php, Shared/css/dictpage.css, Shared/js/dictpage.js   REBUILT: header with counts, tabs with a sliding marker (Names, Try it, Suggestions, Sorting), animated cards and dialogs (only with effects on / no reduce-motion).
+ HUB      index.php, Shared/css/hub.css, Shared/icons.svg   "Sign out" button removed (it is on your profile page and in Settings > Accounts); the phone icon is now a person icon (Profile); the header fits one row on a phone.
+ PROFILE  Shared/js/profile.js, api/profile.php, api/comments.php   guests / the owner before an account exists get a sign-in / create-account page instead of an error
+
+STEP 14 (no automatic tagging at all + dictionary categories + learning from your folders)
+ REMOVED  Video/lib/db.php: a folder name no longer makes a tag (the tags it made are deleted once, upgrade step 12; tags.json is written again without them).
+          Manga/script.js: the ( ) [ ] { } / title tags that were read out of folder names are gone. Tags are now: what YOU gave + what the dictionary found.
+          Shared/dict.php: no more guessing of characters from folder names or from booru-style names (sara_(genshin_impact)). dict_learn() puts them into the dictionary instead.
+          (Names are still read for other things: manga series grouping, the artist / circle / parody line of a gallery page, renaming. Those are not tags.)
+ NEW      Dictionary type CATEGORY (r34, anime, games ...). A franchise can belong to a category. A file that matches a franchise gets its category tag too (video tag type "Category", manga "Categories").
+          Sorting: Category / Franchise / Character (video: from the video folder; manga: the dictionary category is the top folder, without one the item stays in its own category).
+          Text format: a line  %r34 = rule34 | Genshin Impact ; Honkai Star Rail   (export writes it too).
+ LEARNING Shared/dict.php dict_learn / dict_learn_offers, api/dict.php a=learn, learn_franchises
+          Franchise or category added / changed / imported -> its folders are read (in videos and manga, in the library folder or one level down):
+            every folder inside a FRANCHISE folder is added as a character ("from folders" mark; delete one and it stays away),
+            folders inside a CATEGORY folder that nobody knows are OFFERED as franchises (you tick them: nothing is added without you).
+          The owner opening the dictionary page, and the button "Learn from my folders", read the folders again, so new character folders appear by themselves.
+          Not taken as characters: folder names like misc / extras / unsorted / new / sfw / nsfw / trash ... and numbers.
+ PAGE     dictionary.php, dictpage.js / css: + Category, category card with its franchises, category picker on a franchise, "found in your folders" box, suggestions may be categories too.
+
+STEP 15 (resolution tag, plain tags, thumbnail badges, sub-categories, safer learning, nhentai help)
+ RESOLUTION  Video/lib/db.php vres_sync: every video gets a tag from its real picture size (4k, 1440p, 1080p, 720p, 480p, sd; type "Resolution"), as soon as ffprobe has measured it. Not removable (it is a fact).
+ PLAIN TAG   Dictionary type "tag" (+ Tag): a word and its other spellings turn into a tag. No folder, no sorting. Text format: ~futa = futanari
+ BADGES      "Show on thumbnails" tick on any dictionary entry: a red badge on the video / manga card (Shared/js/badges.js, css/badges.css; up to 3, then +n).
+ CATEGORIES  A category can be inside another category (r34 / Anime / franchise / character). Text format: %Anime < r34
+ LEARNING    Folders inside a category folder are offered with a choice "franchise" or "category" (pre-set to category when they hold known franchises). Box "Folders that are not characters" (editable ignore list; adding a name also removes what was learned with it).
+ FIX         "Learn from my folders" and the re-read when the dictionary page is opened never worked (the page asked with the wrong request type and the refusal was silent). Both work now.
+ NHENTAI     "Find in my library" (manga): add all parodies / artists seen 3+ times at once (an artist gets his circle as another name), "Original" is skipped, and words that come back in titles of one parody are offered as its characters (tick the right ones).
+
+STEP 16 (thumbnails / previews on the graphics card)
+ Video/lib/gpu.php           NEW      finds the card's decoder (NVIDIA CUDA, AMD / Intel VAAPI or QSV, Apple VideoToolbox, Windows auto), cached in storage/ffgpu.json
+ Video/lib/db.php            CHANGED  ff_hw_candidates(): the GPU options are tried first, then the CPU; with no saved choice the speed setting is on when a card was found (a saved on / off still wins)
+ Video/thumb.php, lib/sprite.php CHANGED  every option is tried in the same request, so a GPU run that fails still falls back to the CPU and no longer marks the thumbnail as failed; thumbnails are written to a temp file and renamed
+ Shared/api/auth.php, js/settings_sec.js  CHANGED  the Speed setting reports the same automatic choice and explains it
+
+STEP 17 (the big built-in files in one place: bin/)
+ MOVED  php/php -> bin/php, Video/tools/ffmpeg/{ffmpeg,ffprobe} -> bin/, Video/tools/bin/mediatool-* -> bin/
+ run.sh, start.bat         CHANGED  download / start the bundled PHP, ffmpeg and ffprobe from bin/ (old paths still work)
+ Video/config.php, lib/jobs.php  CHANGED  ffmpeg, ffprobe and mediatool are looked for in bin/ first, then in the old folders
+ router.php, bin/.htaccess  NEW/BLOCKED  /bin/ (and the old /php/) cannot be downloaded from the web
+ messages, README.txt, prepare.sh  CHANGED  point at bin/

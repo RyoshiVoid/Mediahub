@@ -1,0 +1,222 @@
+[hidden]{display:none!important}
+/* ===== Manga main page: galaxy background, glass header, cover grid, reader overlay ===== */
+:root{--min:140px}
+@media(min-width:700px){:root{--min:176px}}   /* covers are portrait: 176 px wide is about as heavy as a 270 px wide video card */
+body{font-size:15px;line-height:1.4}   /* same base size as the Video section (it was 16 px, so every button and label looked bigger) */
+.glass{background:rgba(22,22,26,.55);backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%);border:1px solid var(--glass-border)}
+body.light-mode .glass{background:rgba(255,255,255,.72)}
+.ic{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;pointer-events:none}
+body.lock{overflow:hidden}
+html.fx{background:#04050d}
+html.fx body{background:transparent!important}
+html.fx body::before,html.fx body::after{content:'';position:fixed;z-index:-1;pointer-events:none}
+html.fx body::before{inset:0;background:radial-gradient(60% 50% at 15% 10%,rgba(0,140,255,.38),transparent 70%),radial-gradient(55% 45% at 85% 25%,rgba(130,70,255,.32),transparent 70%),radial-gradient(70% 50% at 50% 105%,rgba(0,210,230,.28),transparent 70%),linear-gradient(#050716,#04050d);animation:neb 24s ease-in-out infinite alternate}
+html.fx body::after{inset:-200px;opacity:.85;background-size:200px 200px;background-image:radial-gradient(1px 1px at 25px 35px,#fff,transparent 60%),radial-gradient(1px 1px at 120px 80px,#bfe3ff,transparent 60%),radial-gradient(1.5px 1.5px at 170px 150px,#fff,transparent 60%),radial-gradient(1px 1px at 60px 170px,#d9c8ff,transparent 60%),radial-gradient(1px 1px at 95px 12px,#fff,transparent 60%);animation:drift 150s linear infinite,tw 6s ease-in-out infinite alternate}
+html.fx body.light-mode::before{background:radial-gradient(60% 50% at 15% 10%,rgba(80,170,255,.45),transparent 70%),radial-gradient(55% 45% at 85% 25%,rgba(180,140,255,.4),transparent 70%),radial-gradient(70% 50% at 50% 105%,rgba(100,230,240,.4),transparent 70%),linear-gradient(#f2f5ff,#e6ecfb)}
+html.fx body.light-mode::after{display:none}
+@keyframes neb{to{transform:scale(1.12) rotate(2deg)}}
+@keyframes drift{to{transform:translate3d(-200px,-200px,0)}}
+@keyframes tw{from{opacity:.45}to{opacity:.95}}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@keyframes pin{from{opacity:0;transform:translateY(24px)}}
+.mhead,.chips button{font:inherit;color:var(--text-color)}
+.mhead{position:sticky;top:0;z-index:50;display:flex;gap:8px;padding:10px;padding-top:max(10px,env(safe-area-inset-top));border-width:0 0 1px}
+.mhead input,.mhead button,.chips button,.roundbtn{background:rgba(255,255,255,.07);border:1px solid var(--glass-border);border-radius:10px;padding:9px 12px;color:var(--text-color);font:inherit;cursor:pointer}
+body.light-mode .mhead input,body.light-mode .mhead button{background:rgba(0,0,0,.05)}
+.mhead input{cursor:text;width:100%;outline:none}.mhead button{padding:0 11px}
+.sw{position:relative;flex:1;min-width:0}
+#msug{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:60;padding:10px;border-radius:14px;display:flex;flex-wrap:wrap;gap:6px;max-height:40vh;overflow-y:auto}
+.hubl{align-self:center;color:var(--text-color);display:flex;padding:0 2px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 10px 10px;scrollbar-width:none;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips button,#msug button{flex:none;white-space:nowrap;border-radius:99px;padding:6px 12px;font-size:.85rem}
+#msug button{padding:5px 11px;font-size:.82rem}
+.chips i,#msug i{opacity:.5;font-style:normal;font-size:.72rem;margin-left:4px}
+.chips .on,#msug .on{background:var(--accent);border-color:var(--accent);color:#000}
+#crumbs,#dcrumbs{display:flex;flex-wrap:wrap;gap:4px;font-size:.8rem;padding:8px 12px 2px}
+#dcrumbs{padding:0 0 8px}
+#crumbs a,#dcrumbs a{color:var(--accent);text-decoration:none}#crumbs span,#dcrumbs span{opacity:.5}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(var(--min),1fr))}
+#mgrid{padding:6px 10px 40px}
+.card{display:block;color:var(--text-color);text-decoration:none;-webkit-touch-callout:none}
+.th,.fth{position:relative;aspect-ratio:3/4;background:rgba(128,128,128,.22);border-radius:10px;overflow:hidden}
+.th img,.fth img{width:100%;height:100%;object-fit:cover;display:block}
+.th img.x,.fth img.x{visibility:hidden}
+.card p{margin-top:6px;font-size:.85rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.fcard p{padding:6px 8px;font-size:.78rem;margin:0}
+.fcard span{display:none}
+.card.active .th,.card.active .fth,.fcard.active{box-shadow:0 0 0 2px var(--accent)}
+.pen{position:absolute;top:6px;right:6px;width:32px;height:32px;padding:0!important;border-radius:50%!important;background:#000a!important;color:#fff!important;border:0!important;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.card:hover .pen,.pen:focus{opacity:1}
+@media(hover:none){.pen{opacity:.85}}
+html.fx .card{animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*35ms)}
+html.fx .th,html.fx .fth{transition:transform .25s,box-shadow .25s}
+@media(hover:hover){html.fx .card:hover .th,html.fx .card:hover .fth{transform:translateY(-3px) scale(1.02);box-shadow:0 10px 28px rgba(0,150,255,.28)}}
+.fmsg{grid-column:1/-1;text-align:center;opacity:.7;padding:30px}
+/* reader overlay (side space around the pages = click to go back) */
+#reader{position:fixed;inset:0;z-index:900;overflow-y:auto;background:rgba(4,5,13,.92);-webkit-overflow-scrolling:touch}
+body.light-mode #reader{background:rgba(244,244,240,.95)}
+html.fx #reader{animation:pin .3s cubic-bezier(.2,.8,.2,1)}
+.manga-page:not([src]){min-height:50vh;background:rgba(128,128,128,.08)}
+body:not(.reading) .bottom-navbar,body:not(.reading) .chapter-badge,body:not(.reading) #scrollTopBtn{display:none!important}
+.roundbtn{position:fixed;z-index:1500;width:42px;height:42px;padding:0!important;border-radius:50%!important;display:flex;align-items:center;justify-content:center}
+#rclose{top:max(10px,env(safe-area-inset-top));left:10px}
+#scrollTopBtn{z-index:1001}
+#folderGrid{grid-template-columns:repeat(2,1fr)}
+/* folder editor (the dialog frame: .hmodal / .mbox in Shared/css/hub.css) */
+.mbox input{width:100%;outline:none}
+#msugs{display:flex;flex-wrap:wrap;gap:6px}#msugs:empty{display:none}
+#msugs button{border-radius:99px;padding:5px 12px;font-size:.82rem;background:var(--accent);color:#000;border:0}
+.hint{font-size:.78rem;opacity:.7}
+#mtagl{display:flex;flex-wrap:wrap;gap:6px}
+#mtagl span{border:1px solid var(--glass-border);border-radius:99px;padding:4px 10px;font-size:.85rem}
+#mtagl u{text-decoration:none;opacity:.6;padding-left:4px;cursor:pointer}
+#merr{color:#f59e0b;font-size:.85rem}#merr:empty{display:none}
+.mrow{display:flex;gap:8px;justify-content:flex-end}.mrow .primary{background:var(--accent);color:#000;border:0}
+
+/* drawer cards were squashed into lines: rows must size to their content */
+#folderGrid{grid-auto-rows:max-content;align-content:start}
+.fcard{overflow:visible;border-radius:14px}.fth{border-radius:14px}
+.chapter-drawer{border-radius:22px 0 0 22px}
+.mhead{border-radius:0 0 20px 20px}
+.th{border-radius:16px}
+.mhead input,.mhead button,#chapterSearch{border-radius:14px}
+html.nofx *,html.nofx *::before,html.nofx *::after{animation:none!important;transition:none!important}
+html.nofx body::after{display:none}
+
+.dact{display:flex;align-items:center;gap:8px}
+#dclose{width:34px;height:34px;padding:0;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid var(--glass-border);color:var(--text-color);cursor:pointer;font-size:.95rem}
+
+#mtags{padding-bottom:2px}
+#mtags .chips{padding:4px 10px}
+.chips .gl{flex:none;align-self:center;font-size:.72rem;opacity:.65;white-space:nowrap;padding-right:2px}
+
+/* typing cursor in text boxes (they inherited the pointer hand) */
+.mhead input,#modal input,#chapterSearch,#mnewtag,#mname{cursor:text}
+
+/* ---- navbar: no separator lines ---- */
+.nav-divider{display:none!important}
+.scaler-container{border:0!important}
+
+/* ---- views (Library / Favorites / Recent), favorites, badges ---- */
+#mviews,#mfstat{display:flex;gap:8px;overflow-x:auto;padding:8px 10px 0;scrollbar-width:none}
+#mviews::-webkit-scrollbar,#mfstat::-webkit-scrollbar{display:none}
+#mviews button,#mfstat button{flex:none;border-radius:99px;padding:7px 16px;font-size:.88rem;font-weight:600;background:rgba(255,255,255,.07);border:1px solid var(--glass-border);color:var(--text-color);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+#mfstat button{padding:5px 12px;font-size:.8rem;font-weight:500}
+body.light-mode #mviews button,body.light-mode #mfstat button{background:rgba(0,0,0,.05)}
+#mviews .on,#mfstat .on{background:var(--accent);border-color:var(--accent);color:#000}
+.cact{position:absolute;top:6px;left:6px;z-index:6;opacity:0;transition:opacity .2s}
+.card:hover .cact,.cact:focus-within,.card:has(.cfav.on) .cact{opacity:1}
+@media(hover:none){.cact{opacity:.92}}
+.cact button{width:32px;height:32px;padding:0!important;border-radius:50%!important;background:#000a!important;color:#fff!important;border:0!important;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cfav.on{color:#ff4d6d!important}.cfav.on svg{fill:currentColor}
+.stb{position:absolute;left:6px;bottom:6px;z-index:2;max-width:75%;padding:2px 8px;border-radius:99px;background:rgba(255,77,109,.92);color:#fff;font-size:.68rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.auto{opacity:.65;border-style:dashed!important}
+#mtagl em{opacity:.5;font-size:.85rem}
+#modal .chk{display:flex;align-items:center;gap:8px;font-size:.95rem}#modal .chk input{width:auto;accent-color:var(--accent)}
+#mstatus{border-radius:14px;padding:9px 12px;background:rgba(255,255,255,.07);color:var(--text-color);border:1px solid var(--glass-border);font:inherit}
+#mstatus:disabled{opacity:.4}
+body.light-mode #mstatus{background:rgba(0,0,0,.05)}
+/* favorites picker + toast */
+#smodal .mbox{width:min(420px,100%)}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:3200;padding:11px 18px;border-radius:99px;background:rgba(20,20,24,.95);color:#fff;border:1px solid rgba(255,255,255,.14);font-size:.9rem;max-width:92vw;text-align:center}
+/* reader settings panel */
+#rsettings{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:1003;width:min(430px,94vw);padding:14px 16px;border-radius:20px;display:flex;flex-direction:column;gap:10px}
+.srow{display:flex;align-items:center;gap:8px;font-size:.9rem}
+.srow label{flex:1;font-weight:600}
+.srow input[type=number]{width:62px;border-radius:12px;padding:6px 8px;background:rgba(255,255,255,.08);border:1px solid var(--glass-border);color:var(--text-color);font:inherit;text-align:center;cursor:text}
+.srow button{border-radius:12px;min-width:38px;height:34px;padding:0 10px;background:rgba(255,255,255,.08);border:1px solid var(--glass-border);color:var(--text-color);cursor:pointer;font:inherit}
+.srow .tog.on{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700}
+.srow span{opacity:.7;font-size:.8rem;white-space:nowrap}
+#rsettings input[type=range]{width:100%;accent-color:var(--accent)}
+#rsettings .hint{font-size:.75rem;opacity:.6}
+body.light-mode .srow input[type=number],body.light-mode .srow button{background:rgba(0,0,0,.05)}
+.bottom-navbar .nav-btn.on{color:var(--accent)}
+.nav-btn .ic{width:1.15em;height:1.15em}
+.nav-btn{display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:600px){.bottom-navbar{max-width:calc(100vw - 12px)}}
+
+/* ---- reading progress on cards, continue button on series, series name under chapter cards ---- */
+.rbar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);border-radius:0 2px 2px 0;z-index:3}
+.rdb{position:absolute;right:6px;bottom:6px;z-index:2;padding:1px 7px;border-radius:99px;background:rgba(0,0,0,.62);color:#fff;font-size:.66rem;font-weight:600}
+.rcont{position:absolute;right:6px;bottom:8px;z-index:5;max-width:54%;padding:3px 9px;border:0;border-radius:99px;background:var(--accent);color:#000;font-size:.68rem;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcont.done{background:rgba(0,0,0,.62);color:#fff}
+.th:has(.rcont) .stb,.fth:has(.rcont) .stb{max-width:42%}
+.rsub p{-webkit-line-clamp:3}
+.card p small{display:block;margin-top:2px;font-size:.72rem;opacity:.6}
+
+/* ---- reading progress bar under the chapter badge, key caps in the settings hint ---- */
+.chapter-badge::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:var(--rp,0%);background:var(--accent);border-radius:0 3px 3px 0;transition:width .2s}
+kbd.key{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;vertical-align:middle;border-radius:6px;border:1px solid var(--glass-border);border-bottom-width:2px;background:rgba(255,255,255,.08)}
+kbd.key .ic{width:13px;height:13px}
+body.light-mode kbd.key{background:rgba(0,0,0,.05)}
+#rsettings .srow input[type=number]{-moz-appearance:textfield}
+
+/* switches: no text inside (it was clipped by the knob) */
+.srow .tog{width:50px;min-width:50px;height:30px;padding:0;font-size:0}
+
+
+/* tag edit mode: the tags you can tap to edit get a pencil */
+#mtags.editing .chips button[data-t]{border-style:dashed}#mtags.editing .chips button[data-t]:not(.on)::after{content:"✎";opacity:.6;font-size:.72rem}
+#tplan{min-height:1.2em}
+#qmodal{z-index:3500}#qtext{line-height:1.45;margin:4px 0 6px}
+
+/* tags: colour per kind, count bubble, soft hover */
+.chips button{--k:var(--accent);display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--k) 13%,transparent);border:1px solid color-mix(in srgb,var(--k) 40%,transparent);transition:transform .15s,background .15s,box-shadow .15s}
+.chips button:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--k) 26%,transparent);box-shadow:0 3px 10px color-mix(in srgb,var(--k) 25%,transparent)}
+.chips button i{opacity:1;margin:0;padding:0 7px;border-radius:99px;font-size:.68rem;line-height:1.55;background:color-mix(in srgb,var(--k) 30%,transparent)}
+.chips button.on{background:var(--k);border-color:var(--k);color:#000;box-shadow:0 3px 12px color-mix(in srgb,var(--k) 45%,transparent)}.chips button.on i{background:rgba(0,0,0,.2)}
+.chips .k-lang{--k:#4aa3ff}.chips .k-cat{--k:#b07cff}.chips .k-tag{--k:#3ddc97}.chips .k-other{--k:#ffb347}.chips .k-character{--k:#ff7eb6}.chips .k-manual{--k:#ffd84a}
+.chips .gl{font-weight:600;letter-spacing:.02em}
+
+/* ---- tags, same look as the Video section: glassy pills, glowing marker per kind, count badge, tinted + x when selected, group pills (show/hide a row), fading edge ---- */
+.chips button[data-t]{--k:var(--accent);display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 10px;border-radius:999px;border:1px solid var(--glass-border);background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);color:var(--text-color);transition:transform .15s,background .15s,border-color .15s,box-shadow .15s}
+.chips button[data-t]::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:var(--k);box-shadow:0 0 8px var(--k)}
+.chips button[data-t].k-tag::before{content:'#';width:auto;height:auto;border-radius:0;background:none;box-shadow:none;color:var(--k);font-weight:700;font-size:.85em;line-height:1;margin-right:-3px}
+.chips button[data-t] i{margin:0;opacity:1;padding:3px 7px;border-radius:99px;font-size:.7rem;line-height:1;background:rgba(255,255,255,.08);color:inherit}
+@media(hover:hover){.chips button[data-t]:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--k) 65%,transparent);background:color-mix(in srgb,var(--k) 13%,rgba(255,255,255,.06));box-shadow:0 3px 10px -3px color-mix(in srgb,var(--k) 40%,transparent)}}
+.chips button[data-t].on{background:color-mix(in srgb,var(--k) 24%,transparent);border-color:var(--k);color:var(--text-color);box-shadow:0 4px 16px -4px color-mix(in srgb,var(--k) 60%,transparent)}
+.chips button[data-t].on::after{content:'×';opacity:.7;font-size:1.05rem;line-height:1;margin-left:-1px}
+.chips button[data-t].on i{background:rgba(255,255,255,.12)}
+.chips button.kt{--k:var(--accent);padding:7px 16px;font-weight:600;border-radius:999px;background:transparent;border:1.5px solid color-mix(in srgb,var(--k) 50%,transparent);opacity:.55;box-shadow:none;transition:opacity .15s,box-shadow .15s,background .15s}
+.chips button.kt.on{opacity:1;background:color-mix(in srgb,var(--k) 16%,transparent);border-color:var(--k);box-shadow:0 0 16px -2px color-mix(in srgb,var(--k) 45%,transparent)}
+.chips button.k-lang{--k:#38bdf8}.chips button.k-cat{--k:#a78bfa}.chips button.k-tag{--k:#34d399}.chips button.k-other{--k:#fbbf24}.chips button.k-character{--k:#f472b6}.chips button.k-manual{--k:#facc15}
+.chips.frow{padding-right:30px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+body.light-mode .chips button[data-t]{background:rgba(0,0,0,.04)}body.light-mode .chips button[data-t] i{background:rgba(0,0,0,.07)}
+.chips button.kt,.chips button.kt.on{color:var(--text-color)}
+
+/* ---- your own tag types: manager dialog + Type selector ---- */
+#ttype{width:100%;padding:9px 10px;border-radius:12px;border:1px solid var(--hub-line,var(--glass-border));background:var(--hub-soft,rgba(255,255,255,.06));color:inherit;font:inherit}
+#ttype option{background:var(--hub-panel,#161a22);color:var(--hub-txt,#fff)}
+.chips button.kmgr{--k:var(--accent)}
+
+/* type rows: colour / name / delete on top, the automatic rule below */
+.chips button[data-t] em.mk{font-style:normal;opacity:.6;font-size:.7rem}
+
+/* ---- info button on cards + in the reader, and the Info dialog ---- */
+.inf{position:absolute;top:6px;right:44px;width:32px;height:32px;padding:0!important;border-radius:50%!important;background:#000a!important;color:#fff!important;border:0!important;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;cursor:pointer}
+.card:hover .inf,.inf:focus{opacity:1}
+@media(hover:none){.inf{opacity:.85}}
+body.selecting .card .inf{visibility:hidden}
+#rinfo{top:max(10px,env(safe-area-inset-top));left:58px;display:none}
+#reader:not([hidden]) ~ #rinfo{display:flex}
+.ibody{display:flex;flex-direction:column;max-height:60vh;overflow-y:auto}
+.irow{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.22)}.irow:last-child{border-bottom:0}
+.irow span{opacity:.65;flex:none}.irow b{font-weight:600;text-align:right;word-break:break-word}
+.ihead{margin:18px 0 4px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+.ibar{height:6px;border-radius:99px;background:rgba(128,128,128,.25);overflow:hidden;margin:2px 0 6px}.ibar i{display:block;height:100%;background:var(--acc,#14b8a6)}
+
+/* page count, bottom right of a cover (when the card also has a Continue button or a "read" mark, it sits above them) */
+.pgb{position:absolute;right:6px;bottom:6px;z-index:2;padding:1px 7px;border-radius:99px;background:rgba(0,0,0,.62);color:#fff;font-size:.66rem;font-weight:600;pointer-events:none;font-variant-numeric:tabular-nums}
+.th:has(.rcont) .pgb,.th:has(.rdb) .pgb{bottom:34px}
+
+/* bookmarks of a chapter: button next to the info button + the list dialog */
+#rmark{top:max(10px,env(safe-area-inset-top));left:106px;display:none}
+#reader:not([hidden]) ~ #rmark{display:flex}
+#rmark.has{color:#ffd24a}#rmark.has .ic{fill:currentColor}
+#rmark span:not(:empty){position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#ffd24a;color:#000;font-weight:700;font-size:.68rem;line-height:17px;text-align:center}
+#bmlist{display:flex;flex-direction:column;gap:8px}
+#bmlist .bmrow{display:flex;align-items:center;gap:8px;padding:0;border:0}
+#bmlist .bmgo{flex:none;min-width:78px;border-radius:99px;font-weight:700;color:#ffd24a}
+#bmlist .bmnote{flex:1;min-width:0;padding:9px 12px;border-radius:12px;font:inherit;font-size:16px}
+#bmlist .bmdel{flex:none;width:36px;height:36px;padding:0!important;border-radius:50%!important;color:#ff7b7b}

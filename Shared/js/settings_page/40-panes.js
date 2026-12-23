@@ -1,0 +1,40 @@
+  /* ---------- 14 small panes -> 6 tabs. Every old pane becomes a section inside its tab (old links like #system still work) ---------- */
+  var byId = {}, ALIAS = {};
+  panes.forEach(function (p) { byId[p.id] = p; });
+  var GROUPS = [
+    {id: 'appearance', icon: 'palette', title: 'Appearance', sub: 'How the hub looks and moves, and how hard it works your PC. Changes apply instantly.',
+      parts: [['appearance', 'Look'], ['animations', 'Animations'], ['speed', 'Speed'], ['panels', 'Toolbar']]},
+    {id: 'browsing', icon: 'film', title: 'Video & Manga', sub: 'Moving around the hub, and the defaults of the video player and the manga reader.',
+      parts: [['navigation', 'Moving around'], ['video', 'Video player'], ['conv', 'Conversion & copies'], ['manga', 'Manga reader']]},
+    {id: 'slow', icon: 'upload', title: 'Connection', sub: 'Help for a slow line: the server sends you smaller files, and this device decides when and in what order to fetch them.',
+      parts: [['remote', 'Data saver'], ['loading', 'Loading (this device)']]},
+    {id: 'protect', icon: 'shield-check', title: 'Security & Privacy', sub: 'Your account (and, for the owner, everybody else\'s), and a blur for when other people can see your screen.',
+      parts: [['accounts', 'Accounts'], ['privacy', 'Privacy mode']]},
+    {id: 'devices', icon: 'smartphone', title: 'This device & Sync', sub: 'What is saved in this browser, backups and resets, and keeping several devices the same.',
+      parts: [['device', 'This device'], ['sync', 'Sync between devices']]},
+    {id: 'about', icon: 'info', title: 'About & System', sub: 'Server check and maintenance, keyboard shortcuts, version.',
+      parts: [['system', 'System'], ['about', 'About']]}
+  ];
+  function ownOnly(e) { if (e && e.classList) e.classList.add('ownonly'); return e; }   // roles.css hides it from members and guests (the server refuses them too)
+  var ROLE = (window.HubAU && HubAU.acct && HubAU.acct.role) || 'owner', OWNER_ONLY = {conv: 1, system: 1};   // panes about storage and how the server works: only the owner sees them (the data saver, loading and look settings are everybody's own)
+  GROUPS.forEach(function (g) { g.parts = g.parts.filter(function (pt) { return byId[pt[0]] && (ROLE === 'owner' || !OWNER_ONLY[pt[0]]); }); g.parts.forEach(function (pt) { ALIAS[pt[0]] = [g.id, 'sec-' + pt[0]]; }); });
+  GROUPS = GROUPS.filter(function (g) { return g.parts.length; });
+  GROUPS.forEach(function (g) {
+    g.raw = true;
+    g.onopen = function () { g.parts.forEach(function (pt) { if (byId[pt[0]].onopen) byId[pt[0]].onopen(); }); };
+    g.build = function () {
+      var out = [];
+      if (g.parts.length > 1) out.push(el('div', {class: 'setjump'}, g.parts.map(function (pt) {
+        return el('button', {type: 'button', onclick: function () { var t = document.getElementById('sec-' + pt[0]); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'}); }}, pt[1]);
+      })));
+      g.parts.forEach(function (pt) {
+        var p = byId[pt[0]], items = p.build(), plain = items.length && items[0].className === 'panel';
+        out.push(el('h3', {class: 'setsec', id: 'sec-' + p.id}, pt[1]), el('p', {class: 'setsecsub'}, p.sub));
+        if (plain) items.forEach(function (n) { out.push(n); });
+        else { var w = el('div', {class: 'panel'}); items.forEach(function (n) { w.appendChild(n); }); out.push(w); }
+      });
+      return out;
+    };
+  });
+  panes = GROUPS;
+

@@ -1,0 +1,10 @@
+/* What a member / guest never sees: the server refuses it anyway (Shared/acctlib.php acct_need), this just keeps the buttons out of the way.
+   <html data-role="owner|member|guest"> is set by au_head(). */
+html:not([data-role="owner"]) #rendel, html:not([data-role="owner"]) #mdel,
+html:not([data-role="owner"]) #tdel, html:not([data-role="owner"]) #tagdel, html:not([data-role="owner"]) #tfolderrow,
+html:not([data-role="owner"]) #bulrename, html:not([data-role="owner"]) #buldel,
+html:not([data-role="owner"]) #vbin, html:not([data-role="owner"]) #mbin, html:not([data-role="owner"]) [data-binsection],
+html:not([data-role="owner"]) .ownonly { display: none !important; }
+html[data-role="guest"] #ren, html[data-role="guest"] #bultagadd, html[data-role="guest"] #bultagdel, html[data-role="guest"] #bulartist,
+html[data-role="guest"] #buldl, html[data-role="guest"] .memonly { display: none !important; }
+html:not([data-role="owner"]) #newname, html:not([data-role="owner"]) #mname { opacity: .6; pointer-events: none; }

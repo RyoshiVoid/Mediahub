@@ -1,0 +1,51 @@
+/* Motion polish (all in Shared/js/fx.js + this file, no change to the apps' own code):
+   1. skeleton cards (shimmer) while the library loads      2. a card zooms into the player / reader and back (ghost picture)
+   3. a stronger Hub <-> Video <-> Manga slide (hub.js has the logic)
+   Everything is off with Lite / "motion off" (html.nofx) and the phone's "reduce motion". */
+
+/* ---- 1. skeleton loading ---- */
+@keyframes fxsh{to{transform:translate3d(100%,0,0)}}
+.card.sk{pointer-events:none}
+.card.sk .th,.card.sk .skl{position:relative;overflow:hidden;background:var(--hub-soft,rgba(255,255,255,.06));border:0}
+.card.sk .th::after,.card.sk .skl::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.17) 50%,transparent 70%);transform:translate3d(-100%,0,0);animation:fxsh 1.35s linear infinite;will-change:transform}   /* the shimmer is a moving layer, not a repainted background */
+.card.sk .th>*{display:none}
+.card.sk .skl{height:12px;border-radius:6px;margin:11px 4px 0;width:82%}
+.card.sk .skl.s{height:10px;margin-top:8px;width:46%}
+.fxhid{display:none!important}
+
+/* ---- 2/4. the player and the reader fade in (the card's picture zooms over it, see fx.js); the old slide-up would fight the zoom ---- */
+@keyframes fxfade{from{opacity:0;transform:scale(.972)}}   /* a calm scale-in for every open, also when no card was clicked */
+html.fx body #player,html.fx body #reader{animation:fxfade .32s ease both}
+.fxghost{position:fixed;z-index:2147483000;pointer-events:none;overflow:hidden;background-color:#000;background-position:center;background-size:cover;will-change:left,top,width,height}
+
+/* ---- 5. card hover highlight that slides between the cards ---- */
+@keyframes fxrot{to{transform:rotate(360deg)}}
+fx-hl{display:block;position:absolute;left:0;top:0;z-index:0;pointer-events:none;opacity:0;will-change:transform;--fxc:var(--hub-acc,var(--accent,var(--acc,#3b82f6)));
+  background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.07));
+  box-shadow:0 16px 40px -12px rgba(0,0,0,.7),0 0 40px -6px var(--fxc);
+  transition:transform .3s cubic-bezier(.2,.9,.25,1.05),opacity .2s ease;contain:layout style}   /* size changes are instant (the cards of a grid are the same size): only the move animates, so the soft shadows are not repainted every frame */
+/* the border animation (a highlight running round the edge) lives HERE, on the sliding panel, not on the card's picture: one hover effect, not two */
+fx-ring,fx-base,fx-spin{display:none}
+@supports ((-webkit-mask-composite:xor) or (mask-composite:exclude)){
+  fx-ring,fx-base,fx-spin{display:block}
+  fx-ring{position:absolute;inset:0;border-radius:inherit;padding:2px;box-sizing:border-box;overflow:hidden;pointer-events:none;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude}
+  fx-base{position:absolute;inset:0;background:var(--fxc);opacity:.32}
+  fx-spin{position:absolute;left:50%;top:50%;width:300%;aspect-ratio:1;margin:-150% 0 0 -150%;will-change:transform;
+    background:conic-gradient(from 0deg,transparent 0deg 215deg,var(--fxc) 310deg,var(--hbg-hi,#fff) 360deg);
+    animation:fxrot 2.8s linear infinite;animation-play-state:paused}
+  fx-hl.on fx-spin{animation-play-state:running}
+}
+fx-hl.on{opacity:1}
+fx-hl.fxnoanim{transition:none}
+html[data-theme=light] fx-hl,body.light-mode fx-hl{background:linear-gradient(145deg,rgba(0,0,0,.08),rgba(0,0,0,.025));box-shadow:0 0 0 1px rgba(0,0,0,.1),0 14px 32px -14px rgba(0,0,0,.3)}
+html.nofx fx-hl{display:none}
+
+/* ---- 6. Manga zoom: wider page column, scrollable both ways ---- */
+#reader.fxz{cursor:zoom-out}
+#reader.fxz #mangaCanvas{transition:none}
+
+/* the card hover highlight keeps its glass panel and shows a still accent border (the circling light is gone) */
+fx-spin{display:none!important}
+fx-base{opacity:1!important}

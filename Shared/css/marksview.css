@@ -1,0 +1,15 @@
+/* bookmarks overview (Shared/js/marksview.js) */
+#bmvmodal .mbox{width:min(720px,96vw);max-height:90vh;display:flex;flex-direction:column}
+#bmvmodal .bmvh{display:flex;align-items:center;gap:10px;margin-bottom:8px}#bmvmodal .bmvh h3{margin:0;flex:1}
+#bmvmodal .bmvs{width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--hub-line,rgba(255,255,255,.14));background:var(--hub-soft,rgba(255,255,255,.06));color:inherit;font:inherit;margin-bottom:8px}
+#bmvlist{overflow:auto;flex:1;min-height:120px;padding-right:2px}
+.bmvi{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--hub-line,rgba(255,255,255,.12))}.bmvi:first-child{border-top:0}
+.bmvi .bmvt{flex:none;width:96px;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.07)}.bmvi .bmvt img{width:100%;height:100%;object-fit:cover;display:block}
+.bmvi.port .bmvt{width:64px;aspect-ratio:2/3}
+.bmvi .bmvb{flex:1;min-width:0}.bmvi .bmvn{font-weight:600;font-size:.9rem;overflow-wrap:anywhere}.bmvi .bmvd{font-size:.72rem;opacity:.6;margin-bottom:4px;overflow-wrap:anywhere}
+.bmvr{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;margin:2px 0;border-radius:10px;border:0;background:rgba(255,255,255,.05);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bmvr:hover,.bmvr:focus-visible{background:rgba(255,255,255,.11)}
+.bmvr b{flex:none;min-width:48px;font-variant-numeric:tabular-nums;color:var(--acc,var(--accent,#3b82f6));font-size:.82rem}
+.bmvr span{flex:1;min-width:0;font-size:.84rem;overflow-wrap:anywhere}.bmvr span.none{opacity:.45;font-style:italic}
+.bmvr i{flex:none;font-style:normal;padding:2px 8px;border-radius:8px;font-size:.78rem;opacity:.6}.bmvr i:hover{opacity:1;background:rgba(255,107,107,.25);color:#ff9b9b}.bmvr i.sure{opacity:1;background:#dc2626;color:#fff}
+#bmvmodal .bmvsum{font-size:.76rem;opacity:.65;margin:0 0 6px}#bmvmodal .bmvempty{opacity:.7;padding:18px 4px;line-height:1.5}

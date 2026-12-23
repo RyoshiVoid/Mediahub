@@ -1,0 +1,38 @@
+/* a chapter's card over the library, with the reader's backdrop */
+.mpx{display:none}
+body.mplay{overflow:hidden}
+body.mplay #mlay{position:fixed;inset:0;z-index:800;overflow-y:auto;background:rgba(4,5,13,.92);color:#eef1f8;display:grid;grid-template-columns:minmax(0,560px) 300px;justify-content:center;align-content:start;align-items:start;gap:12px;padding:62px 12px 24px;animation:mpin .3s cubic-bezier(.2,.8,.2,1)}
+body.mplay #sinfo.sinfo{margin:0;padding:0}
+body.mplay #sinfo.sinfo .si-c{flex:0 0 96px;width:96px}
+body.mplay #mside{min-width:0}
+body.mplay #sch{padding:10px;border-radius:14px;background:rgba(255,255,255,.06)}
+body.mplay .chl{display:flex;flex-direction:column;gap:5px;max-height:40vh;overflow-y:auto}
+body.mplay .chi{padding:6px 10px;outline:0;background:rgba(255,255,255,.07)}
+body.mplay .chi img{display:none}
+body.mplay .chi.cur{background:#3b82f6;color:#fff}
+body.mplay .mpx{display:block;position:fixed;left:10px;top:10px;z-index:2;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:#161925;color:#eef1f8;cursor:pointer}
+body.mplay .mpx.mpback{left:58px}
+#rback{display:none;top:max(10px,env(safe-area-inset-top));left:58px}
+#reader:not([hidden]) ~ #rback{display:flex}
+#rinfo{left:106px}#rmark{left:154px}
+@keyframes mpin{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@media(max-width:899px){body.mplay #mlay{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){body.mplay #mlay{animation:none}}
+/* page previews under the card */
+#mprev{display:none}
+body.mplay #sinfo{grid-column:1;grid-row:1}
+body.mplay #mprev{display:grid;grid-column:1;grid-row:2;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:0;padding:10px;border-radius:14px;background:rgba(255,255,255,.05)}
+body.mplay #mside{grid-column:2;grid-row:1/3}
+body.mplay #mprev .pcard{position:relative;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.06);border:0;transition:transform .18s,box-shadow .18s;animation:mpin .3s calc(var(--i,0) * 25ms) both}
+body.mplay #mprev .pcard:hover{transform:translateY(-3px);box-shadow:0 0 0 2px #3b82f6}
+body.mplay #mprev .th{aspect-ratio:2/3;margin:0}
+body.mplay #mprev img{width:100%;height:100%;object-fit:cover;display:block}
+body.mplay #mprev .pgb{position:absolute;right:4px;bottom:4px;font-size:.68rem;padding:1px 6px;border-radius:99px;background:rgba(0,0,0,.75);color:#fff}
+@media(max-width:899px){body.mplay #sinfo,body.mplay #mprev,body.mplay #mside{grid-column:1;grid-row:auto}}
+@media(prefers-reduced-motion:reduce){body.mplay #mprev .pcard{animation:none}}
+body.mplay #mside{grid-row:1/4}
+body.mplay #cmore:not([hidden]){display:block;grid-column:1;grid-row:3;justify-self:center;margin:0;padding:9px 20px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#eef1f8;font:inherit;cursor:pointer;transition:transform .15s,background .15s}
+body.mplay #cmore:hover{background:#3b82f6}
+body.mplay #cmore:active{transform:scale(.95)}
+@media(max-width:899px){body.mplay #cmore:not([hidden]),body.mplay #mside{grid-column:1;grid-row:auto}}
+body.mplay #mprev:has(.mcard:not(.pcard)){grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}

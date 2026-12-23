@@ -1,0 +1,40 @@
+/* your own tag types: manager dialog (Shared/js/tagtypes.js), used by Manga and Video */
+.krow{display:flex;align-items:center;gap:8px;margin:6px 0}
+.krow .kn,.krow #ttname{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--hub-line,var(--glass-border,rgba(255,255,255,.14)));background:var(--hub-soft,rgba(255,255,255,.06));color:inherit;font:inherit}
+.krow input[type=color]{width:38px;height:34px;padding:2px;border-radius:10px;border:1px solid var(--hub-line,var(--glass-border,rgba(255,255,255,.14)));background:transparent;cursor:pointer}
+.krow small{opacity:.65;white-space:nowrap}.krow .kdel{color:#ff7b7b;border-color:rgba(255,107,107,.45)}
+.krow.knew{margin-top:12px;padding-top:12px;border-top:1px solid var(--hub-line,var(--glass-border,rgba(255,255,255,.14)))}
+#ttmodal .kerr{color:#ff7b7b;min-height:1em;margin:6px 0 0}
+#ttmodal .mbox{max-height:88vh;overflow:auto}
+.ktype{padding:6px 0;border-bottom:1px solid var(--hub-line,var(--glass-border,rgba(255,255,255,.14)))}.ktype:last-child{border-bottom:0}
+.krow.krule{flex-wrap:wrap;margin-top:2px}
+.krule select,.krule input:not([type=color]),.krule textarea{padding:7px 9px;border-radius:10px;border:1px solid var(--hub-line,var(--glass-border,rgba(255,255,255,.14)));background:var(--hub-soft,rgba(255,255,255,.06));color:inherit;font:inherit;max-width:100%}
+.krule select option{background:var(--hub-panel,#161a22);color:var(--hub-txt,#fff)}
+.krule .kr{flex:1 1 220px}.krule .kco{display:inline-flex;gap:6px}.krule .ko,.krule .kcl{width:64px;text-align:center}
+.krule .kw,.krule .kp{flex:1 1 100%;min-width:0;resize:vertical}
+.krule .khelp{flex:1 1 100%;opacity:.65;line-height:1.35;font-size:.78rem;white-space:normal;overflow-wrap:anywhere}
+.krule [hidden]{display:none!important}
+/* reorder, move, live preview, size buckets (+ the phone layout of the dialog) */
+.krow.khead .kup,.krow.khead .kdn{flex:none;width:36px;padding:0;text-align:center}
+.krow.khead button:disabled{opacity:.3;cursor:default}
+.krow.kact{flex-wrap:wrap;margin-top:0}.krow.kact small{flex:1 0 auto}
+.krow select.kmv{flex:1 1 170px;min-width:0;padding:7px 9px;border-radius:10px;border:1px solid var(--hub-line,var(--glass-border,rgba(255,255,255,.14)));background:var(--hub-soft,rgba(255,255,255,.06));color:inherit;font:inherit}
+.krow select.kmv:disabled{opacity:.45}.krow select.kmv option,.krow select.kmv optgroup{background:var(--hub-panel,#161a22);color:var(--hub-txt,#fff)}
+.krule .kz{flex:1 1 100%;min-width:0}
+.kprev{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:.78rem;line-height:1.3;color:var(--hub-dim,rgba(255,255,255,.7))}.kprev:empty{display:none}
+.kprev b{color:var(--hub-txt,#fff);font-weight:700;margin-right:2px}
+.kprev span{padding:2px 8px;border-radius:99px;background:var(--hub-soft,rgba(255,255,255,.08));border:1px solid var(--hub-line,rgba(255,255,255,.14))}
+.kprev span i{font-style:normal;opacity:.55;margin-left:3px}.kprev em{font-style:normal;opacity:.6}
+#ttmodal .kmsg{margin:6px 0 0;min-height:1em;font-size:.86rem;color:var(--hub-acc,#4ade80)}
+@media(max-width:560px){
+  #ttmodal.hmodal{padding:8px;align-items:end}
+  #ttmodal .mbox{width:100%;padding:16px;border-radius:18px;max-height:calc(100dvh - 16px)}
+  .krow.khead .kn{flex:1 1 0}
+  .krow.kact{gap:6px;flex-wrap:nowrap}.krow.kact small{flex:none;min-width:3.4em}
+  .krow select.kmv{flex:1 1 0}
+  .krow.kact .kdel{flex:none}
+  #ttmodal button,#ttmodal select,#ttmodal input:not([type=color]),#ttmodal textarea{min-height:40px;font-size:16px}   /* 16 px: iPhone Safari zooms into smaller fields */
+  .krow.knew{flex-wrap:wrap}.krow.knew #ttname{flex:1 1 100%}.krow.knew #ttcol{flex:none}.krow.knew #ttadd{flex:1}
+  .krule .kr,.krule .ks,.krule .ky,.krule .ksrc{flex:1 1 100%}
+  #ttmodal .mrow{position:sticky;bottom:-16px;padding:10px 0 2px;background:inherit}
+}

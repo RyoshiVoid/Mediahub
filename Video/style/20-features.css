@@ -1,0 +1,101 @@
+/* ---- added: buffered line under the seek bar, resume bar on cards, rescan spinner ---- */
+#seekw::after{content:'';position:absolute;left:0;bottom:1px;height:3px;border-radius:3px;width:calc(var(--buf,0)*100%);background:var(--acc);opacity:.35;pointer-events:none;transition:width .3s}
+.prog{position:absolute;left:0;bottom:0;height:3px;background:var(--acc);z-index:2;pointer-events:none}
+.th.pv .prog{display:none}
+@keyframes vspin{to{transform:rotate(360deg)}}
+#scan.spin .ic{animation:vspin .8s linear infinite}
+#scan:disabled{opacity:.6;cursor:progress}
+
+/* ---- added: category / character rows, tag edit mode, rename dialog, thumbnail picker ---- */
+#facets{padding:0 0 2px}
+#facets .frow{display:flex;gap:6px;overflow-x:auto;padding:3px 10px;scrollbar-width:none;align-items:center}
+#facets .frow::-webkit-scrollbar{display:none}
+#facets b{flex:none;font-size:.68rem;opacity:.55;text-transform:uppercase;letter-spacing:.07em;padding-right:2px}
+#facets button{flex:none;white-space:nowrap;border-radius:99px;padding:5px 11px;font-size:.82rem}
+#facets i{opacity:.5;font-style:normal;font-size:.72rem;margin-left:4px}
+#facets .on{background:var(--acc);border-color:var(--acc);color:#000}
+#tags .kt{border-style:dashed;opacity:.75}#tags .kt.on{opacity:1;background:var(--soft);color:var(--acc);border-style:solid}
+#tagedit{margin-left:auto}
+body.tedit #tags button:not(.kt),body.tedit #facets button,body.tedit #sug button{outline:1.5px dashed var(--acc);outline-offset:1px}
+#tmodal .chk input{width:auto;accent-color:var(--acc)}
+#tinfo,#tpaths{font-size:.82rem;opacity:.7;word-break:break-word;margin:0}#terr{color:#f59e0b;font-size:.85rem;min-height:1em;margin:0}
+#thsec{border:1px solid var(--line);border-radius:14px;padding:8px 12px}#thsec summary{cursor:pointer;font-size:.9rem}
+#thv{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;margin-top:8px;object-fit:contain}
+#thseek{width:100%;padding:0;border:0;background:none;accent-color:var(--acc);margin-top:8px}
+.throw{display:flex;justify-content:space-between;align-items:center;font-size:.85rem}.throw button{border-radius:12px;padding:7px 14px}
+#thmsg{font-size:.82rem;opacity:.85;min-height:1em;margin:4px 0 0}
+
+/* chip rows scroll sideways: with the mouse (wheel / drag) as well as by touch */
+#facets .frow,#views,#fstat{touch-action:pan-x pan-y;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+#facets .frow{user-select:none}
+@media(hover:hover){
+ #facets .frow,#tags .chips{cursor:grab;scrollbar-width:thin;scrollbar-color:var(--acc) transparent}
+ #facets .frow:active,#tags .chips:active{cursor:grabbing}
+ #facets .frow::-webkit-scrollbar,#tags .chips::-webkit-scrollbar{display:block;height:5px}
+ #facets .frow::-webkit-scrollbar-thumb,#tags .chips::-webkit-scrollbar-thumb{background:var(--acc);border-radius:99px;opacity:.7}
+ #facets .frow::-webkit-scrollbar-track,#tags .chips::-webkit-scrollbar-track{background:transparent}
+ #tags button,#facets button{cursor:pointer}
+}
+
+/* ---- added: subtitles button + nicer captions ---- */
+#v::cue{background:rgba(0,0,0,.65);color:#fff;font-size:1.05em;line-height:1.35}
+
+/* ---- added: delete (move to the recycle bin) ---- */
+#dmodal .mbox{width:min(440px,100%)}
+#dname{font-weight:600;word-break:break-word;margin:0}.dnote{font-size:.85rem;opacity:.8;margin:0}#derr{color:#f59e0b;font-size:.85rem;min-height:1em;margin:0}
+.danger{color:#f87171;border-color:rgba(248,113,113,.45)}
+.danger.solid{background:#dc2626;border-color:#dc2626;color:#fff}
+#rendel{margin-right:auto}
+
+/* ---- tag look: glassy pills, a coloured marker per kind (blue folder / violet category / pink character / # own tag),
+        tinted + "x" when selected, count badge, fade on the scrolling edge ---- */
+/* (the kind colours --k-folder / --k-cat / --k-char / --k-own come from Shared/css/hub.css + Settings) */
+:where(#tags button,#facets button,#sug button,#vtags span,#etags span,#facets b){--k:var(--k-x)}
+#tags button,#facets button,#sug button,#vtags span,#etags span{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);transition:transform .15s,background .15s,border-color .15s,box-shadow .15s}
+#tags button::before,#facets button::before,#sug button::before,#vtags span::before,#etags span::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:var(--k);box-shadow:0 0 8px var(--k)}
+#tags button.k-tag::before,#sug button.k-tag::before,#vtags span.k-tag::before,#etags span.k-tag::before{content:'#';width:auto;height:auto;border-radius:0;background:none;box-shadow:none;color:var(--k);font-weight:700;font-size:.85em;line-height:1;margin-right:-3px}
+#tags .kt::before{opacity:.55}
+#tags i,#facets i,#sug i{margin:0;opacity:1;font-style:normal;font-size:.7rem;line-height:1;padding:3px 7px;border-radius:99px;background:var(--soft);color:inherit}
+@media(hover:hover){#tags button:hover,#facets button:hover,#sug button:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--k) 65%,transparent);background:color-mix(in srgb,var(--k) 13%,var(--soft))}}
+#tags button.on,#facets button.on,#sug button.on{background:color-mix(in srgb,var(--k) 24%,transparent);border-color:var(--k);color:var(--txt);box-shadow:0 4px 16px -4px color-mix(in srgb,var(--k) 60%,transparent)}
+#tags button.on::after,#facets button.on::after,#sug button.on::after{content:'×';opacity:.7;font-size:1.05rem;line-height:1;margin-left:-1px}
+#tags button.kt.on{opacity:1;border-style:solid;background:color-mix(in srgb,var(--k) 20%,transparent);color:var(--txt)}
+#tags button.kt.on::after{content:none}
+#facets b{display:inline-flex;align-items:center;gap:6px}#facets b::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--k)}
+#tags .chips,#facets .frow{padding-right:30px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+#vtags span,#etags span{padding:4px 5px 4px 10px;font-size:.85rem}
+#vtags u,#etags u{display:inline-grid;place-items:center;width:18px;height:18px;padding:0;border-radius:50%;text-decoration:none;opacity:.6;font-size:.95rem;line-height:1;cursor:pointer;transition:background .15s,opacity .15s}
+#vtags u:hover,#etags u:hover{background:rgba(248,113,113,.28);color:#fecaca;opacity:1}
+/* suggestions panel: readable even over busy content */
+#sug{background:rgba(16,18,26,.95);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line)}
+:root[data-theme=light] #sug{background:rgba(255,255,255,.97)}
+
+/* tag type selector in the tag dialog */
+#tkind{width:100%}
+
+/* iPhone: seek tip = time only (no second video to download) */
+html.ios #tipv{display:none}html.ios #tip{width:auto;min-width:58px;padding:5px 12px}html.ios #tipt{position:static;text-shadow:none}
+
+/* ---- A-B loop ---- */
+#abmark{position:absolute;bottom:0;height:6px;min-width:3px;border-radius:3px;background:var(--acc);opacity:0;pointer-events:none;transition:opacity .15s;z-index:1}
+
+/* ---- length / resolution badges, info line, filters ---- */
+.res{position:absolute;left:8px;bottom:9px;z-index:2;font:700 .66rem/1 system-ui,sans-serif;letter-spacing:.04em;padding:3px 6px;border-radius:6px;background:rgba(0,0,0,.62);color:#fff;text-decoration:none;pointer-events:none}
+.dupbox{width:min(980px,96vw);max-height:90vh;overflow:auto}
+.dgrp{padding:12px 0;border-top:1px solid var(--hub-line,rgba(255,255,255,.14))}.dgrp:first-child{border-top:0}
+.dcards{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.dcard{position:relative;flex:0 0 220px;display:flex;flex-direction:column;gap:3px;padding:8px;border-radius:12px;border:2px solid transparent;background:rgba(255,255,255,.05);cursor:pointer}
+.dcard input{position:absolute;opacity:0;pointer-events:none}.dcard img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#111}
+.dcard b{font-size:.85rem;overflow-wrap:anywhere}.dcard small{opacity:.7;font-size:.74rem;overflow-wrap:anywhere}
+.dcard .dkeep{position:absolute;top:14px;left:14px;padding:3px 8px;border-radius:6px;font:700 .68rem/1 system-ui;background:#16a34a;color:#fff;display:none}
+.dcard:has(input:checked){border-color:#16a34a}.dcard:has(input:checked) .dkeep{display:block}.dcard:not(:has(input:checked)){opacity:.8}
+.dgo{margin-top:6px}
+.np{position:absolute;left:8px;top:8px;z-index:2;font:700 .66rem/1 system-ui,sans-serif;padding:4px 7px;border-radius:6px;background:rgba(220,38,38,.9);color:#fff;text-decoration:none;pointer-events:none}
+.vbtn{font:600 .85rem/1.2 inherit;padding:7px 12px;cursor:pointer}.vbtn[hidden]{display:none}.vbtn.on{background:rgba(220,38,38,.22);border-color:#ef4444;color:var(--hub-txt)}
+.res.r4{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+#vinfo{margin:2px 0 0;opacity:.7;font-size:.85rem}#vinfo:empty{display:none}
+.vflt{flex:none;display:inline-flex;align-items:center;padding:0 6px 0 10px;border-radius:99px;background:var(--hub-soft);border:1px solid var(--hub-line);color:var(--hub-dim)}
+.vflt:hover,.vflt:focus-within{border-color:var(--hub-acc);color:var(--hub-txt)}
+.vflt select{border:0;background:transparent;color:inherit;font:600 .85rem/1.2 inherit;padding:7px 4px;cursor:pointer;outline:none;max-width:42vw}
+.vflt option{background:var(--hub-panel);color:var(--hub-txt)}
+

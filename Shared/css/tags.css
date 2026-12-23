@@ -1,0 +1,26 @@
+/* ONE look for the tag rows of Manga and Video (loaded last in both pages): group toggles, row labels, chips in edit mode.
+   Colours come from --k (set per kind in hub.css / per custom type by the page). */
+#tags button.kt,#mtags .chips button.kt{display:inline-flex;align-items:center;gap:7px;flex:none;padding:6px 12px;min-height:33px;font-size:.85rem;font-weight:400;border-radius:99px;
+  background:rgba(255,255,255,.07);color:rgba(238,241,248,.62);border:1px dashed color-mix(in srgb,var(--k,#94a3b8) 45%,transparent);opacity:.75;box-shadow:none;transition:opacity .15s,background .15s}
+#tags button.kt::before,#mtags .chips button.kt::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:var(--k,#94a3b8);box-shadow:0 0 8px var(--k,#94a3b8);opacity:.55}
+#tags button.kt.on,#mtags .chips button.kt.on{opacity:1;border-style:solid;border-color:var(--k,#94a3b8);background:color-mix(in srgb,var(--k,#94a3b8) 20%,transparent);color:var(--txt,var(--text-color,#eef1f8));box-shadow:none}
+#tags button.kt.on::before,#mtags .chips button.kt.on::before{opacity:1}
+#tags button.kt.on::after,#mtags .chips button.kt.on::after{content:none}
+/* the little label in front of a row (Categories, Language…) */
+.chips.frow>b,#facets .frow>b{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--k,#94a3b8);opacity:.9;padding:0 4px 0 2px}
+.chips.frow>b::before,#facets .frow>b::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--k,#94a3b8)}
+/* same height and edit-mode outline everywhere */
+#tags button[data-t],#facets button[data-t],#mtags .chips button[data-t]{min-height:33px}
+body.tedit #mtags .chips button[data-t]{outline:1.5px dashed var(--acc,var(--accent,#3b82f6));outline-offset:1px}
+/* Manga: a row label takes the colour of its chips (hub.css colours a bare .k-tag differently from the chip) */
+#mtags .chips.frow>b.k-lang{--k:var(--k-lang)!important}#mtags .chips.frow>b.k-cat{--k:var(--k-cat)!important}#mtags .chips.frow>b.k-tag{--k:var(--k-mtag)!important}#mtags .chips.frow>b.k-other{--k:var(--k-other)!important}#mtags .chips.frow>b.k-character{--k:var(--k-char)!important}#mtags .chips.frow>b.k-manual{--k:var(--k-own)!important}
+
+/* ---------- EDIT MODE: tick boxes on tags + the bar for deleting several tags at once (Video + Manga) ---------- */
+button.tsel{box-shadow:0 0 0 2px var(--acc,var(--accent,#3b82f6))}
+#tagbar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:46;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 20px);padding:9px 12px;border-radius:18px;border:1px solid var(--hub-line,rgba(255,255,255,.14));background:var(--hub-glass-bg,rgba(22,22,26,.94));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:var(--hub-txt,#fff);box-shadow:0 10px 36px rgba(0,0,0,.45)}
+#tagbar[hidden]{display:none}#tagbar button{padding:9px 14px;border-radius:12px;font-size:.85rem}#tagbar .danger{background:#dc2626;border-color:#dc2626;color:#fff}
+body.selecting #tagbar{bottom:max(84px,calc(70px + env(safe-area-inset-bottom)))}
+
+/* the right-hand group of the toolbar (Select | Edit | filters | sort) is pushed to the right by this spacer; it shrinks away on a phone, where the row scrolls */
+.vgrow{flex:1 1 0;min-width:10px}
+#selmode,#msel,#tagedit,#mtagedit{margin-left:0!important}

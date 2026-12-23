@@ -1,0 +1,12 @@
+Delete these files from your project (no longer used):
+  Shared/js/bgfx.js          (the animated backgrounds)
+  Video/tools/convert.txt    (outdated note)
+
+Shared/js/marquee.js
+Video/island.js
+
+Removed with the accounts-only sign-in and the retired tag rules (delete if they are still in your project):
+Shared/api/sessions.php
+Shared/api/rules.php
+Shared/js/rulesprune.js
+(storage/pin.json can stay or go: nothing reads it any more. storage/sessions.json now only holds {"trust_proxy": true/false}.)

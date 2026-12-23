@@ -1,0 +1,35 @@
+# Runtime data and user content
+/storage/
+/database/*
+!/database/.htaccess
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Downloaded / bundled binaries (run.sh and start.bat fetch these)
+/bin/*
+!/bin/README.txt
+!/bin/.htaccess
+
+# Logs, temporary files and editor leftovers
+*.log
+*.tmp
+*.swp
+*~
+*.orig
+*.rej
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local configuration and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Local tooling (not part of the Media Hub project)
+/dsh-computer-use-linux/

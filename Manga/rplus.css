@@ -1,0 +1,28 @@
+/* Reader extras (Manga/rplus.js) */
+#reader{filter:var(--mf,none)}
+/* Double page: the same scrolling reader, two columns that touch like an open book.
+   The zoom slider (--manga-scale) is the width of ONE page; the pair is as wide as two of them, never wider than the screen. */
+#mangaCanvas.mp-double{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:0;row-gap:0;justify-items:stretch;align-items:start;align-content:start;width:min(100%,calc(var(--manga-scale) * 2));margin-inline:auto}
+#mangaCanvas.mp-double > img.manga-page{width:100%;height:auto;margin:0}          /* each page fills its column */
+#mangaCanvas.mp-double > :not(img.manga-page){grid-column:1 / -1}                 /* chapter end card, PDF frames ... */
+#mangaCanvas.mp-double > img.manga-page.mp-wide{grid-column:1 / -1}               /* a landscape page is already a spread: the whole row */
+#mangaCanvas.mp-double.mp-cover > img.manga-page:first-of-type{grid-column:1 / -1;width:50%;justify-self:center}   /* the cover alone, the size of one page */
+#mangaCanvas.mp-double > img.manga-page.mp-solo{grid-column:1 / -1;width:50%;justify-self:center}   /* alone on its row: centred */
+#mangaCanvas.mp-double.mp-rtl{direction:rtl}                                      /* manga: the first page of a pair is on the right */
+#mangaCanvas.mp-double.mp-rtl > *{direction:ltr}
+/* reader settings rows */
+.mpx .srow{flex-wrap:wrap;gap:8px}
+.mpseg{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.mpseg button{font:inherit;font-size:.78rem;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:inherit;cursor:pointer}
+.mpseg button.on{background:var(--accent,#3b82f6);color:#04141a;border-color:transparent}
+.mpx input[type=range]{flex:1;min-width:110px}
+.mpo{font-style:normal;min-width:3em;text-align:right;font-size:.8rem;opacity:.85}
+
+.bulopt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.85rem;margin:2px 0 6px}.bulopt select{font:inherit;padding:3px 6px}
+.bulparts{display:grid;gap:8px;margin:6px 0}.bulparts label{display:grid;gap:3px;font-size:.8rem;opacity:.95}.bulparts input{font:inherit}
+
+/* Info dialog: the Download button looks like the other buttons of the row */
+.mrow a.dlbtn{display:inline-flex;align-items:center;padding:11px 18px;border-radius:13px;border:1px solid var(--hub-line);background:var(--hub-soft);color:inherit;font:700 .92rem/1 inherit;text-decoration:none;cursor:pointer;transition:border-color .15s}
+.mrow a.dlbtn:hover{border-color:var(--hub-acc)}
+.mrow a.dlbtn[hidden]{display:none}
+.mrow a.dlbtn.disabled{opacity:.5;pointer-events:none}

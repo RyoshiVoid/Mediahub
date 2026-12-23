@@ -1,0 +1,41 @@
+/* Media Hub - shared look. Loaded LAST by the hub, settings, Video and Manga so it can polish them. Cosmetic only. */
+:root{--hub-acc:#3b82f6;--hub-txt:#eef1f8;--hub-dim:rgba(238,241,248,.62);--hub-soft:rgba(255,255,255,.07);--hub-soft2:rgba(255,255,255,.14);--hub-line:rgba(255,255,255,.12);--hub-card:rgba(22,25,38,.62);--hub-bg:#05060f;--hub-ease:cubic-bezier(.2,.8,.2,1);
+  --hub-panel:#12141d;--hub-blur:16px;--hub-glass:72%;--hub-gap:14px;--hub-clamp:2;--hub-scrim:rgba(2,3,10,.5);
+  --k-folder:#38bdf8;--k-lang:#38bdf8;--k-cat:#a78bfa;--k-char:#f472b6;--k-mtag:#34d399;--k-other:#fbbf24;--k-own:#facc15;--k-x:#94a3b8}
+html[data-theme=light]{--hub-txt:#121622;--hub-dim:rgba(18,22,34,.62);--hub-soft:rgba(0,0,0,.05);--hub-soft2:rgba(0,0,0,.1);--hub-line:rgba(0,0,0,.12);--hub-card:rgba(255,255,255,.74);--hub-bg:#eef1f8;--hub-panel:#fbfcff;--hub-scrim:rgba(30,36,60,.28)}
+/* glass = the panel colour at the opacity picked in Settings, blurred by the blur picked in Settings ("0" = no blur at all) */
+:root{--hub-glass-bg:color-mix(in srgb,var(--hub-panel) var(--hub-glass),transparent);--hub-glass-fx:blur(var(--hub-blur)) saturate(150%)}
+html.noblur{--hub-glass-fx:none}
+
+/* ===== [Hub | Video | Manga] switcher (sits in the header of Video and Manga) ===== */
+.hubsw{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:99px;background:var(--hub-soft);border:1px solid var(--hub-line);flex:none;align-self:center;color:var(--hub-txt)}
+.hubsw a{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:99px;color:inherit;text-decoration:none;font:600 .85rem/1 inherit;white-space:nowrap;transition:background .2s,box-shadow .25s,color .2s,transform .15s var(--hub-ease)}
+.hubsw a .ic{width:1.15em;height:1.15em}
+.hubsw a:hover:not(.on){background:var(--hub-soft2)}
+.hubsw a:active{transform:scale(.94)}
+.hubsw a.on{background:var(--hub-acc);color:#000;box-shadow:0 4px 18px -4px var(--hub-acc)}
+.hubsw .hubsw-home{padding:0 10px}
+@media(max-width:700px){.hubsw a span{display:none}.hubsw a{padding:0 10px}}
+/* phones: buttons + switcher on the first line, the search box gets its own full-width line */
+/* the header is ONE row on every size: the search box shrinks, it never moves onto a line of its own */
+
+/* ===== polish for Video + Manga (colours, scrollbars, focus, hover glow) ===== */
+::selection{background:var(--hub-acc);color:#000}
+a.card,a.card:hover{text-decoration:none}   /* card titles were underlined (browser default for links) */
+html{scrollbar-width:thin;scrollbar-color:var(--hub-acc) transparent}
+#player,#reader,.chapter-drawer,#folderGrid,#epl,#sug,#msug,#rsettings{scrollbar-width:thin;scrollbar-color:var(--hub-acc) transparent}
+:focus-visible{outline:2px solid var(--hub-acc);outline-offset:2px}
+body:not(.hub) header.glass,.mhead{box-shadow:0 12px 34px -22px rgba(0,0,0,.75)}
+#views .on,#mviews .on,#fstat .on,#mfstat .on,#tags .on,.chips .on{box-shadow:0 6px 20px -8px var(--hub-acc)}
+@media(hover:hover){html.fx .card:hover .th,html.fx .card:hover .fth{box-shadow:0 16px 40px -14px color-mix(in srgb,var(--hub-acc) 62%,transparent)}}
+
+/* ===== backgrounds the settings page can pick (galaxy = what each section already has) ===== */
+html.bg-plain body::before,html.bg-plain body::after,html.bg-gradient body::before,html.bg-gradient body::after{display:none!important}
+html.bg-gradient,html.bg-gradient.fx{background:linear-gradient(135deg,color-mix(in srgb,var(--hub-bgc1,#6a11cb) 38%,#05060f),color-mix(in srgb,var(--hub-bgc2,#2575fc) 38%,#05060f)) fixed!important}
+html.bg-gradient[data-theme=light],html.bg-gradient.fx[data-theme=light]{background:linear-gradient(135deg,color-mix(in srgb,var(--hub-bgc1,#6a11cb) 22%,#fff),color-mix(in srgb,var(--hub-bgc2,#2575fc) 22%,#fff)) fixed!important}
+html.bg-plain,html.bg-plain.fx{background:#0d0e14!important}
+html.bg-plain[data-theme=light],html.bg-plain.fx[data-theme=light]{background:#f1f3f8!important}
+@keyframes hubaur{to{transform:scale(1.14) rotate(-2deg)}}
+html.nofx *,html.nofx *::before,html.nofx *::after{animation:none!important;transition:none!important}
+html.nofx body::after{display:none!important}
+

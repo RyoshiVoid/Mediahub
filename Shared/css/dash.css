@@ -1,0 +1,16 @@
+/* hub dashboard (index.php): the cards sit inside the Video and the Manga card: watching + video library, reading + manga library */
+.wcards{display:grid;grid-template-columns:1fr;gap:14px;margin-top:6px;position:relative;z-index:2}   /* z-index: above the invisible link that covers the whole big card, so the chart tooltips work */
+.wcards .dcard{padding:16px 18px 14px;border-radius:20px;background:var(--hub-glass,rgba(255,255,255,.05));border:1px solid var(--hub-line,rgba(255,255,255,.12));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);min-width:0}
+.wcards .dcard:empty{display:none}
+.wcards h3{margin:0 0 10px;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;opacity:.75}
+.dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:10px}
+.dstat b{display:block;font-size:1.25rem;line-height:1.15;font-variant-numeric:tabular-nums}.dstat span{font-size:.72rem;opacity:.65}
+.dchart{display:flex;align-items:flex-end;gap:4px;height:92px;margin:14px 0 4px}
+.dbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.dbar i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--acc,#3b82f6),color-mix(in srgb,var(--acc,#3b82f6) 45%,transparent));min-height:2px}
+.dbar.z i{background:rgba(255,255,255,.12)}.dbar em{font-style:normal;font-size:.62rem;opacity:.55;margin-top:3px}
+.dnote{margin:8px 0 0;font-size:.78rem;opacity:.7;line-height:1.55}.dnote b{opacity:1}
+.dl{display:inline-flex;align-items:center;gap:5px;margin-right:12px;white-space:nowrap}.dl i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dsplit{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:14px 0 4px;gap:2px}.dsplit i{display:block;min-width:4px}
+
+#sysChips{margin-top:12px}#sysChips:empty{display:none}   /* ffmpeg / Covers (GD) / ZIP: a normal still row, not part of the moving cards */

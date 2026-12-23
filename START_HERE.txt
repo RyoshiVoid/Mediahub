@@ -1,0 +1,19 @@
+1. Copy these files over your project (same folders) and delete the files listed in DELETE_THESE.txt.
+2. Stop the old server and start the hub WITHOUT sudo:
+       chmod +x run.sh
+       ./run.sh            (port 8080)  ->  http://localhost:8080          (Windows: double-click start.bat)
+   If you used sudo before, once:   sudo chown -R "$USER":"$USER" storage
+3. WHO IS WHO (Settings > Security & Privacy > Accounts). There is no PIN and no address list any more.
+   - The computer the hub runs on (localhost) is always the OWNER, nothing to sign in.  Your current data stays yours.
+   - On that computer open Settings > Accounts and make your owner account. With it you are the owner on your phone and other computers too.
+   - Anybody else who opens the hub sees the sign-in page. Two ways in:
+       * "Continue as guest": watch and read, with favourites and positions of his own on that device (you can switch this off in Accounts).
+       * An account: you make an invite link (Settings > Accounts > Invite someone), send it, he picks a name and a password.
+         Member = watch, read, tag, comment, download, suggest dictionary names.  Guest account = watch and read.
+   - Only the owner: recycle bin, anything that moves / renames / deletes files, conversion and copies, backups, the server's speed settings,
+     accounts, and the dictionary (members can SUGGEST names, the owner adds them).
+   - Everybody: look, speed (this device), data saver for a slow connection, loading, privacy blur.
+   - A proxy or tunnel (Caddy, Cloudflare Tunnel) running on the same computer: turn on "A proxy or tunnel runs on this computer" in Accounts,
+     and use HTTPS. Lost your password? Open the hub on the computer it runs on: you are the owner there and can set a new one.
+   Each account keeps its own favourites, recent, positions, bookmarks, stats, collections and synced settings (files: storage/s/<id>/).
+   Tags, the library and the recycle bin stay shared.

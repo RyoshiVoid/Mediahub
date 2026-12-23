@@ -1,0 +1,5 @@
+/* the important-tag badges on a thumbnail (Shared/js/badges.js): top-left, over the picture */
+.th .bdgs{position:absolute;left:7px;top:7px;z-index:3;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 52px);pointer-events:none}
+.th .bdgs i{font-style:normal;font:700 .64rem/1 system-ui,sans-serif;letter-spacing:.02em;padding:4px 7px;border-radius:7px;background:rgba(244,63,94,.92);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.th .bdgs i.more{background:rgba(0,0,0,.65)}
+body.selecting .th .bdgs{visibility:hidden}

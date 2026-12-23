@@ -1,0 +1,127 @@
+/* Player extras (Video/pplus.js) */
+#v{filter:var(--vpf,none)}
+html.hub-priv #v{filter:blur(var(--priv-blur,18px)) var(--vpf,)}   /* privacy mode keeps the blur, the picture sliders ride on top */
+html.hub-priv #v:hover{filter:var(--vpf,none)}
+/* gear panel: the extra rows scroll inside the panel */
+#pset{overflow-y:auto;overscroll-behavior:contain}
+#pset .ppx{display:contents}
+#pset [hidden]{display:none!important}
+.ppr{display:flex;align-items:center;gap:10px;flex:1;min-width:150px;justify-content:flex-end}
+.ppr em{font-style:normal;min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums;opacity:.85;font-size:.82rem}
+.ppr2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ppl{font-style:normal;min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums;font-size:.85rem}
+.ppb{font:inherit;font-size:.82rem;padding:6px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.ppb:hover{background:rgba(255,255,255,.14)}
+.ppb .ic{width:14px;height:14px}
+#pset select{max-width:230px}
+/* control bar buttons */
+#qbtn{position:relative}
+#qn{display:inline-block;min-width:16px;height:16px;padding:0 5px;border-radius:99px;background:var(--hub-acc,var(--accent,#3b82f6));color:#04141a;font:700 10px/16px system-ui;text-align:center;margin-left:2px}
+#qn[hidden]{display:none}
+#qbtn.hasq{color:var(--hub-acc,var(--accent,#3b82f6))}
+/* touch-gesture HUD */
+.gesthud{position:absolute;left:50%;top:14%;transform:translateX(-50%);padding:8px 16px;border-radius:99px;background:rgba(0,0,0,.65);color:#fff;font:600 .95rem system-ui;pointer-events:none;z-index:5}
+#vw{touch-action:pan-x pinch-zoom}
+/* queue panel */
+.qpanel{position:absolute;right:10px;top:10px;bottom:10px;z-index:70;width:min(340px,calc(100% - 20px));display:flex;flex-direction:column;border-radius:16px;background:rgba(22,22,26,.96);border:1px solid rgba(255,255,255,.12);padding:10px 12px;overflow:hidden;color:#eee}
+.qpanel .psh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.qpanel .psh button{background:none;border:0;color:inherit;font:inherit;padding:4px 8px;cursor:pointer;opacity:.8}
+.qpanel ol{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1}
+.qpanel li{display:flex;align-items:center;gap:4px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07)}
+.qpanel li[draggable=true]{cursor:grab}
+.qpanel li button{background:none;border:0;color:inherit;font:inherit;font-size:.8rem;padding:5px 7px;cursor:pointer;opacity:.7;border-radius:8px}
+.qpanel li button:hover{opacity:1;background:rgba(255,255,255,.1)}
+.qpanel li .qn{flex:1;text-align:left;opacity:1;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qgrip{opacity:.4;letter-spacing:-2px;cursor:grab;user-select:none}
+.qe{opacity:.7;font-size:.85rem;margin:10px 4px}
+/* the + on cards */
+.qb{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font:600 18px/1 system-ui;cursor:pointer;opacity:0;transition:opacity .15s;z-index:4;display:flex;align-items:center;justify-content:center;padding:0}
+.card:hover .qb,.qb:focus-visible{opacity:1}
+@media(hover:none){.qb{opacity:.8}}
+.qb:hover{background:var(--hub-acc,var(--accent,#3b82f6));color:#04141a}
+
+/* the + on a card sits in the top-left button row, after the favourite heart (the hover preview ignores that row, so a click never starts a preview) */
+.cact .qb{position:static;opacity:1;width:32px;height:32px;display:grid;place-items:center;padding:0;background:#000a;transition:none}
+.cact .qb .ic{display:block;width:18px;height:18px;margin:0}
+.cact .qb:hover{background:var(--hub-acc,var(--accent,#3b82f6));color:#04141a}
+/* sliders: one look for speed / brightness / contrast / boost / opacity; --p (0-100) is the filled part, so the bar always ends under the knob */
+.vsl{-webkit-appearance:none;appearance:none;height:22px;margin:0;padding:0;background:transparent;cursor:pointer;--p:0;--vs:var(--hub-acc,var(--accent,#3b82f6));width:auto;accent-color:var(--vs)}
+.vsl::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to right,var(--vs) 0,var(--vs) calc(8px + (100% - 16px) * var(--p) / 100),rgba(255,255,255,.22) calc(8px + (100% - 16px) * var(--p) / 100))}
+.vsl::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 5px rgba(0,0,0,.55)}
+.vsl::-moz-range-track{height:6px;border-radius:99px;background:rgba(255,255,255,.22)}
+.vsl::-moz-range-progress{height:6px;border-radius:99px;background:var(--vs)}
+.vsl::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.55)}
+.vsl:focus-visible{outline:2px solid var(--vs);outline-offset:3px;border-radius:99px}
+/* Speed row: - slider + value */
+#spdseg{display:flex;align-items:center;gap:8px;flex:1;min-width:200px;justify-content:flex-end;padding:0;background:none;border-radius:0;overflow:visible}
+#spdseg button{flex:none;min-width:30px;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:inherit;font-size:1.05rem;line-height:1}
+#spdseg button:hover{background:rgba(255,255,255,.16)}
+#spdseg .vsl{flex:1;min-width:80px}
+#spdseg em{font-style:normal;min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums;opacity:.9;font-size:.84rem}
+/* the settings panel and the queue panel are glass: see-through (Panel opacity row, default 62 %) */
+#pset{background:var(--hub-glass-bg,rgba(18,20,28,.72))!important;-webkit-backdrop-filter:blur(22px) saturate(1.35);backdrop-filter:blur(22px) saturate(1.35)}
+.qpanel{background:var(--hub-glass-bg,rgba(18,20,28,.72))!important;-webkit-backdrop-filter:blur(22px) saturate(1.35);backdrop-filter:blur(22px) saturate(1.35)}
+
+
+/* ---- thumbnails: the ⋯ drawer, the small heart, the scene preview ---- */
+.th b:empty{display:none}
+.cmore{position:absolute;top:6px;right:6px;z-index:6;width:32px;height:32px;padding:0;border-radius:50%;background:#000a;color:#fff;border:0;display:grid;place-items:center;opacity:0;transition:opacity .2s,background .15s;cursor:pointer}
+.cmore .ic{width:18px;height:18px;fill:currentColor;stroke:none}
+.card:hover .cmore,.cmore:focus-visible,.cmore.open{opacity:1}
+@media(hover:none){.cmore{opacity:.9}}
+.cmore:hover,.cmore.open{background:var(--hub-acc,var(--accent,#3b82f6));color:#04141a}
+.fvi{position:absolute;left:8px;top:8px;z-index:2;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#000a;color:#ff4d6d;pointer-events:none}
+.fvi .ic{width:13px;height:13px;fill:currentColor}
+.th.pv .fvi{display:none}
+.scn{position:absolute;inset:0;z-index:0;background-repeat:no-repeat;pointer-events:none}
+.scbar{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:3;background:rgba(255,255,255,.22);pointer-events:none}
+.scbar i{display:block;height:100%;width:0;background:var(--hub-acc,var(--accent,#3b82f6));transition:width .25s linear}
+.th.scwait::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:40%;z-index:3;background:var(--hub-acc,var(--accent,#3b82f6));opacity:.8;animation:scwait 1s ease-in-out infinite alternate;pointer-events:none}
+@keyframes scwait{from{transform:translateX(-5%)}to{transform:translateX(145%)}}
+html.nofx .th.scwait::after{animation:none}
+.cmenu{position:fixed;z-index:9999;min-width:220px;max-width:min(300px,calc(100vw - 16px));padding:6px;border-radius:14px;display:flex;flex-direction:column;gap:2px;opacity:0;transform:translateY(-4px) scale(.97);transform-origin:top left;transition:opacity .14s,transform .16s;box-shadow:0 18px 40px -12px rgba(0,0,0,.7)}
+.cmenu.show{opacity:1;transform:none}
+.cmenu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;font-size:.9rem;text-align:left;cursor:pointer}
+.cmenu button:hover,.cmenu button:focus-visible{background:rgba(255,255,255,.1)}
+.cmenu .ic{width:18px;height:18px;flex:none}
+.cmenu button.on{color:#ff4d6d}.cmenu button.on .ic{fill:currentColor}
+html.nofx .cmenu{transition:none}
+/* Info dialog (same look as the Manga Info) */
+#vimodal .mbox{width:min(520px,100%)}
+.ibody{display:flex;flex-direction:column;max-height:60vh;overflow-y:auto}
+.irow{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.22)}.irow:last-child{border-bottom:0}
+.irow span{opacity:.65;flex:none}.irow b{font-weight:600;text-align:right;word-break:break-word}
+.ihead{margin:18px 0 4px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+/* player: previous button next to close, favourite button in the options */
+#backtop{position:fixed;top:max(10px,env(safe-area-inset-top));left:62px;z-index:60;border-radius:50%;width:42px;height:42px;padding:0}
+#backtop{z-index:80}
+@media(max-width:820px){#backtop{top:max(12px,calc(env(safe-area-inset-top) + 6px))}}   /* the same place as #close (hub.css) */
+#stage.fs #backtop,#player.locked #backtop{display:none}
+#favo.on{color:#ff4d6d;border-color:#ff4d6d66}#favo.on svg{fill:currentColor}
+/* phones: the privacy eye and the X (guard.js) go away together with the controls of a full-screen video */
+@media(hover:none) and (pointer:coarse){body:has(#stage.fs.hide) .au-quick{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .25s,visibility 0s .25s}}
+
+/* + Add subtitles */
+#ccrow{display:flex;align-items:center;gap:8px}#ccrow>span{margin-right:auto}
+#ccrow .ccadd{flex:none;border:1px solid var(--line);background:var(--soft);color:inherit;border-radius:99px;padding:5px 12px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap}
+#ccrow .ccadd:hover{background:var(--acc);color:#fff;border-color:transparent}
+
+/* Artist + tags in the player: [ ARTIST | name ], then a "Tags" label with the chips under it. Click = show only those videos. */
+:root{--k-artist:#fb923c}
+.k-artist{--k:var(--k-artist)!important}
+#tags .kt[data-k=artist]{--k:var(--k-artist)}
+#vartist{margin:12px 0 2px}
+#vartist[hidden],.vtagrow[hidden]{display:none}
+.vart{display:inline-flex;align-items:stretch;max-width:100%;padding:0;border:1.5px solid color-mix(in srgb,var(--k-artist) 65%,transparent);border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--k-artist) 9%,transparent);color:inherit;font:inherit;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.vart b{display:flex;align-items:center;padding:6px 11px;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--k-artist);background:color-mix(in srgb,var(--k-artist) 20%,transparent)}
+.vart span{padding:6px 13px;font-weight:700;border-left:1.5px solid color-mix(in srgb,var(--k-artist) 65%,transparent);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vart:hover{background:color-mix(in srgb,var(--k-artist) 18%,transparent);transform:translateY(-1px)}
+.vart.on{background:var(--k-artist);border-color:var(--k-artist);color:#1a1209}.vart.on b{background:rgba(0,0,0,.18);color:#1a1209}.vart.on span{border-left-color:rgba(0,0,0,.25)}
+.vtagrow{margin:12px 0 6px}
+.vlab{display:block;margin:0 0 6px;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+#vtags{margin:0}
+#vtags .tgt{font-style:normal;cursor:pointer}#vtags .tgt:hover{text-decoration:underline}
+#vtags span.on{border-color:var(--k,var(--acc));background:color-mix(in srgb,var(--k,var(--acc)) 24%,transparent);font-weight:700}
+
+/* swipe on the picture (pplus.js): the browser must not use that touch to scroll the page */
+html.vp-gest #vw{touch-action:none}

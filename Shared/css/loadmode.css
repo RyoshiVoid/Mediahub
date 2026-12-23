@@ -1,0 +1,61 @@
+/* Loading modes for slow connections (Settings > Loading). Used by Shared/js/loadmode.js */
+/* thumbnails that wait for the loader */
+img[data-hsrc]:not(.hok){background-color:rgba(128,128,128,.12)}
+img[data-hsrc].hbusy{animation:hubpulse 1.2s ease-in-out infinite}
+img[data-hsrc].hfail{background-color:rgba(255,107,107,.2)}
+@keyframes hubpulse{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){img[data-hsrc].hbusy{animation:none}}
+/* chapter pages: waiting / loading / failed (the picture itself is a small drawing made by loadmode.js) */
+html .manga-page.pg-wait,html .manga-page.pg-load,html .manga-page.pg-fail{background-repeat:no-repeat;background-position:center;background-size:300px 110px}
+html .manga-page.pg-fail{cursor:pointer;background-color:rgba(255,107,107,.1)}
+/* a failed page: a real Retry button on top of the grey box (the wrapper has no height, so nothing below it moves) */
+.pg-rwrap{position:relative;height:0;overflow:visible;z-index:3;text-align:center}
+.pg-retry{position:absolute;left:50%;top:-48px;transform:translateX(-50%);font:700 14px/1 system-ui,sans-serif;color:#111;background:#fff;border:0;border-radius:999px;padding:9px 20px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.pg-retry:hover{background:#e8e8ee}
+/* progress pill while a chapter is loading */
+.hub-seqhud{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;display:flex;gap:10px;align-items:center;padding:7px 14px;border-radius:999px;background:rgba(20,20,26,.9);color:#eee;font:13px/1.2 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);max-width:calc(100vw - 24px)}
+.hub-seqhud[hidden],body:not(.reading) .hub-seqhud{display:none}
+.hub-seqhud .bar{width:64px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden;flex:none}
+.hub-seqhud .bar i{display:block;height:100%;width:0;background:var(--hub-acc,#4aa3ff);transition:width .25s}
+.hub-seqhud.bad .t{color:#ff9b9b}
+.hub-seqhud button{font:inherit;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:4px 10px;cursor:pointer}
+.hub-seqhud button[hidden]{display:none}
+/* video seek bar: time only (no picture box) */
+#tip.tonly #tipv,#tip.tonly #tipimg{display:none!important}
+
+/* loading screen when a chapter opens */
+@keyframes hlspin{to{transform:rotate(360deg)}}
+.hub-gate{position:fixed;inset:0;z-index:2600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:rgba(4,5,13,.97);color:#f1f1f4;font:600 15px/1.35 system-ui,sans-serif;text-align:center}
+.hub-gate[hidden]{display:none}
+.hub-gate .gs{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:var(--hub-acc,#4aa3ff);animation:hlspin .9s linear infinite}
+.hub-gate .gt{font-size:1.5rem;font-weight:800;margin-top:6px}
+.hub-gate .gc{font-size:1.05rem;opacity:.9}
+.hub-gate .gb{width:min(300px,76vw);height:6px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+.hub-gate .gb i{display:block;height:100%;width:0;background:var(--hub-acc,#4aa3ff);transition:width .3s}
+.hub-gate .gx{min-height:1.2em;font-size:.85rem;color:#ff9b9b;font-weight:500}
+.hub-gate button{font:inherit;border:0;border-radius:999px;cursor:pointer}
+.hub-gate .gk{padding:11px 26px;background:#fff;color:#111;font-weight:800}
+.hub-gate .gr{padding:9px 20px;background:rgba(255,255,255,.14);color:#fff}
+.hub-gate .gr[hidden]{display:none}
+.hub-gate .gback{margin-top:10px;padding:6px 14px;background:transparent;color:rgba(255,255,255,.65);font-weight:600;font-size:.85rem}
+@media(prefers-reduced-motion:reduce){.hub-gate .gs,.hub-vload .sp{animation-duration:3s}}
+/* video: loading / buffering panel */
+.hub-vload{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px;background:rgba(0,0,0,.5);color:#fff;font:600 14px/1.3 system-ui,sans-serif;text-align:center;pointer-events:none}
+.hub-vload[hidden]{display:none}
+.hub-vload.hold{pointer-events:auto;background:rgba(0,0,0,.62)}
+.hub-vload .sp{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:hlspin .8s linear infinite}
+.hub-vload .vt{font-size:1.05rem;font-weight:800}
+.hub-vload .vl{opacity:.85;font-weight:500;font-size:.85rem}
+.hub-vload .vb{width:min(240px,70%);height:5px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
+.hub-vload .vb i{display:block;height:100%;width:0;background:var(--hub-acc,#4aa3ff);transition:width .3s}
+.hub-vload .vk{margin-top:4px;padding:8px 18px;border:0;border-radius:999px;background:#fff;color:#111;font:700 .9rem system-ui,sans-serif;cursor:pointer}
+.hub-vload .vk[hidden]{display:none}
+
+/* a page that is being fetched pulses, so you see it is alive even where the drawing cannot animate (some phones) */
+@keyframes hubpulse2{50%{opacity:.55}}
+html .manga-page.pg-load{animation:hubpulse2 1.3s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){html .manga-page.pg-load{animation:none}}
+/* previews in Settings */
+.hub-gate .demo-page{width:300px;height:110px;max-width:80vw;background-repeat:no-repeat;background-position:center;background-size:300px 110px;border:1px dashed rgba(255,255,255,.25);border-radius:8px}
+.hub-gate .demo-video{position:relative;width:min(420px,86vw);aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.hub-seqhud{background:var(--hub-glass-bg,rgba(20,20,26,.9))}

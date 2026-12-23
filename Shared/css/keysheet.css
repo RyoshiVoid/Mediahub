@@ -1,0 +1,17 @@
+/* keyboard shortcut cheat sheet (press ?) + the little job pills (scan / reading video info ...) */
+#kshmodal .mbox{width:min(760px,96vw);max-height:88vh;overflow:auto}
+#kshmodal h3{margin:0 0 4px}#kshmodal .kshs{opacity:.65;font-size:.8rem;margin:0 0 10px}
+.kshg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 26px}
+.kshg h4{grid-column:1/-1;margin:14px 0 4px;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;opacity:.7}
+.kshr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--hub-line,rgba(255,255,255,.1));font-size:.86rem}
+.kshr kbd{display:inline-block;min-width:22px;text-align:center;padding:2px 7px;margin-left:4px;border-radius:7px;border:1px solid var(--hub-line,rgba(255,255,255,.25));background:rgba(255,255,255,.08);font:600 .76rem/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:inherit}
+.kshr .kk{flex:none;white-space:nowrap}
+#jobs{position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:44;display:flex;flex-direction:column;gap:6px;pointer-events:none;max-width:calc(100vw - 24px)}
+#jobs .job{pointer-events:auto;display:flex;flex-direction:column;gap:5px;min-width:200px;padding:9px 13px;border-radius:14px;border:1px solid var(--hub-line,rgba(255,255,255,.16));background:var(--hub-glass-bg,rgba(22,22,26,.92));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--hub-txt,#fff);font-size:.8rem;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+#jobs .job b{display:flex;align-items:center;gap:8px;font-weight:600}
+#jobs .job b::before{content:'';flex:none;width:11px;height:11px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:var(--acc,var(--accent,#3b82f6));animation:jobspin .8s linear infinite}
+#jobs .job.ok b::before{animation:none;border:0;background:#22c55e;width:9px;height:9px}
+#jobs .job small{opacity:.65}#jobs .job .jb{height:4px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}#jobs .job .jb i{display:block;height:100%;background:var(--acc,var(--accent,#3b82f6));transition:width .4s}
+@keyframes jobspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#jobs .job b::before{animation:none}}
+body.selecting #jobs,body:has(#tagbar:not([hidden])) #jobs{bottom:84px}

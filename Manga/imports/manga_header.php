@@ -1,5 +1,6 @@
 <?php // manga/imports/manga_header.php
-$mv = max(filemtime(__DIR__.'/../script.js'), filemtime(__DIR__.'/../home.css'), filemtime(__DIR__.'/../style.css'), bundle_mtime(__DIR__.'/../../Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/../../Shared/js/hub', 'js')); ?>
+require_once __DIR__.'/../../Shared/bundle.php';
+$mv = max(bundle_mtime(__DIR__.'/../script', 'js'), filemtime(__DIR__.'/../home.css'), filemtime(__DIR__.'/../style.css'), bundle_mtime(__DIR__.'/../../Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/../../Shared/js/hub', 'js')); ?>
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />

@@ -160,7 +160,7 @@
 <?php include __DIR__ . '/imports/manga_nav.php'; ?>
 <button id="scrollTopBtn" aria-label="Back to the first page" title="Back to the top"><svg class="ic"><use href="#i-arrow-up"/></svg></button>
 <link rel="stylesheet" href="../Shared/css/comments.css?v=<?= @filemtime(__DIR__."/../Shared/css/comments.css") ?>"><script src="../Shared/js/comments.js?v=<?= @filemtime(__DIR__."/../Shared/js/comments.js") ?>"></script>
-<script src="script.js?v=<?= $mv ?>"></script>
+<script src="script.php?v=<?= $mv ?>"></script>
 <link rel="stylesheet" href="rplus.css?v=<?= @filemtime(__DIR__.'/rplus.css') ?>"><script src="rplus.js?v=<?= @filemtime(__DIR__.'/rplus.js') ?>"></script><script src="../Shared/js/surprise.js?v=<?= @filemtime(__DIR__.'/../Shared/js/surprise.js') ?>"></script><script src="../Shared/js/stickytags.js?v=<?= @filemtime(__DIR__.'/../Shared/js/stickytags.js') ?>"></script>
 <link rel="stylesheet" href="mplayer.css?v=<?= @filemtime(__DIR__.'/mplayer.css') ?>"><script src="mplayer.js?v=<?= @filemtime(__DIR__.'/mplayer.js') ?>"></script>
 </body>

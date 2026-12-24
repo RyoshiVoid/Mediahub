@@ -18,7 +18,7 @@ $hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
 <script src="Shared/js/sync.js?v=<?= @filemtime(__DIR__."/Shared/js/sync.js") ?>"></script>
 <link rel="stylesheet" href="Shared/css/hub.php?v=<?= $hv ?>">
 <link rel="stylesheet" href="Shared/css/fx.css?v=<?= @filemtime(__DIR__."/Shared/css/fx.css") ?>"><script src="Shared/js/fx.js?v=<?= @filemtime(__DIR__."/Shared/js/fx.js") ?>" defer></script>
-<link rel="stylesheet" href="Shared/css/claude.css?v=<?= @filemtime(__DIR__."/Shared/css/claude.css") ?>"><link rel="stylesheet" href="Shared/css/motion.css?v=16"><script src="Shared/js/motion.js?v=16" defer></script><link rel="stylesheet" href="Shared/css/extras.css?v=11"><script src="Shared/js/extras.js?v=11" defer></script>
+<link rel="stylesheet" href="Shared/css/claude.css?v=<?= @filemtime(__DIR__."/Shared/css/claude.css") ?>"><link rel="stylesheet" href="Shared/css/motion.css?v=23"><script src="Shared/js/motion.js?v=23" defer></script><link rel="stylesheet" href="Shared/css/extras.css?v=30"><script src="Shared/js/extras.js?v=30" defer></script>
 </head>
 <body class="hub settings">
 <?php readfile(__DIR__.'/Shared/icons.svg'); ?>
@@ -34,7 +34,7 @@ $hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<link rel="stylesheet" href="Shared/css/profile.css?v=13"><script src="Shared/js/profile.js?v=16"></script>
+<link rel="stylesheet" href="Shared/css/profile.css?v=13"><script src="Shared/js/profile.js?v=22"></script>
 <script src="Shared/js/settings_page.php?v=<?= bundle_mtime(__DIR__.'/Shared/js/settings_page', 'js') ?>"></script>
 </body>
 </html>

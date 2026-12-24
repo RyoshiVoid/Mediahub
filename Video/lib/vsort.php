@@ -3,7 +3,7 @@
 require_once __DIR__.'/../../Shared/dict.php'; require_once __DIR__.'/../../Shared/sorter.php';
 function vsort_inbox() { return trim((string)dict_set('sort_inbox_video', ''), '/'); }   // '' = the files that lie loose at the top of the library
 function vsort_plan($db, $root) {
-    $inbox = vsort_inbox(); $rows = []; $skip = []; $none = 0; $idxE = dict_index();
+    $inbox = vsort_inbox(); $rows = []; $skip = []; $none = 0; $idxE = dict_index('video');
     foreach ($db->query('SELECT id,path,name FROM videos ORDER BY sk') as $v) {
         $dir = dirname($v['path']); $dir = $dir === '.' ? '' : $dir; if ($dir !== $inbox) continue;
         $m = dict_match(dict_sources($v['path']), $idxE);

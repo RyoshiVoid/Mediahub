@@ -25,7 +25,7 @@
     if (!go) return;
     e.preventDefault(); e.stopImmediatePropagation();      // Alt+1 must not also "jump to 10 %" in the player
     if (go === 'bin' && (sec === 'video' || sec === 'manga') && window.BinPanel) { closeMenu(true); window.BinPanel.open(sec === 'manga' ? 'manga' : 'videos'); return; }   // the bin opens over the page
-    if (go === 'settings' && window.HubSettings) { window.HubSettings.open(); return; }
+    if ((go === 'settings' || go === 'bin') && window.HubSettings) { window.HubSettings.open(go === 'bin' ? '#bin' : ''); return; }
     if (go !== sec) { remember(); location.href = target(go); }
   }, true);
 

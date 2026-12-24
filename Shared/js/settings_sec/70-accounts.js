@@ -15,7 +15,7 @@
       var ok = el('button', {type: 'submit', class: 'btn primary'}, label), no = el('button', {type: 'button', class: 'btn', onclick: function () { d.close(); }}, 'Cancel');
       var f = el('form', {}, [el('h3', {}, title), el('p', {class: 'dnote'}, hint)].concat(inputs, [msg, el('div', {class: 'm-form-btns'}, [no, ok])]));
       f.onsubmit = function (e) { e.preventDefault(); msg.textContent = ''; var q = send(function (m) { msg.textContent = m; }); if (q) q.then(function (r) { if (r.error) msg.textContent = r.error; else d.close(); }); };
-      d.appendChild(f); d.addEventListener('close', function () { d.remove(); }); document.body.appendChild(d); d.showModal();
+      d.appendChild(f); d.addEventListener('close', function () { setTimeout(function () { d.remove(); }, 260); }); document.body.appendChild(d); d.showModal();
     }
     function ownerForm() {
       var dn = field('Your name (shown)', 'text'), nm = field('Your sign-in name', 'text'), p1 = field('Password (8 or more)'), p2 = field('Password again');
@@ -102,7 +102,6 @@
       box.appendChild(row('Guests without an account', 'The sign-in page shows a \u201cContinue as guest\u201d button. Guests can watch and read, with favourites and positions of their own on that device. Switch it off to let only people with an invite in.', toggle(S.guest_access, function () { api({a: 'guest_access', on: S.guest_access ? '0' : '1'}).then(merge); })));
       var pu = el('input', {type: 'text', class: 'setsel', value: S.public_url || '', placeholder: base(), style: 'min-width:240px'});
       box.appendChild(row('Address your friends use', 'Used to build invite links. Leave empty to use the address in this browser\u2019s bar (\u201clocalhost\u201d does not work for friends: then the computer\u2019s network address is guessed). Example: http://192.168.1.20:8099 or https://hub.example.com', el('div', {style: 'display:flex;gap:8px;flex-wrap:wrap'}, [pu, btn('Save', function () { api({a: 'public_url', url: pu.value}).then(merge); })])));
-      box.appendChild(row('Library folders', 'Add videos or manga from other folders of this computer.', btn('Open', function () { location.href = 'folders.php'; })));
       box.appendChild(row('A proxy or tunnel runs on this computer', 'Turn this on when Caddy, a Cloudflare Tunnel or similar runs on the SAME computer and passes visitors to the hub. Then the hub reads the visitor\u2019s real address from it. Off is right for everything else: with it off, a visitor who comes through such a proxy is never mistaken for this computer (the owner).', toggle(S.trust_proxy, function () { api({a: 'trust_proxy', on: S.trust_proxy ? '0' : '1'}).then(merge); })));
       box.appendChild(el('p', {class: 'dnote', style: 'margin-top:14px'}, 'On the internet: use HTTPS. Without it passwords and sign-in cookies travel as readable text. The easy ways: a Cloudflare Tunnel or Tailscale Funnel (they add HTTPS for you), or Caddy in front of the hub (one line: caddy reverse-proxy --from hub.example.com --to 127.0.0.1:8099). Do not open the plain http port of your router to the internet.'));
     }

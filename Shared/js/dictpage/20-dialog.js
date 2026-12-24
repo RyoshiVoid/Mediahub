@@ -1,5 +1,5 @@
   /* ---------------- dialog ---------------- */
-  const modal = html => { $('dpmod').innerHTML = html; $('dpmask').hidden = false; const f = $('dpmod').querySelector('input[type=text],textarea'); if (f) f.focus(); };
+  const modal = html => { $('dpmod').innerHTML = html; $('dpmask').hidden = false; const f = $('dpmod').querySelector('input[type=text],textarea'); if (f) f.focus({preventScroll: true}); };
   const closeModal = () => { $('dpmask').hidden = true; $('dpmod').innerHTML = ''; };
   $('dpmask').addEventListener('mousedown', e => { if (e.target === $('dpmask')) closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dpmask').hidden) closeModal(); });
@@ -12,6 +12,7 @@
     modal(`<h2>${isNew ? 'Add ' + t : 'Edit ' + esc(e.name)}</h2>
       <div class="dpf"><label for="fn">Name</label><input id="fn" type="text" value="${esc(e ? e.name : (pre && pre.name) || '')}" autocomplete="off"></div>
       ${t === 'category' ? `<div class="dpf"><label for="fp">Inside category (optional)</label><select id="fp"><option value="">(none)</option>${categories.filter(x => !e || x.id !== e.id).map(x => `<option value="${x.id}" ${x.id === par ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select><small>For example Anime inside r34.</small></div>` : ''}
+      <div class="dpf"><label for="fscope">Used in</label><select id="fscope">${[['', 'Video and Manga'], ['video', 'Video only'], ['manga', 'Manga only']].map(o => `<option value="${o[0]}" ${(e && e.scope || '') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
       <div class="dpf chk"><input type="checkbox" id="fbadge" ${e && e.badge ? 'checked' : ''}><label for="fbadge">Show on thumbnails <small>(a badge on the video / manga card, so people see it before they press play or read)</small></label></div>
       ${t === 'franchise' ? `<div class="dpf"><label for="fp">Category</label><select id="fp"><option value="">(none)</option>${categories.map(x => `<option value="${x.id}" ${x.id === par ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select><small>For example r34, anime or games. Files of this franchise are sorted into Category / Franchise / Character.</small></div>` : ''}
       ${t === 'character' ? `<div class="dpf"><label for="fp">Belongs to</label><select id="fp"><option value="">(nothing: a character on its own)</option><optgroup label="Franchises">${franchises.map(x => `<option value="${x.id}" ${x.id === par ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup><optgroup label="Artists (original characters)">${artists.map(x => `<option value="${x.id}" ${x.id === par ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup></select></div>` : ''}
@@ -30,7 +31,7 @@
     };
     $('fsave').onclick = async () => {
       const name = $('fn').value.trim(); if (!name) { $('ferr').textContent = 'Give it a name.'; return; }
-      const data = {name, aliases: $('fa').value, tag: $('ftag').value, folder: $('ffold').value};
+      const data = {name, aliases: $('fa').value, tag: $('ftag').value, folder: $('ffold').value, scope: $('fscope').value};
       if (t === 'character') { data.parent_id = $('fp').value; if ($('fneed').checked) data.needs_parent = 1; }
       if (t === 'franchise' || t === 'category') data.parent_id = $('fp').value;
       if ($('fbadge').checked) data.badge = 1;

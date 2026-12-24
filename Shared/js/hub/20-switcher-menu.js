@@ -77,8 +77,8 @@
       go(target('hub'), 'layout-grid', 'Hub', '', sec === 'hub') +
       ['video', 'manga'].map(function (s) { return go(sec === s ? BP + SECT[s].dir : target(s), SECT[s].icon, SECT[s].name, '', sec === s); }).join('') +
       '<span class="hd-sep" aria-hidden="true"></span>' +
-      go(BP + 'dictionary.php', 'book-open', 'Dictionary', '', /dictionary\.php$/.test(location.pathname)) +
-      (sec === 'video' || sec === 'manga' ? '<button type="button" class="hm-go hm-bin ownonly" data-bin="' + binSec + '">' + ico('trash-2') + '<span>Recycle bin</span></button>' : go(target('bin'), 'trash-2', 'Recycle bin', '', sec === 'bin')) +
+      go(BP + 'settings.php#dictionary', 'book-open', 'Dictionary', '', false) +
+      go(BP + 'settings.php#bin', 'trash-2', 'Recycle bin', '', false).replace('class="hm-go', 'data-bin="' + (binSec || '') + '" class="ownonly hm-go') +
       go(BP + 'settings.php#profile', 'user', 'Profile', '', false) +
       go(target('settings'), 'settings', 'Settings', '', sec === 'settings') +
       '</nav>' +
@@ -114,6 +114,7 @@
         if (!ev || dispatchEvent(ev)) location.reload();   // nobody refreshed in place: reload the page
         return;
       }
+      if (t.dataset.bin) { try { sessionStorage.setItem('hub_bin', t.dataset.bin); } catch (x) {} }
       if (t.classList.contains('hm-bin')) { closeMenu(true); if (window.BinPanel) { e.preventDefault(); window.BinPanel.open(t.dataset.bin); } else location.href = target('bin'); return; }
       if (t.dataset.i != null) { var it = menuItems[+t.dataset.i]; closeMenu(true); if (it && it.run) it.run(); return; }
       if (t.classList.contains('hm-go')) closeMenu(true);

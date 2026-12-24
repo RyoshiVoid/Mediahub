@@ -6,7 +6,7 @@ async function suggest(val) {
   try {
     const d = await (await fetch('api.php?a=tags&q=' + encodeURIComponent(val))).json();
     d.tags.forEach(t => TC[t.tag] = t.c);
-    sug.innerHTML = d.tags.length ? d.tags.map(t => { const ck = t.ar ? 'artist' : t.k === 4 ? TT.assign[t.tag] || 'x' : SK[t.k] || 'x'; return `<button class="${S.tags.has(t.tag) ? 'on ' : ''}k-${ck}" data-t="${esc(t.tag)}">${esc(t.tag.replace(/^artist:/, ''))}<i>${t.c} · ${t.ar ? 'artist' : t.k === 4 ? esc(tyName(ck)) : KIND[t.k] || 'tag'}</i></button>`; }).join('') : '<span class="none">No matching tags</span>';
+    sug.innerHTML = d.tags.length ? byRes(d.tags).map(t => { const ck = t.ar ? 'artist' : t.k === 4 ? TT.assign[t.tag] || 'x' : SK[t.k] || 'x'; return `<button class="${S.tags.has(t.tag) ? 'on ' : ''}k-${ck}" data-t="${esc(t.tag)}">${esc(t.tag.replace(/^artist:/, ''))}<i>${t.c} · ${t.ar ? 'artist' : t.k === 4 ? esc(tyName(ck)) : KIND[t.k] || 'tag'}</i></button>`; }).join('') : '<span class="none">No matching tags</span>';
     sug.hidden = false;
   } catch (e) {}
 }

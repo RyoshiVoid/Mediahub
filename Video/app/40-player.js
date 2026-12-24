@@ -102,7 +102,12 @@ const psetOpen = on => { pset.hidden = !on; $('#gear').setAttribute('aria-expand
 $('#gear').onclick = () => psetOpen(pset.hidden); $('#psx').onclick = () => psetOpen(false);
 document.addEventListener('pointerdown', e => { if (!pset.hidden && !e.target.closest('#pset,#gear')) psetOpen(false); }, true);
 const paintWide = () => { $('#player').classList.toggle('wide', wide); $('#wide').classList.toggle('on', wide); $('#wide').title = wide ? 'Normal size (T)' : 'Large player (T)'; };   // large player: the video uses the whole width (the episode list stays beside it)
-$('#wide').onclick = () => { wide = !wide; store('vwide', wide ? 1 : 0); paintWide(); };
+$('#wide').onclick = () => {
+  const st = $('#stage'), a = st.getBoundingClientRect();
+  wide = !wide; store('vwide', wide ? 1 : 0); paintWide();
+  const b = st.getBoundingClientRect(), R = document.documentElement.classList;
+  if (b.width && !R.contains('nofx') && !R.contains('m-still')) st.animate([{transformOrigin: '0 0', transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})`}, {transformOrigin: '0 0', transform: 'none'}], {duration: 380, easing: 'cubic-bezier(.22,1,.36,1)'});
+};
 paintWide();
 $('#rempos').onclick = () => { rem = !rem; store('vrem', rem ? 1 : 0); paintOpts(); if (rem) savePos(); };
 paintOpts();

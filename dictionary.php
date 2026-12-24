@@ -1,6 +1,7 @@
 <?php require_once __DIR__.'/Shared/authlib.php'; au_gate_page(); ?>
 <?php // The name dictionary: franchises, characters, artists and their aliases. Engine: Shared/dict.php, API: Shared/api/dict.php, page logic: Shared/js/dictpage.php
 $dv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/Shared/js/hub', 'js'), bundle_mtime(__DIR__.'/Shared/js/dictpage', 'js'), @filemtime(__DIR__.'/Shared/css/dictpage.css')); ?>
+<?php if (empty($_GET['embed'])) { header('Location: settings.php#dictionary'); exit; } ?>
 <!DOCTYPE html>
 <html lang="en" class="fx hubpage">
 <head>
@@ -13,7 +14,7 @@ $dv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
 <script src="Shared/js/nozoom.js?v=<?= @filemtime(__DIR__.'/Shared/js/nozoom.js') ?>"></script>
 <link rel="stylesheet" href="Shared/css/hub.php?v=<?= $dv ?>">
 <link rel="stylesheet" href="Shared/css/dictpage.css?v=<?= $dv ?>">
-<link rel="stylesheet" href="Shared/css/claude.css?v=<?= @filemtime(__DIR__."/Shared/css/claude.css") ?>"><link rel="stylesheet" href="Shared/css/motion.css?v=16"><script src="Shared/js/motion.js?v=16" defer></script><link rel="stylesheet" href="Shared/css/extras.css?v=11"><script src="Shared/js/extras.js?v=11" defer></script>
+<link rel="stylesheet" href="Shared/css/claude.css?v=<?= @filemtime(__DIR__."/Shared/css/claude.css") ?>"><link rel="stylesheet" href="Shared/css/motion.css?v=23"><script src="Shared/js/motion.js?v=23" defer></script><link rel="stylesheet" href="Shared/css/extras.css?v=30"><script src="Shared/js/extras.js?v=30" defer></script>
 </head>
 <body class="hub dictpage">
 <?php readfile(__DIR__.'/Shared/icons.svg'); ?>
@@ -37,6 +38,7 @@ $dv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
 
   <nav class="dptabs" id="dptabs" role="tablist" aria-label="Dictionary sections">
     <button type="button" role="tab" data-tab="names" class="on">Names</button>
+    <button type="button" role="tab" data-tab="find" class="ownonly">Finders</button>
     <button type="button" role="tab" data-tab="try">Try it</button>
     <button type="button" role="tab" data-tab="suggest">Suggestions<span class="dpbadge" id="dpsbadge" hidden></span></button>
     <button type="button" role="tab" data-tab="sort" class="ownonly">Sorting</button>
@@ -47,13 +49,31 @@ $dv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
     <section class="dppanel on" id="p-names" role="tabpanel">
       <div class="dpbar" id="dpbar">
         <input id="dpq" type="search" placeholder="Search names and aliases…" autocomplete="off">
-        <span class="owneronly"><button type="button" id="dpnh">Import nhentai names</button><button type="button" id="dpaddk">+ Category</button><button type="button" id="dpaddf">+ Franchise</button><button type="button" id="dpadda">+ Artist</button><button type="button" id="dpaddt">+ Tag</button><button type="button" id="dpbulk">Paste / export</button><button type="button" id="dplearn" title="Read folder names inside each franchise">Learn from my folders</button><button type="button" id="dpfind">Find in my library</button></span>
+        <span class="owneronly"><button type="button" id="dpaddk">+ Category</button><button type="button" id="dpaddf">+ Franchise</button><button type="button" id="dpadda">+ Artist</button><button type="button" id="dpaddt">+ Tag</button><button type="button" id="dpbulk">Paste / export</button><button type="button" id="dplearn" title="Read folder names inside each franchise">Learn from my folders</button><button type="button" id="dpfind">Find in my library</button></span>
       </div>
+      <form class="dpbox owneronly-block" id="dpquick">
+        <div class="dprow"><select id="qtype" aria-label="Add as"><option value="artist">Artist</option><option value="franchise">Franchise</option><option value="character">Character</option><option value="tag">Tag</option></select><select id="qscope" aria-label="Used in"><option value="">Video and Manga</option><option value="video">Video only</option><option value="manga">Manga only</option></select><input id="qnames" type="text" placeholder="Name, another name, … then Enter" autocomplete="off"><button type="submit" class="pri">Add</button></div>
+      </form>
+      <div class="dprow dpsel"><span class="dpscopes" id="dpscopes"><button type="button" data-s="" class="on">All</button><button type="button" data-s="video">Video</button><button type="button" data-s="manga">Manga</button></span><span class="grow"></span><button type="button" id="dpundo" hidden>Undo removal</button><button type="button" id="dpdel" class="dng" hidden></button></div>
       <div class="dpbox dpoffers" id="dpoffers" hidden></div>
       <details class="dpbox dpigbox owneronly-block"><summary>Folders that are not characters</summary>
         <p class="sub">A folder with one of these names inside a franchise folder is never learned as a character. Add the ones you use (commas). Characters already learned with such a name are removed.</p>
         <textarea id="dpign" rows="3"></textarea><div class="dprow" style="margin-top:8px"><button type="button" class="pri" id="dpignsave">Save</button></div></details>
       <div id="dplist" aria-live="polite"></div>
+    </section>
+
+    <section class="dppanel" id="p-find" role="tabpanel" hidden>
+      <div class="dpbox">
+        <h2>Finders</h2>
+        <p class="sub">Tell the hub where a name sits in your file names, for example <b>between [ and ]</b> is an artist. You can type any signs or words, such as 【 】 or ~ ~. Press Find to see what it reads, then tick the names to add. Languages, resolutions and plain numbers are skipped.</p>
+        <div class="dprow" id="fpre"><button type="button" data-s="[" data-e="]">[ name ]</button><button type="button" data-s="(" data-e=")">( name )</button><button type="button" data-s="{" data-e="}">{ name }</button><button type="button" data-s="by " data-e="">by name</button><button type="button" data-s="" data-e=" - ">name - …</button></div>
+        <div class="dprow"><input id="fs" type="text" placeholder="Text before the name" autocomplete="off" spellcheck="false"><input id="fe" type="text" placeholder="Text after the name" autocomplete="off" spellcheck="false"></div>
+        <div class="dprow"><select id="ft" aria-label="Add as"><option value="artist">is an Artist</option><option value="franchise">is a Franchise</option><option value="character">is a Character</option><option value="tag">is a Tag</option></select><select id="fsc" aria-label="Where"><option value="">in Video and Manga</option><option value="video">in Video</option><option value="manga">in Manga</option></select></div>
+        <label class="dpchk"><input type="checkbox" id="fauto"> Add new names by itself from now on (when this rule is saved)</label>
+        <div class="dprow"><button type="button" class="pri" id="ffind">Find</button><button type="button" id="fsave2">Save rule</button></div>
+        <div id="frules"></div>
+        <div id="ffound" aria-live="polite"></div>
+      </div>
     </section>
 
     <section class="dppanel" id="p-try" role="tabpanel" hidden>

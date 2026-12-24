@@ -4,7 +4,9 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const API = 'Shared/api/dict.php';
-  let D = {entries: [], priority: ['character', 'franchise', 'artist'], owner: false}, query = '';
+  let D = {entries: [], priority: ['character', 'franchise', 'artist'], owner: false}, query = '', scopeF = '';
+  const picked = new Set();
+  const tick = e => `<input type="checkbox" class="dppick owneronly" ${picked.has(e.id) ? 'checked' : ''} aria-label="Select ${esc(e.name)}">`;
   const toast = (m) => { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3200); };
   async function api(a, data) {
     try {

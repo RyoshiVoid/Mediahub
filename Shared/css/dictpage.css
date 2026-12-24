@@ -95,3 +95,21 @@ html.fx .dpitem{animation:dp-pop .22s var(--hub-ease) both;animation-delay:min(c
 .dpigbox summary{cursor:pointer;font-weight:600}.dpigbox[open] summary{margin-bottom:8px}.dpigbox textarea{min-height:70px}
 html.dpro .dpigbox{display:none}
 .dpstats{flex-wrap:wrap}.dpstats>div{min-width:78px}
+
+/* quick add, sections, finders */
+#dpquick .dprow input,#p-find .dprow input[type=text]{flex:1 1 180px;min-width:0}
+#p-find .dprow{margin:8px 0;flex-wrap:wrap}
+.dpsel{align-items:center;margin:0 0 12px}.dpsel .grow{flex:1}
+.dpscopes{display:inline-flex;gap:4px}.dpscopes button.on{background:var(--hub-acc);color:var(--claude-accent-ink,#fff)}
+.dppick{width:18px;height:18px;flex:none;accent-color:var(--hub-acc)}
+html.dpro .dppick,html.dpro .owneronly-block{display:none}
+.dpchk{display:flex;align-items:center;gap:8px}
+#dpquick input,#dpquick select,#dpquick button,#p-find input[type=text],#p-find select,#p-find button,.dpsel button{border-radius:999px}
+.dpsel button[hidden]{display:none!important}
+html body.dictpage :is(#dpquick,#p-find) select{height:40px;padding:0 30px 0 14px;line-height:normal}
+html body.dictpage #p-find .dprow,html body.dictpage #ffound .dprow{align-items:center}
+html body.dictpage #ffound .dpchk{flex:1;white-space:nowrap}
+html body.dictpage #ffound #fadd{flex:none;height:40px;padding:0 18px}
+html body.dictpage .dpmod .acts button{height:40px;padding:0 20px;border-radius:999px;border:1px solid var(--claude-border-strong);background:var(--claude-control);color:var(--claude-text);font:inherit;cursor:pointer}
+html body.dictpage .dpmod .acts button.pri{border-color:transparent;background:var(--claude-accent);color:var(--claude-accent-ink)}
+html body.dictpage .dpmod .acts button.dng{color:#ff6b7a}

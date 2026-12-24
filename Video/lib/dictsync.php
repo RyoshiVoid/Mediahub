@@ -5,9 +5,9 @@ require_once __DIR__.'/../../Shared/dict.php';
 function dict_sync_video($db, $force = false) {
     global $sharedDb; if (!empty($sharedDb)) $db = $sharedDb;
     if (!is_file(dict_path())) return false;   // no dictionary yet: nothing to do, nothing is created
-    $dd = dict_db(); $n = (int)$dd->query('SELECT COUNT(*) FROM entries')->fetchColumn();
+    dict_drop_auto(); $dd = dict_db(); $n = (int)$dd->query('SELECT COUNT(*) FROM entries')->fetchColumn();
     $m = $db->query("SELECT k,v FROM meta WHERE k IN ('dictsig','dictrev')")->fetchAll(PDO::FETCH_KEY_PAIR);
-    if ($n === 0 && !isset($m['dictsig'])) return false;
+    if ($n === 0 && !isset($m['dictsig']) && !array_filter(dict_finders(), fn($r) => !empty($r['auto']))) return false;
     $sig = dict_rev(); $rv = rev($db);
     if (!$force && isset($m['dictsig']) && (int)$m['dictsig'] === $sig && (int)($m['dictrev'] ?? -1) === $rv) return false;   // the cheap exit of every request
     $db->exec('CREATE TABLE IF NOT EXISTS dictfp(video_id INTEGER PRIMARY KEY, fp INTEGER); CREATE TABLE IF NOT EXISTS dwhy(video_id INTEGER, tag TEXT, why TEXT, PRIMARY KEY(video_id,tag)); CREATE TABLE IF NOT EXISTS dartist(video_id INTEGER PRIMARY KEY, artist TEXT, why TEXT)');   // (belt and braces: never fail a request over a missing table)
@@ -18,7 +18,8 @@ function dict_sync_video($db, $force = false) {
     $gone = []; foreach ($fp as $id => $_) if (!isset($seen[$id])) $gone[] = (int)$id;
     $st = $db->prepare('INSERT INTO meta VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v');
     if (!$todo && !$gone && !$all) { $st->execute(['dictrev', $rv]); return false; }
-    $idxE = dict_index(); $excl = dict_excl_map('v:'); $types = vtypes(); [$fid, $nt] = dict_make_type($types, 'Franchise', '#c49599', true); if ($nt) { vtypes_save($nt); $types = $nt; }
+    if (dict_finders_run('video', array_map(fn($t) => basename($t[0]), $todo))) { $sig = dict_rev(); $all = true; foreach ($db->query('SELECT id,path,size FROM videos') as $v) $todo[$v['id']] = [$v['path'], crc32($v['path']."\0".(int)$v['size'])]; }
+    $idxE = dict_index('video'); $excl = dict_excl_map('v:'); $types = vtypes(); [$fid, $nt] = dict_make_type($types, 'Franchise', '#c49599', true); if ($nt) { vtypes_save($nt); $types = $nt; }
     [$cid2, $nt2] = dict_make_type($types, 'Category', '#b29a8b', true); if ($nt2) vtypes_save($nt2);   // (the tag type "Category")   // the tag type "Franchise" (yours to recolour); characters use the built-in Character kind
     $kind = ['franchise' => $fid ?: 'cat', 'category' => $cid2 ?: 'cat', 'character' => 'char', 'tag' => 'tag'];
     $db->beginTransaction(); $ch = 0;

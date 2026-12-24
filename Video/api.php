@@ -10,7 +10,7 @@ require_once __DIR__.'/lib/dictsync.php';
 require_once __DIR__.'/lib/vsort.php';
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store');
 $a = $_GET['a'] ?? 'list';
-rules_sync($db); dict_sync_video($db); vres_sync($db);   // the name dictionary + the resolution tag: pick up renamed / new files before anything is read
+rules_sync($db); try { dict_sync_video($db); } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); error_log('dictionary: '.$e->getMessage()); } vres_sync($db);   // the name dictionary + the resolution tag: pick up renamed / new files before anything is read
 if (PHP_SAPI === 'cli-server' && ($_SERVER['REQUEST_METHOD'] === 'POST' || $a === 'rev')) { ob_start(); $GLOBALS['hub_ob'] = ob_get_level(); }   // buffered, so hub_finish_response() can send it before the slow clean-up (lib/db.php)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') register_shutdown_function(function () use ($db) { hub_finish_response(); try { rules_sync($db); dict_sync_video($db); } catch (Throwable $e) {} });
 elseif ($a === 'rev') register_shutdown_function('hub_finish_response');

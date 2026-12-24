@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="style.php?v=<?= $v ?>">
 <link rel="stylesheet" href="../Shared/css/hub.php?v=<?= $v ?>"><link rel="stylesheet" href="../Shared/css/hbg.css?v=<?= @filemtime(__DIR__.'/../Shared/css/hbg.css') ?>"><script src="../Shared/js/hbg.js?v=<?= @filemtime(__DIR__.'/../Shared/js/hbg.js') ?>" defer></script><link rel="stylesheet" href="../Shared/css/tagtypes.css?v=<?= @filemtime(__DIR__."/../Shared/css/tagtypes.css") ?>"><link rel="stylesheet" href="../Shared/css/tags.css?v=<?= @filemtime(__DIR__."/../Shared/css/tags.css") ?>">
 <link rel="stylesheet" href="../Shared/css/fx.css?v=<?= @filemtime(__DIR__."/../Shared/css/fx.css") ?>"><script src="../Shared/js/fx.js?v=<?= @filemtime(__DIR__."/../Shared/js/fx.js") ?>" defer></script>
-<link rel="stylesheet" href="../Shared/css/claude.css?v=<?= @filemtime(__DIR__."/../Shared/css/claude.css") ?>"><link rel="stylesheet" href="../Shared/css/motion.css?v=16"><script src="../Shared/js/motion.js?v=16" defer></script><link rel="stylesheet" href="../Shared/css/extras.css?v=11"><script src="../Shared/js/extras.js?v=11" defer></script>
+<link rel="stylesheet" href="../Shared/css/claude.css?v=<?= @filemtime(__DIR__."/../Shared/css/claude.css") ?>"><link rel="stylesheet" href="../Shared/css/motion.css?v=23"><script src="../Shared/js/motion.js?v=23" defer></script><link rel="stylesheet" href="../Shared/css/extras.css?v=30"><script src="../Shared/js/extras.js?v=30" defer></script>
 </head><body>
 <?php readfile(__DIR__.'/../Shared/icons.svg'); ?>
 <header class="glass">

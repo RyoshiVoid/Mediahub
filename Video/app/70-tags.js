@@ -52,7 +52,7 @@ async function loadFacets() {
   facets = d; for (const k in d) (d[k] || []).forEach(t => { TC[t.tag] = t.c; TK[t.tag] = k; }); renderFacets();   // k = cat | char | a type id
 }
 function renderFacets() {
-  const row = (k, label) => (facets[k] || []).length && fon(k) ? `<div class="frow"><b class="k-${k}">${label}</b>${facets[k].map(t => `<button class="${S.tags.has(t.tag) ? 'on ' : ''}k-${k}${TSEL.has(t.tag) ? ' tsel' : ''}" data-t="${esc(t.tag)}">${esc(t.tag)}<i>${t.c}</i></button>`).join('')}</div>` : '';
+  const row = (k, label) => (facets[k] || []).length && fon(k) ? `<div class="frow"><b class="k-${k}">${label}</b>${byRes(facets[k]).map(t => `<button class="${S.tags.has(t.tag) ? 'on ' : ''}k-${k}${TSEL.has(t.tag) ? ' tsel' : ''}" data-t="${esc(t.tag)}">${esc(t.tag)}<i>${t.c}</i></button>`).join('')}</div>` : '';
   const html = row('cat', 'Categories') + row('char', 'Characters') + TT.types.map(t => facets[t.id] ? row(t.id, esc(t.name)) : '').join(''), f = $('#facets'); f.innerHTML = html; f.hidden = !html;
 }
 $('#facets').onclick = e => { const t = e.target.closest('button')?.dataset.t; if (!t) return; if (selOn && tEdit) toggleTSel(t); else pickTag(t); };

@@ -18,6 +18,7 @@
     box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('.m-shead button')) close(); });
     swipe(box.querySelector('.m-shead'), box.querySelector('.m-sheet'), 'y', true, close);
     document.body.appendChild(box); R.classList.add('m-setting');
+    if (!still()) { box.animate([{opacity: 0}, {opacity: 1}], {duration: 280, easing: 'ease-out'}); box.querySelector('.m-sheet').animate([{scale: .94, translate: '0 14px'}, {scale: 1, translate: '0 0'}], {duration: 320, easing: 'cubic-bezier(.22,1,.36,1)'}); }
     history.pushState(Object.assign({}, history.state, {mset: 1}), ''); pushed = true;
   }
   function close(fromHistory) {
@@ -25,7 +26,8 @@
     var b = box; box = null; R.classList.remove('m-setting');
     if (pushed && fromHistory !== true) { pushed = 'leaving'; history.back(); } else pushed = false;
     if (still()) return b.remove();
-    b.animate([{opacity: 1}, {opacity: 0}], {duration: ms(180), fill: 'forwards'}).onfinish = function () { b.remove(); };
+    b.querySelector('.m-sheet').animate([{scale: 1}, {scale: .94}], {duration: 280, easing: 'ease-in', fill: 'forwards'});
+    b.animate([{opacity: 1}, {opacity: 0}], {duration: 280, easing: 'ease-out', fill: 'forwards'}).onfinish = function () { b.remove(); };
   }
   if (!inside && !onPage) {
     window.HubSettings = {open: open, close: close};
@@ -164,4 +166,19 @@
   }
   var main = document.querySelector('.hubmain');
   if (main) { new MutationObserver(count).observe(main, {childList: true, subtree: true}); count(); }
+})();
+
+// A page shown inside a Settings section is as tall as its content, so its dialogs would sit far down the list.
+// While a dialog is open the frame covers the Settings window instead, with only the dialog in it.
+(function () {
+  var f = window.frameElement;
+  if (!f || !f.classList.contains('m-dict')) return;
+  var open = false, host = null;
+  new MutationObserver(function () {
+    var now = !!document.querySelector('.dpmask:not([hidden]), .hmodal:not([hidden])');
+    if (now === open) return; open = now;
+    if (now) { host = f.parentNode; host.style.minHeight = f.offsetHeight + 'px'; }   // the list keeps its place
+    f.classList.toggle('m-dict-over', now); document.documentElement.classList.toggle('dp-over', now);
+    if (!now && host) host.style.minHeight = '';
+  }).observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['hidden']});
 })();

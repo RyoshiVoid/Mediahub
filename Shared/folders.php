@@ -20,7 +20,7 @@ function fd_add($kind, $name, $target) {   // returns an error text, or '' when 
     if (fd_within($t, $hub) || fd_within($hub, $t)) return 'That folder contains the hub, or is inside it';
     $base = dirname(__DIR__).'/storage/'.$kind; if (!is_dir($base)) @mkdir($base, 0775, true);
     $link = "$base/$name"; if (file_exists($link) || is_link($link)) return 'That name is already used';
-    if (DIRECTORY_SEPARATOR === '\\') { exec('mklink /J '.escapeshellarg(str_replace('/', '\\', $link)).' '.escapeshellarg($t), $out, $code); $ok = $code === 0; }
+    if (DIRECTORY_SEPARATOR === '\\') { exec('mklink /J "'.str_replace('/', '\\', $link).'" "'.$t.'" 2>&1', $out, $code); $ok = $code === 0; if (!$ok) return 'Windows could not create the link: '.implode(' ', $out); }   // " cannot be in a Windows path; escapeshellarg would damage names with ! or %
     else $ok = @symlink($t, $link);
     if (!$ok) return 'Could not create the link (the drive with storage/ may not support links)';
     $d = fd_list(); $d["$kind/$name"] = $t; return fd_save($d) ? '' : 'Could not write storage/folders.json';

@@ -33,10 +33,11 @@ if ($a === 'proposal_done') {   // owner: accepted (after he added it) / dismiss
 }
 $entry = function ($r) use ($dd) { $q = $dd->prepare('SELECT alias FROM aliases WHERE entry_id=? ORDER BY alias COLLATE NOCASE'); $q->execute([$r['id']]);
     $al = array_values(array_filter($q->fetchAll(PDO::FETCH_COLUMN), fn($x) => dict_norm($x) !== dict_norm($r['name'])));
-    return ['id' => (int)$r['id'], 'type' => $r['type'], 'name' => $r['name'], 'parent_id' => $r['parent_id'] ? (int)$r['parent_id'] : null, 'aliases' => $al, 'tag' => $r['tag'], 'folder' => $r['folder'], 'needs_parent' => (bool)$r['needs_parent'], 'own_folder' => (bool)$r['own_folder'], 'learned' => (bool)($r['learned'] ?? 0), 'badge' => (bool)($r['badge'] ?? 0)]; };
-$fields = function () { return ['aliases' => array_values(array_filter(array_map('trim', preg_split('/[,\n]+/u', (string)($_POST['aliases'] ?? ''))), 'strlen')), 'o' => ['tag' => (($t = trim((string)($_POST['tag'] ?? ''))) !== '' ? $t : null), 'folder' => (($t = trim((string)($_POST['folder'] ?? ''))) !== '' ? $t : null), 'needs_parent' => !empty($_POST['needs_parent']), 'badge' => !empty($_POST['badge']), 'own_folder' => !empty($_POST['own_folder'])]]; };
+    return ['id' => (int)$r['id'], 'type' => $r['type'], 'name' => $r['name'], 'parent_id' => $r['parent_id'] ? (int)$r['parent_id'] : null, 'aliases' => $al, 'tag' => $r['tag'], 'folder' => $r['folder'], 'needs_parent' => (bool)$r['needs_parent'], 'own_folder' => (bool)$r['own_folder'], 'learned' => (bool)($r['learned'] ?? 0), 'badge' => (bool)($r['badge'] ?? 0), 'scope' => (string)($r['scope'] ?? '')]; };
+$fields = function () { return ['aliases' => array_values(array_filter(array_map('trim', preg_split('/[,\n]+/u', (string)($_POST['aliases'] ?? ''))), 'strlen')), 'o' => ['tag' => (($t = trim((string)($_POST['tag'] ?? ''))) !== '' ? $t : null), 'folder' => (($t = trim((string)($_POST['folder'] ?? ''))) !== '' ? $t : null), 'needs_parent' => !empty($_POST['needs_parent']), 'badge' => !empty($_POST['badge']), 'own_folder' => !empty($_POST['own_folder']), 'scope' => (string)($_POST['scope'] ?? '')]]; };
 
 if ($a === 'list') {
+    dict_drop_auto();
     $l = array_map($entry, $dd->query('SELECT * FROM entries ORDER BY type, name COLLATE NOCASE')->fetchAll(PDO::FETCH_ASSOC));
     $out(['entries' => $l, 'priority' => dict_set('priority', ['character', 'franchise', 'artist']), 'owner' => sess_is_owner()]);
 }
@@ -55,22 +56,7 @@ if ($a === 'suggest') {   // what the library itself tells: folder structure, wo
         $seen = []; foreach ($paths as $p) { $parts = explode('/', $p); array_pop($parts); $names[] = basename($p); if (count($parts) >= 1) { $f = $parts[0]; $seen[$f]['n'] = ($seen[$f]['n'] ?? 0) + 1; if (count($parts) >= 2) $seen[$f]['kids'][$parts[1]] = ($seen[$f]['kids'][$parts[1]] ?? 0) + 1; } }
         foreach ($seen as $f => $v) { if ($exists($f)) { $o['known']++; } $o['folders'][] = ['name' => $f, 'type' => 'franchise', 'files' => $v['n'], 'known' => $exists($f), 'children' => array_map(fn($c, $n) => ['name' => $c, 'type' => 'character', 'files' => $n, 'known' => $exists($c)], array_keys($v['kids'] ?? []), array_values($v['kids'] ?? []))]; }
     } else {
-        require_once __DIR__.'/../../Manga/lib/mdb.php'; $m = mdb(); $par = []; $art = []; $circ = []; $titles = [];
-        foreach ($m->query("SELECT path FROM nodes WHERE kind='chapter'")->fetchAll(PDO::FETCH_COLUMN) as $p) {
-            $b = basename($p); $names[] = $b; if (!preg_match('/^\[\d{3,7}\]/', $b)) continue; $x = nh_parse($b); $pa = trim((string)$x['parody']);
-            if (in_array(dict_norm($pa), ['original', 'various', 'originals'], true)) $pa = '';   // "Original" is not a franchise
-            if ($pa !== '') $par[$pa] = ($par[$pa] ?? 0) + 1;
-            if ($x['artist']) { $art[$x['artist']] = ($art[$x['artist']] ?? 0) + 1; if (!empty($x['circle']) && dict_norm($x['circle']) !== dict_norm($x['artist'])) $circ[$x['artist']][$x['circle']] = ($circ[$x['artist']][$x['circle']] ?? 0) + 1; }
-            $titles[] = [dict_norm((string)$x['title']), $pa];
-        }
-        arsort($par); arsort($art);
-        foreach (array_slice($par, 0, 80, true) as $n => $c) $o['folders'][] = ['name' => (string)$n, 'type' => 'franchise', 'files' => $c, 'known' => $exists($n), 'children' => [], 'from' => 'parody in the name'];
-        foreach (array_slice($art, 0, 80, true) as $n => $c) { $cl = $circ[$n] ?? []; arsort($cl); $o['folders'][] = ['name' => (string)$n, 'type' => 'artist', 'files' => $c, 'known' => $exists($n), 'children' => [], 'from' => 'artist in the name', 'alias' => $cl && reset($cl) >= 2 ? (string)array_key_first($cl) : '']; }
-        // characters: nhentai folder names have no character field, but titles often name them. A word that comes back in titles of (mostly) ONE parody is probably a character of it.
-        $skip = []; foreach (array_merge(array_keys($par), array_keys($art)) as $n) foreach (explode(' ', dict_norm((string)$n)) as $w) $skip[$w] = 1;
-        $wc = []; foreach ($titles as [$t, $pa]) foreach (array_unique(explode(' ', $t)) as $w) { if (mb_strlen($w) < 3 || ctype_digit($w) || isset($skip[$w]) || in_array($w, DICT_NOISE, true) || in_array($w, ['with', 'and', 'the', 'from', 'that', 'this', 'your', 'her', 'his', 'day', 'days', 'love', 'sex', 'book', 'vol', 'part', 'hon', 'na', 'to', 'no', 'wa', 'ni', 'ga', 'de', 'mo'], true)) continue; $wc[$w]['n'] = ($wc[$w]['n'] ?? 0) + 1; if ($pa !== '') $wc[$w]['p'][$pa] = ($wc[$w]['p'][$pa] ?? 0) + 1; }
-        $guess = []; foreach ($wc as $w => $v) { if ($v['n'] < 3 || empty($v['p']) || $exists((string)$w)) continue; arsort($v['p']); $top = (string)array_key_first($v['p']); if (reset($v['p']) / $v['n'] < 0.75) continue; $guess[] = ['name' => mb_convert_case((string)$w, MB_CASE_TITLE), 'franchise' => $top, 'files' => reset($v['p']), 'of' => $v['n']]; }
-        usort($guess, fn($x, $y) => $y['files'] <=> $x['files']); $o['characters'] = array_slice($guess, 0, 40);
+        require_once __DIR__.'/../../Manga/lib/mdb.php'; foreach (mdb()->query("SELECT path FROM nodes WHERE kind='chapter'")->fetchAll(PDO::FETCH_COLUMN) as $p) $names[] = basename($p);
     }
     $o['words'] = dict_unknown($names, 3); $out($o);
 }
@@ -81,6 +67,7 @@ if ($a === 'add' || $a === 'update') {
         if ($a === 'update') { $id = (int)($_POST['id'] ?? 0); $q = $dd->prepare('SELECT * FROM entries WHERE id=?'); $q->execute([$id]); $r = $q->fetch(PDO::FETCH_ASSOC); if (!$r) $out(['error' => 'Not found'], 404);
             if ($r['type'] === 'category' && $pid) { for ($c = $pid, $i = 0; $c && $i < 8; $i++) { if ($c === $id) $out(['error' => 'A category cannot be inside itself'], 400); $q2 = $dd->prepare('SELECT parent_id FROM entries WHERE id=?'); $q2->execute([$c]); $c = (int)$q2->fetchColumn(); } }
             $dd->prepare('UPDATE entries SET name=?, parent_id=?, tag=?, folder=?, needs_parent=?, own_folder=?, badge=? WHERE id=?')->execute([$name ?: $r['name'], in_array($r['type'], ['character', 'franchise', 'category'], true) ? $pid : null, $f['o']['tag'], $f['o']['folder'], (int)$f['o']['needs_parent'], (int)$f['o']['own_folder'], (int)$f['o']['badge'], $id]);
+            $dd->prepare('UPDATE entries SET scope=? WHERE id=?')->execute([dict_scope($f['o']['scope']), $id]);
             dict_aliases_set($id, $f['aliases'], $name ?: $r['name']); }
         else { if ($type === 'character' && $pid) { $q = $dd->prepare('SELECT type FROM entries WHERE id=?'); $q->execute([$pid]); if (!in_array($q->fetchColumn(), ['franchise', 'artist'], true)) $out(['error' => 'A character belongs to a franchise or an artist'], 400); }
             if ($type === 'category' && $pid) { $q = $dd->prepare('SELECT type FROM entries WHERE id=?'); $q->execute([$pid]); if ($q->fetchColumn() !== 'category') $out(['error' => 'A category can only be inside another category'], 400); }
@@ -100,31 +87,47 @@ if ($a === 'delete') {
 if ($a === 'import') { $r = dict_import((string)($_POST['text'] ?? '')); $touched = $r['touched'] ?? []; unset($r['touched']); $r['learned'] = $touched ? dict_learn($touched) : []; $out($r); }
 if ($a === 'quickadd') {   // several suggestions from "Find in my library" at once (owner): [{type: franchise|artist|character, name, alias?, franchise?}]
     $n = 0; foreach ((array)json_decode((string)($_POST['items'] ?? '[]'), true) as $it) {
-        $type = (string)($it['type'] ?? ''); $name = trim((string)($it['name'] ?? '')); if ($name === '' || !in_array($type, ['franchise', 'artist', 'character'], true)) continue;
+        $type = (string)($it['type'] ?? ''); $name = trim((string)($it['name'] ?? '')); if ($name === '' || !in_array($type, ['franchise', 'artist', 'character', 'tag'], true)) continue;
+        $sc = ['scope' => (string)($it['scope'] ?? '')];
         try {
-            if ($type === 'character') { $f = trim((string)($it['franchise'] ?? '')); if ($f === '') continue; $pe = dict_find('franchise', $f); dict_add('character', $name, [], $pe ? (int)$pe['id'] : dict_add('franchise', $f, [])); }
-            else { $ex = dict_find($type, $name); dict_add($type, $name, array_filter([(string)($it['alias'] ?? '')], 'strlen'), $ex ? $ex['parent_id'] : null); }
+            if ($type === 'character') { $f = trim((string)($it['franchise'] ?? '')); $pe = $f === '' ? null : dict_find('franchise', $f); dict_add('character', $name, [], $f === '' ? null : ($pe ? (int)$pe['id'] : dict_add('franchise', $f, [])), $sc); }
+            else { $ex = dict_find($type, $name); dict_add($type, $name, array_filter([(string)($it['alias'] ?? '')], 'strlen'), $ex ? $ex['parent_id'] : null, $sc); }
             $n++;
         } catch (Throwable $e) {}
     }
     dict_touch(); $l = dict_learn(); $out(['ok' => 1, 'added' => $n, 'learned' => $l]);
 }
-if ($a === 'nhentai') {   // artist, parody and language out of nhentai style names in the manga library
-    if (!sess_is_owner()) $out(['error' => 'Only the owner can do this'], 403);
-    require_once __DIR__.'/../nameparse.php';
-    $f = dirname(__DIR__, 2).'/storage/manga.db'; if (!is_file($f)) $out(['error' => 'Open the manga library first']);
-    $m = new PDO('sqlite:'.$f); $n = 0; $seen = [];
-    foreach ($m->query('SELECT path FROM nodes')->fetchAll(PDO::FETCH_COLUMN) as $path) {
-        $p = nh_parse(preg_replace('/\.(cbz|zip)$/i', '', basename((string)$path)));
-        if ($p['id'] === null && $p['event'] === null && !($p['artist'] && $p['lang'])) continue;   // nhentai style: [id], (event), or [artist] together with [language]
-        $add = [['artist', $p['artist']], ['tag', $p['lang']]];
-        foreach (explode(',', (string)$p['parody']) as $x) if (strcasecmp(trim($x), 'original') !== 0) $add[] = ['franchise', $x];
-        foreach ($add as [$type, $name]) {
-            $name = trim((string)$name); $k = $type.'|'.mb_strtolower($name); if ($name === '' || isset($seen[$k])) continue; $seen[$k] = 1;
-            if (!dict_find($type, $name)) { dict_add($type, $name); $n++; }
-        }
+if ($a === 'finders') {   // the rules; with "rules" (JSON) they are saved
+    if (isset($_POST['rules'])) { $l = array_values(array_filter(array_map('dict_finder_clean', array_slice((array)json_decode((string)$_POST['rules'], true), 0, 40)))); dict_put('finders', $l); dict_touch(); }
+    $out(['rules' => dict_finders()]);
+}
+if ($a === 'finder_scan') {   // what one rule would find in the library (nothing is added)
+    $rule = dict_finder_clean((array)json_decode((string)($_POST['rule'] ?? ''), true)); if (!$rule) $out(['error' => 'Write what stands before or after the name'], 400);
+    $names = [];
+    if ($rule['scope'] !== 'manga') { require_once __DIR__.'/../../Video/lib/db.php'; foreach ($GLOBALS['db']->query('SELECT path FROM videos')->fetchAll(PDO::FETCH_COLUMN) as $p) $names[] = basename($p); }
+    if ($rule['scope'] !== 'video') { require_once __DIR__.'/../../Manga/lib/mdb.php'; foreach (mdb()->query("SELECT path FROM nodes WHERE kind IN ('series','chapter')")->fetchAll(PDO::FETCH_COLUMN) as $p) $names[] = basename($p); }
+    $found = [];
+    foreach ($names as $n) foreach (dict_finder_read($n, $rule) as $x) { $k = dict_norm($x); if (!isset($found[$k])) $found[$k] = ['name' => $x, 'files' => 0, 'example' => $n, 'known' => dict_known($rule['type'], $x)]; $found[$k]['files']++; }
+    usort($found, fn($x, $y) => [$x['known'], $y['files']] <=> [$y['known'], $x['files']]);
+    $out(['found' => array_slice($found, 0, 300), 'scanned' => count($names)]);
+}
+if ($a === 'bulkdelete' || $a === 'undo') {   // several at once, and the last removal can be taken back
+    if ($a === 'undo') {
+        $t = dict_set('trash', null); if (!$t) $out(['error' => 'Nothing to bring back'], 400);
+        $dd->exec('PRAGMA foreign_keys=OFF'); $dd->beginTransaction();
+        foreach (['entries' => $t['entries'], 'aliases' => $t['aliases']] as $table => $rows) foreach ($rows as $r) $dd->prepare("INSERT OR IGNORE INTO $table(".implode(',', array_keys($r)).') VALUES('.implode(',', array_fill(0, count($r), '?')).')')->execute(array_values($r));
+        foreach ($t['moved'] as $id => $pid) $dd->prepare('UPDATE entries SET parent_id=? WHERE id=?')->execute([$pid, $id]);
+        $dd->commit(); dict_put('trash', null); dict_touch(); $out(['ok' => 1]);
     }
-    dict_touch(); $out(['ok' => 1, 'added' => $n]);
+    $ids = array_values(array_unique(array_filter(array_map('intval', (array)json_decode((string)($_POST['ids'] ?? '[]'), true))))); if (!$ids) $out(['error' => 'Tick something first'], 400);
+    $in = implode(',', $ids);
+    $moved = $dd->query("SELECT id,parent_id FROM entries WHERE parent_id IN ($in) AND type='franchise'")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $rows = $dd->query("SELECT * FROM entries WHERE id IN ($in) OR (type!='franchise' AND parent_id IN ($in))")->fetchAll(PDO::FETCH_ASSOC);
+    $all = implode(',', array_column($rows, 'id')) ?: '0';
+    dict_put('trash', ['entries' => $rows, 'aliases' => $dd->query("SELECT * FROM aliases WHERE entry_id IN ($all)")->fetchAll(PDO::FETCH_ASSOC), 'moved' => $moved]);
+    foreach ($rows as $r) if ($r['type'] === 'character' && !empty($r['learned']) && $r['parent_id']) dict_excl_add('learn:'.$r['parent_id'], dict_norm($r['name']));
+    $dd->exec("UPDATE entries SET parent_id=NULL WHERE parent_id IN ($in) AND type='franchise'"); $dd->exec("DELETE FROM entries WHERE id IN ($all)"); dict_touch();
+    $out(['ok' => 1, 'removed' => count($rows)]);
 }
 if ($a === 'learn') { $l = dict_learn(); $out(['learned' => $l, 'offers' => dict_learn_offers()]); }   // "Learn from my folders": all franchises
 if ($a === 'learn_franchises') {   // the owner accepted what the category folders offered: each folder becomes a franchise (or a category of its own) inside that category

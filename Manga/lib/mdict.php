@@ -5,17 +5,17 @@
 // "Never tag this here" (a tag or the artist you took off) is kept in dict.db as target "m:<node id>".
 require_once __DIR__.'/mdb.php';
 require_once __DIR__.'/../../Shared/dict.php';
+require_once __DIR__.'/../../Shared/nameparse.php';
 function mdict_db() {
     $db = mdb(); static $ok = false;
     if (!$ok) { $db->exec("CREATE TABLE IF NOT EXISTS dtags(node_id INTEGER, tag TEXT, why TEXT, PRIMARY KEY(node_id,tag)); CREATE TABLE IF NOT EXISTS dartist(node_id INTEGER PRIMARY KEY, artist TEXT, why TEXT);
                 CREATE TABLE IF NOT EXISTS dfp(node_id INTEGER PRIMARY KEY, fp INTEGER); CREATE TABLE IF NOT EXISTS dmeta(k TEXT PRIMARY KEY, v TEXT);"); $ok = true; }
     return $db;
 }
-function mdict_sources($path) {   // folder names above + the chapter's own name; nhentai names also give parody / artist / circle
+function mdict_sources($path) {   // folder names above + the chapter's own name
     $parts = explode('/', $path); $name = array_pop($parts); $s = [];
     foreach ($parts as $p) $s[] = ['text' => $p, 'label' => 'folder “'.$p.'”', 'role' => 'folder'];
-    if (preg_match('/^\[\d{3,7}\]/', $name)) { $x = nh_parse($name); foreach ([['parody', 'parody in the name'], ['artist', 'artist in the name'], ['circle', 'circle in the name']] as [$k, $l]) if (!empty($x[$k])) $s[] = ['text' => $x[$k], 'label' => $l]; $s[] = ['text' => $x['title'], 'label' => 'title']; }
-    else $s[] = ['text' => preg_replace('/\.(cbz|zip)$/i', '', $name), 'label' => 'folder name'];
+    $s[] = ['text' => preg_replace('/\.(cbz|zip)$/i', '', $name), 'label' => 'folder name'];
     return $s;
 }
 function mdict_prepare($rel = '') {   // make sure the ids exist for what is on disk, then bring the dictionary tags up to date
@@ -23,15 +23,16 @@ function mdict_prepare($rel = '') {   // make sure the ids exist for what is on 
     return mdict_sync();
 }
 function mdict_sync($force = false) {
-    if (!is_file(dict_path())) return false;
-    $db = mdict_db(); $dd = dict_db(); $n = (int)$dd->query('SELECT COUNT(*) FROM entries')->fetchColumn();
-    $m = $db->query("SELECT k,v FROM dmeta")->fetchAll(PDO::FETCH_KEY_PAIR); if ($n === 0 && !isset($m['sig'])) return false;
-    $cnt = $db->query("SELECT COUNT(*), IFNULL(MAX(seen),0) FROM nodes WHERE kind IN ('series','chapter')")->fetch(PDO::FETCH_NUM); $sig = dict_rev().'|'.$cnt[0].'|'.$cnt[1];
+    $db = mdict_db(); dict_drop_auto(); $dd = dict_db(); $n = (int)$dd->query('SELECT COUNT(*) FROM entries')->fetchColumn();
+    $m = $db->query("SELECT k,v FROM dmeta")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $cnt = $db->query("SELECT COUNT(*), IFNULL(MAX(seen),0) FROM nodes WHERE kind IN ('series','chapter')")->fetch(PDO::FETCH_NUM); $sig = 'r1|'.dict_rev().'|'.$cnt[0].'|'.$cnt[1];
     if (!$force && ($m['sig'] ?? '') === $sig) return false;
-    $all = $force || ($m['rev'] ?? '') !== (string)dict_rev(); $fp = $all ? [] : $db->query('SELECT node_id,fp FROM dfp')->fetchAll(PDO::FETCH_KEY_PAIR);
+    $all = $force || ($m['rev'] ?? '') !== dict_rev().'|r1'; $fp = $all ? [] : $db->query('SELECT node_id,fp FROM dfp')->fetchAll(PDO::FETCH_KEY_PAIR);
     $todo = []; $ids = [];
     foreach ($db->query("SELECT id,path FROM nodes WHERE kind IN ('series','chapter')") as $r) { $ids[(int)$r['id']] = 1; $f = crc32($r['path']); if ($all || !isset($fp[$r['id']]) || (int)$fp[$r['id']] !== $f) $todo[(int)$r['id']] = [$r['path'], $f]; }
-    $idxE = dict_index(); $excl = dict_excl_map('m:'); $assign = []; $db->beginTransaction();
+    if (dict_finders_run('manga', array_map(fn($t) => basename($t[0]), $todo))) { $all = true; $sig = 'r1|'.dict_rev().'|'.$cnt[0].'|'.$cnt[1]; $todo = [];
+        foreach ($db->query("SELECT id,path FROM nodes WHERE kind IN ('series','chapter')") as $r) $todo[(int)$r['id']] = [$r['path'], crc32($r['path'])]; }
+    $idxE = dict_index('manga'); $excl = dict_excl_map('m:'); $assign = []; $db->beginTransaction();
     $old = $db->prepare('SELECT tag FROM dtags WHERE node_id=?'); $del = $db->prepare('DELETE FROM dtags WHERE node_id=? AND tag=?'); $ins = $db->prepare('INSERT OR REPLACE INTO dtags(node_id,tag,why) VALUES(?,?,?)');
     $da = $db->prepare('DELETE FROM dartist WHERE node_id=?'); $ia = $db->prepare('INSERT INTO dartist(node_id,artist,why) VALUES(?,?,?)'); $fpw = $db->prepare('INSERT OR REPLACE INTO dfp(node_id,fp) VALUES(?,?)');
     foreach ($todo as $id => [$path, $f]) {
@@ -41,12 +42,14 @@ function mdict_sync($force = false) {
             if ($t['type'] === 'artist') { if ($artist === null && !isset($skip['artist'])) $artist = [$t['name'], $why]; continue; }
             $tag = mslug($t['tag']); if ($tag === '' || isset($skip[$tag])) continue; $new[$tag] = $why; $assign[$tag] = $t['type'];
         }
+        $x = nh_category($path) ? nh_read(basename($path)) : null;   // the language is a fact in the name: no dictionary entry needed
+        if ($x && $x['lang'] && ($tag = mslug($x['lang'])) !== '' && !isset($skip[$tag])) { $new[$tag] = 'language in the name'; $assign[$tag] = 'language'; }
         $old->execute([$id]); foreach ($old->fetchAll(PDO::FETCH_COLUMN) as $tag) if (!isset($new[$tag])) $del->execute([$id, $tag]);
         foreach ($new as $tag => $why) $ins->execute([$id, $tag, $why]);
         $da->execute([$id]); if ($artist) $ia->execute([$id, $artist[0], $artist[1]]); $fpw->execute([$id, $f]);
     }
     $db->exec('DELETE FROM dtags WHERE node_id NOT IN (SELECT id FROM nodes)'); $db->exec('DELETE FROM dartist WHERE node_id NOT IN (SELECT id FROM nodes)'); $db->exec('DELETE FROM dfp WHERE node_id NOT IN (SELECT id FROM nodes)');
-    $st = $db->prepare('INSERT OR REPLACE INTO dmeta(k,v) VALUES(?,?)'); $st->execute(['sig', $sig]); $st->execute(['rev', (string)dict_rev()]); $db->commit();
+    $st = $db->prepare('INSERT OR REPLACE INTO dmeta(k,v) VALUES(?,?)'); $st->execute(['sig', $sig]); $st->execute(['rev', dict_rev().'|r1']); $db->commit();
     if ($assign) mdict_assign($assign);
     return true;
 }
@@ -57,6 +60,8 @@ function mdict_assign(array $tagType) {   // give the new tags their type (stora
     [$cid, $t2] = dict_make_type($d['types'], 'Characters', '#c49599', false); if ($t2) $d['types'] = $t2;
     [$gid, $t3] = dict_make_type($d['types'], 'Categories', '#b29a8b', false); if ($t3) $d['types'] = $t3;
     [$xid, $t4] = dict_make_type($d['types'], 'Tags', '#c1a574', false); if ($t4) $d['types'] = $t4;
+    [$lid, $t5] = dict_make_type($d['types'], 'Language', '#8fa9c4', false); if ($t5) $d['types'] = $t5;
+    foreach ($tagType as $tag => $type) if ($type === 'language' && $lid && (!isset($d['assign'][$tag]) || $d['assign'][$tag] === $xid)) $d['assign'][$tag] = $lid;
     foreach ($tagType as $tag => $type) if (!isset($d['assign'][$tag])) { $k = $type === 'franchise' ? $fid : ($type === 'category' ? $gid : ($type === 'tag' ? $xid : $cid)); if ($k) $d['assign'][$tag] = $k; }
     if (json_encode($d) !== $before) matomic($f, json_encode(['types' => $d['types'], 'assign' => $d['assign'] ?: new stdClass], JSON_UNESCAPED_UNICODE));
 }

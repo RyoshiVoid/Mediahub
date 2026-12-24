@@ -11,7 +11,7 @@
   function target(s) {
     if (s === 'hub') return BP + 'index.php?home=1';
     if (s === 'settings') return BP + 'settings.php';
-    if (s === 'bin') return BP + 'bin.php';
+    if (s === 'bin') return BP + 'settings.php#bin';
     var root = BP + SECT[s].dir, last = cfg.restore ? ls('hub_last_' + s) : null;
     return last && last.toLowerCase().indexOf(root.toLowerCase()) === 0 ? last : root;
   }

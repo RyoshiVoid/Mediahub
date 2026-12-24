@@ -50,3 +50,8 @@ html:not(.m-still):not(.nofx) body .m-demo u:nth-child(3){animation-delay:.18s}
 @keyframes d-fade{0%{opacity:0}45%,85%{opacity:.85}}
 @keyframes d-grow{0%{opacity:0;scale:.3}40%,85%{opacity:.85;scale:1}}
 @keyframes d-flip{0%{opacity:0;transform:rotateY(90deg)}45%,85%{opacity:.85;transform:none}}
+
+/* a dialog of the Dictionary / Recycle bin: on top of Settings */
+html body iframe.m-dict.m-dict-over{position:fixed!important;inset:0;width:100%!important;height:100%!important;max-width:none;margin:0;z-index:9000;color-scheme:normal}
+html.dp-over,html.dp-over body{background:transparent!important;color-scheme:normal}
+html.dp-over body>*:not(.dpmask):not(.hmodal):not(.toast){visibility:hidden}

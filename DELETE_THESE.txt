@@ -10,3 +10,5 @@ Shared/api/sessions.php
 Shared/api/rules.php
 Shared/js/rulesprune.js
 (storage/pin.json can stay or go: nothing reads it any more. storage/sessions.json now only holds {"trust_proxy": true/false}.)
+
+nhcheck.php

@@ -9,7 +9,7 @@ const DICT_NOISE = ['4k', '8k', 'hd', 'uhd', 'full', 'scenes', 'scene', 'sex', '
 function dict_path() { require_once __DIR__.'/dbdir.php'; return db_path('dict.db'); }
 function dict_db() {
     static $db = null; if ($db) return $db;
-    $db = new PDO('sqlite:'.dict_path()); $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); $db->exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON');
+    $db = new PDO('sqlite:'.dict_path()); $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); $db->exec('PRAGMA busy_timeout=15000; PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON');
     $db->exec("CREATE TABLE IF NOT EXISTS entries(id INTEGER PRIMARY KEY, type TEXT NOT NULL, name TEXT NOT NULL, parent_id INTEGER REFERENCES entries(id) ON DELETE CASCADE, tag TEXT, folder TEXT, needs_parent INTEGER DEFAULT 0, own_folder INTEGER DEFAULT 0);
                CREATE UNIQUE INDEX IF NOT EXISTS e_uni ON entries(type, lower(name), IFNULL(parent_id, 0));
                CREATE TABLE IF NOT EXISTS aliases(entry_id INTEGER NOT NULL REFERENCES entries(id) ON DELETE CASCADE, norm TEXT NOT NULL, alias TEXT NOT NULL, PRIMARY KEY(entry_id, norm));
@@ -18,9 +18,11 @@ function dict_db() {
                CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
                CREATE TABLE IF NOT EXISTS proposals(id INTEGER PRIMARY KEY, uid INTEGER, who TEXT, kind TEXT, name TEXT, aliases TEXT, parent TEXT, note TEXT, created INTEGER, status TEXT DEFAULT 'open');");   // proposals = what members suggest for the dictionary; the owner accepts or dismisses
     try { $db->exec('ALTER TABLE entries ADD COLUMN learned INTEGER DEFAULT 0'); } catch (Throwable $e) {}
-    try { $db->exec('ALTER TABLE entries ADD COLUMN badge INTEGER DEFAULT 0'); } catch (Throwable $e) {}   // 1 = shown as a badge on the thumbnails (video and manga cards)   // 1 = found by looking at the folders (see dict_learn), not typed in
+    try { $db->exec('ALTER TABLE entries ADD COLUMN badge INTEGER DEFAULT 0'); } catch (Throwable $e) {}
+    try { $db->exec("ALTER TABLE entries ADD COLUMN scope TEXT DEFAULT ''"); } catch (Throwable $e) {}   // '' = video and manga, or only one of them   // 1 = shown as a badge on the thumbnails (video and manga cards)   // 1 = found by looking at the folders (see dict_learn), not typed in
     return $db;
 }
+function dict_scope($s) { return $s === 'video' || $s === 'manga' ? $s : ''; }
 function dict_norm($s) {   // "Robin_(Honkai:_Star_Rail)" -> "robin honkai star rail"
     $s = mb_strtolower((string)$s); $s = str_replace(["'", '’', '`'], '', $s);
     return trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', $s));
@@ -50,7 +52,7 @@ function dict_add($type, $name, array $aliases = [], $parent = null, array $o = 
     $name = trim((string)$name); if ($name === '') throw new InvalidArgumentException('empty name');
     $db = dict_db(); $q = $db->prepare('SELECT id FROM entries WHERE type=? AND lower(name)=lower(?) AND IFNULL(parent_id,0)=CAST(? AS INTEGER)'); $q->execute([$type, $name, (int)$parent]); $id = (int)$q->fetchColumn();
     if ($id) $db->prepare('UPDATE entries SET tag=COALESCE(?,tag), folder=COALESCE(?,folder), needs_parent=?, own_folder=? WHERE id=?')->execute([$o['tag'] ?? null, $o['folder'] ?? null, (int)($o['needs_parent'] ?? 0), (int)($o['own_folder'] ?? 0), $id]);
-    else { $db->prepare('INSERT INTO entries(type,name,parent_id,tag,folder,needs_parent,own_folder,learned,badge) VALUES(?,?,?,?,?,?,?,?,?)')->execute([$type, $name, $parent ?: null, $o['tag'] ?? null, $o['folder'] ?? null, (int)($o['needs_parent'] ?? 0), (int)($o['own_folder'] ?? 0), (int)($o['learned'] ?? 0), (int)($o['badge'] ?? 0)]); $id = (int)$db->lastInsertId(); }
+    else { $db->prepare('INSERT INTO entries(type,name,parent_id,tag,folder,needs_parent,own_folder,learned,badge,scope) VALUES(?,?,?,?,?,?,?,?,?,?)')->execute([$type, $name, $parent ?: null, $o['tag'] ?? null, $o['folder'] ?? null, (int)($o['needs_parent'] ?? 0), (int)($o['own_folder'] ?? 0), (int)($o['learned'] ?? 0), (int)($o['badge'] ?? 0), dict_scope($o['scope'] ?? '')]); $id = (int)$db->lastInsertId(); }
     $old = []; if ($id) { $q = $db->prepare('SELECT alias FROM aliases WHERE entry_id=?'); $q->execute([$id]); $old = $q->fetchAll(PDO::FETCH_COLUMN); }
     dict_aliases_set($id, array_unique(array_merge($old, $aliases)), $name); dict_touch(); return $id;
 }
@@ -68,6 +70,7 @@ function dict_import($text) {   // one line per category / franchise / artist:
     foreach (preg_split('/\R/u', (string)$text) as $n => $line) {
         $line = trim($line); if ($line === '' || $line[0] === '#') continue;
         [$head, $kids] = array_pad(explode('|', $line, 2), 2, ''); [$name, $al] = array_pad(explode('=', $head, 2), 2, ''); $name = trim($name);
+        $scope = ''; foreach (['name', 'al'] as $v) if (preg_match('/\s*\[(video|manga)\]\s*$/i', $$v, $sm)) { $scope = strtolower($sm[1]); $$v = trim(substr($$v, 0, -strlen($sm[0]))); }
         $artist = ($name !== '' && $name[0] === '@'); if ($artist) $name = trim(substr($name, 1));
         $cat = ($name !== '' && $name[0] === '%'); if ($cat) $name = trim(substr($name, 1));
         $tg = ($name !== '' && $name[0] === '~'); if ($tg) $name = trim(substr($name, 1));
@@ -75,7 +78,7 @@ function dict_import($text) {   // one line per category / franchise / artist:
         if ($name === '') { $r['errors'][] = 'Line '.($n + 1).': no name'; continue; }
         try {
             $aliases = array_filter(array_map('trim', explode(',', $al)), 'strlen');
-            if ($tg) { dict_add('tag', $name, $aliases); $r['tags'] = ($r['tags'] ?? 0) + 1; dict_touch(); continue; }
+            if ($tg) { dict_add('tag', $name, $aliases, null, ['scope' => $scope]); $r['tags'] = ($r['tags'] ?? 0) + 1; dict_touch(); continue; }
             if ($cat) {
                 $par = null; if ($inside !== null && $inside !== '') { $pe = dict_find('category', $inside); $par = $pe ? (int)$pe['id'] : dict_add('category', $inside, []); }
                 $pid = dict_add('category', $name, $aliases, $par); $r['categories']++; $touched[] = $pid;
@@ -86,7 +89,8 @@ function dict_import($text) {   // one line per category / franchise / artist:
                 dict_touch(); continue;
             }
             $keep = $artist ? null : dict_find('franchise', $name);   // a franchise written on its own line keeps the category it already has
-            $pid = dict_add($artist ? 'artist' : 'franchise', $name, $aliases, $keep ? $keep['parent_id'] : null); $r[$artist ? 'artists' : 'franchises']++; if (!$artist) $touched[] = $pid;
+            $pid = dict_add($artist ? 'artist' : 'franchise', $name, $aliases, $keep ? $keep['parent_id'] : null, ['scope' => $scope]);
+            if ($scope !== '') dict_db()->prepare('UPDATE entries SET scope=? WHERE id=?')->execute([$scope, $pid]); $r[$artist ? 'artists' : 'franchises']++; if (!$artist) $touched[] = $pid;
             foreach (explode(';', $kids) as $c) {
                 $c = trim($c); if ($c === '') continue; [$cn, $ca] = array_pad(explode('=', $c, 2), 2, ''); $cn = trim($cn); $needs = substr($cn, -1) === '?'; if ($needs) $cn = trim(substr($cn, 0, -1));
                 if ($cn === '') continue; dict_add('character', $cn, array_filter(array_map('trim', explode(',', $ca)), 'strlen'), $pid, ['needs_parent' => $needs]); $r['characters']++;
@@ -106,16 +110,16 @@ function dict_export() {   // the same text format, so the dictionary can be edi
     foreach ($db->query("SELECT * FROM entries WHERE type IN ('franchise','artist') ORDER BY type DESC, name COLLATE NOCASE")->fetchAll(PDO::FETCH_ASSOC) as $e) {
         $kids = []; $q = $db->prepare("SELECT * FROM entries WHERE parent_id=? AND type='character' ORDER BY name COLLATE NOCASE"); $q->execute([$e['id']]);
         foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $c) { $a = $al($c['id'], $c['name']); $kids[] = $c['name'].($c['needs_parent'] ? '?' : '').($a ? ' = '.implode(', ', $a) : ''); }
-        $a = $al($e['id'], $e['name']); $out[] = ($e['type'] === 'artist' ? '@' : '').$e['name'].($a ? ' = '.implode(', ', $a) : '').($kids ? ' | '.implode(' ; ', $kids) : '');
+        $a = $al($e['id'], $e['name']); $out[] = ($e['type'] === 'artist' ? '@' : '').$e['name'].($a ? ' = '.implode(', ', $a) : '').($e['scope'] ? ' ['.$e['scope'].']' : '').($kids ? ' | '.implode(' ; ', $kids) : '');
     }
-    foreach ($db->query("SELECT * FROM entries WHERE type='tag' ORDER BY name COLLATE NOCASE")->fetchAll(PDO::FETCH_ASSOC) as $e) { $a = $al($e['id'], $e['name']); $out[] = '~'.$e['name'].($a ? ' = '.implode(', ', $a) : ''); }
+    foreach ($db->query("SELECT * FROM entries WHERE type='tag' ORDER BY name COLLATE NOCASE")->fetchAll(PDO::FETCH_ASSOC) as $e) { $a = $al($e['id'], $e['name']); $out[] = '~'.$e['name'].($a ? ' = '.implode(', ', $a) : '').($e['scope'] ? ' ['.$e['scope'].']' : ''); }
     return implode("\n", $out);
 }
 
 /* ---------------- matching ---------------- */
-function dict_index() {   // [first token => [ [tokens, [entry ids], alias], ... longest first ]]  and  id => entry
+function dict_index($section = '') {   // [first token => [ [tokens, [entry ids], alias], ... longest first ]]  and  id => entry
     $db = dict_db(); $E = []; foreach ($db->query('SELECT * FROM entries') as $r) $E[(int)$r['id']] = $r;
-    $by = []; foreach ($db->query('SELECT entry_id,norm,alias FROM aliases') as $r) { $by[$r['norm']]['ids'][] = (int)$r['entry_id']; $by[$r['norm']]['alias'] = $r['alias']; }
+    $by = []; foreach ($db->query('SELECT entry_id,norm,alias FROM aliases') as $r) { $sc = $E[(int)$r['entry_id']]['scope'] ?? ''; if ($section !== '' && $sc !== '' && $sc !== $section) continue; $by[$r['norm']]['ids'][] = (int)$r['entry_id']; $by[$r['norm']]['alias'] = $r['alias']; }
     $idx = []; foreach ($by as $norm => $v) { $t = explode(' ', $norm); $idx[$t[0]][] = [$t, $v['ids'], $v['alias']]; }
     foreach ($idx as &$l) usort($l, fn($a, $b) => count($b[0]) <=> count($a[0])); return [$idx, $E];
 }
@@ -280,4 +284,57 @@ function dict_badges() {
         } catch (Throwable $e) {}
     }
     return $c = ['tags' => (object)$map];
+}
+
+/* ---------------- your own name finders ----------------
+   "what stands between START and END in a file name is an ARTIST" (or franchise / character / tag).  Languages and resolutions are never taken for names. */
+const DICT_NOT_FOUND = '/^(english|japanese|chinese|korean|spanish|french|german|russian|thai|vietnamese|italian|portuguese|indonesian|digital|decensored|uncensored|colorized|full colou?r|textless|ongoing|complete|various|original|unknown|anonymous|\d{3,4}[pi]|[248]k|uhd|hd|sd|\d+\s*x\s*\d+|#?\d+)$/iu';
+function dict_finders() { $l = dict_set('finders', []); return is_array($l) ? array_values($l) : []; }
+function dict_finder_clean($r) {   // one rule from the page, or null
+    $start = mb_substr((string)($r['start'] ?? ''), 0, 20); $end = mb_substr((string)($r['end'] ?? ''), 0, 20); $type = (string)($r['type'] ?? '');
+    if (($start === '' && $end === '') || !in_array($type, ['artist', 'franchise', 'character', 'tag'], true)) return null;
+    return ['start' => $start, 'end' => $end, 'type' => $type, 'scope' => dict_scope($r['scope'] ?? ''), 'auto' => !empty($r['auto']) ? 1 : 0];
+}
+function dict_finder_read($name, array $rule) {   // the names one rule reads out of one file / folder name
+    $n = preg_replace('/\.(cbz|zip|cbr|rar|7z|mp4|mkv|webm|avi|mov|m4v)$/i', '', (string)$name);
+    $s = preg_quote($rule['start'], '/'); $e = preg_quote($rule['end'], '/');
+    if ($s === '') $re = '/^(.+?)'.$e.'/iu'; elseif ($e === '') $re = '/'.$s.'((?:(?!'.$s.').)+)$/iu'; else $re = '/'.$s.'((?:(?!'.$s.').)+?)'.$e.'/iu';
+    if (!preg_match_all($re, $n, $m)) return [];
+    $o = [];
+    foreach ($m[1] as $found) foreach (explode(',', $found) as $x) { $x = trim($x, " \t_-."); if (mb_strlen($x) >= 2 && mb_strlen($x) <= 80 && !preg_match(DICT_NOT_FOUND, $x)) $o[dict_norm($x)] = $x; }
+    unset($o['']); return array_values($o);
+}
+function dict_known($type, $name) {   // some entry of this type already answers to that name
+    $q = dict_db()->prepare('SELECT 1 FROM aliases a JOIN entries e ON e.id=a.entry_id WHERE a.norm=? AND e.type=?'); $q->execute([dict_norm($name), $type]); return (bool)$q->fetchColumn();
+}
+function dict_finders_run($section, array $names) {   // the rules marked "add by itself": -> how many entries were added
+    $rules = array_filter(dict_finders(), fn($r) => !empty($r['auto']) && ($r['scope'] === '' || $r['scope'] === $section));
+    if (!$rules || !$names) return 0;
+    $done = array_flip((array)dict_set('finder_done', [])); $n = 0; $new = false;   // added once: what you delete stays deleted
+    foreach ($rules as $rule) foreach ($names as $name) foreach (dict_finder_read($name, $rule) as $x) {
+        $k = $rule['type'].'|'.dict_norm($x); if (isset($done[$k])) continue; $done[$k] = 1; $new = true;
+        if (!dict_known($rule['type'], $x)) { try { dict_add($rule['type'], $x, [], null, ['scope' => $rule['scope']]); $n++; } catch (Throwable $e) {} }
+    }
+    if ($new) dict_put('finder_done', array_keys($done));
+    return $n;
+}
+function dict_drop_auto() {   // once: take out what the old nhentai reading had added by itself (a copy of dict.db is kept first)
+    $auto = dict_set('nh_auto', null); if (!is_array($auto)) return;
+    $db = dict_db(); $bak = dict_path().'.before-cleanup';
+    if (!is_file($bak)) { try { $db->exec('VACUUM INTO '.$db->quote($bak)); } catch (Throwable $e) { return; } }
+    try {
+        $db->exec('BEGIN IMMEDIATE');   // take the write lock first: several requests arrive together, and only one may do this
+        try {
+            $auto = dict_set('nh_auto', null);   // another request may just have finished it
+            if (is_array($auto)) {
+                $auto = array_flip($auto); $del = $db->prepare('DELETE FROM entries WHERE id=?'); $kid = $db->prepare('SELECT COUNT(*) FROM entries WHERE parent_id=?');
+                foreach ($db->query("SELECT * FROM entries WHERE type IN ('artist','franchise')")->fetchAll(PDO::FETCH_ASSOC) as $e) {
+                    if (!isset($auto[$e['type'].'|'.dict_norm($e['name'])]) || $e['parent_id'] || $e['tag'] || $e['folder'] || $e['badge'] || $e['own_folder']) continue;   // you changed it: it is yours
+                    $kid->execute([$e['id']]); $n = $kid->fetchColumn(); $kid->closeCursor(); if (!$n) $del->execute([$e['id']]);
+                }
+                $db->exec("DELETE FROM settings WHERE k='nh_auto'"); dict_touch();
+            }
+            $db->exec('COMMIT');
+        } catch (Throwable $e) { $db->exec('ROLLBACK'); throw $e; }
+    } catch (Throwable $e) { error_log('dictionary cleanup, tried again later: '.$e->getMessage()); }
 }

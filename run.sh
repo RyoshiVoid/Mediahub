@@ -20,32 +20,54 @@ get_php() {   # $1 = version. The old PHP stays unless the new one downloads and
   fi
   rm -rf "$BIN/new"
 }
-if [ "$(uname -s)-$(uname -m)" = "Linux-x86_64" ]; then
-  have=$(./$BIN/php -r 'echo PHP_VERSION;' 2>/dev/null)
+ask() {   # ask "question": yes only when somebody is there and answers y
+  [ -t 0 ] || return 1; printf '%s [y/N] ' "$1"; read -r answer; case "$answer" in [yY]*) return 0 ;; *) return 1 ;; esac
+}
+LINUX=""; [ "$(uname -s)-$(uname -m)" = "Linux-x86_64" ] && LINUX=1
+php_ok() { "$1" -r 'foreach (["pdo_sqlite","zip","mbstring","gd"] as $e) if (!extension_loaded($e)) exit(1);' >/dev/null 2>&1; }
+
+# 1. PHP: our own in bin/, else the computer's, else offer the download
+have=$(./$BIN/php -r 'echo PHP_VERSION;' 2>/dev/null)
+if [ -n "$have" ]; then
+  PHP=./$BIN/php
   latest=$(curl -fsL --max-time 5 "$PHP_URL/?format=json" 2>/dev/null | grep -oE 'php-8\.3\.[0-9]+-cli-linux-x86_64\.tar\.gz' | cut -d- -f2 | sort -V | tail -n 1)
-  if [ -z "$have" ]; then
-    echo "Downloading PHP ..."; get_php "${latest:-8.3.32}"
-  elif [ -n "$latest" ] && [ "$latest" != "$have" ] && [ "$(printf '%s\n%s\n' "$have" "$latest" | sort -V | tail -n 1)" = "$latest" ] && [ -t 0 ]; then
-    printf 'PHP %s is available (you have %s). Update? [y/N] ' "$latest" "$have"
-    read -r answer
-    case "$answer" in [yY]*) get_php "$latest" ;; esac
+  if [ -n "$latest" ] && [ "$latest" != "$have" ] && [ "$(printf '%s\n%s\n' "$have" "$latest" | sort -V | tail -n 1)" = "$latest" ]; then
+    ask "PHP $latest is available (you have $have). Update?" && get_php "$latest"
   fi
+elif php_ok php; then PHP=php; echo "Using this computer's PHP."
+elif [ -n "$LINUX" ] && ask "PHP (with sqlite, zip, mbstring, gd) was not found. Download it into bin/?"; then
+  get_php 8.3.32; PHP=./$BIN/php
+else echo "PHP is needed. Install it, or run this in a terminal and answer y."; exit 1
 fi
-# Own ffmpeg + ffprobe, in bin/ (the folder Video/config.php looks in first). Downloaded once.
-FF=bin
+
+# 2. ffmpeg + ffprobe
+FF=bin; STAMP="$FF/ffmpeg.stamp"
+FF_URL=https://github.com/BtbN/FFmpeg-Builds/releases/download/latest
+FF_NAME=ffmpeg-master-latest-linux64-gpl.tar.xz
 ff_ok() { "$1/ffmpeg" -version >/dev/null 2>&1 && "$1/ffprobe" -version >/dev/null 2>&1; }
-if [ "$(uname -s)-$(uname -m)" = "Linux-x86_64" ] && ! ff_ok "$FF" && ! ff_ok Video/tools/ffmpeg; then
-  echo "Downloading ffmpeg (large, only once) ..."
-  rm -rf "$FF/new"; mkdir -p "$FF/new"
-  if curl -fL -o "$FF/new/ff.tar.xz" https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz && tar -xJf "$FF/new/ff.tar.xz" -C "$FF/new" && cp "$FF"/new/*/bin/ffmpeg "$FF"/new/*/bin/ffprobe "$FF/new/" && chmod +x "$FF/new/ffmpeg" "$FF/new/ffprobe" && ff_ok "$FF/new"; then
-    mv -f "$FF/new/ffmpeg" "$FF/new/ffprobe" "$FF/"
-  else
-    echo "Could not set up ffmpeg here, the system's ffmpeg will be used if there is one."
-    rm -f "$FF/ffmpeg" "$FF/ffprobe"   # a copy that does not run would still be picked first
+ff_sum() { curl -fsL --max-time 10 "$FF_URL/checksums.sha256" 2>/dev/null | grep -F "$FF_NAME" | cut -d' ' -f1; }
+get_ff() {
+  echo "Downloading ffmpeg (large) ..."
+  rm -rf "$FF/new"; mkdir -p "$FF/new"; sum=$(ff_sum)
+  if curl -fL -o "$FF/new/ff.tar.xz" "$FF_URL/$FF_NAME" && tar -xJf "$FF/new/ff.tar.xz" -C "$FF/new" && cp "$FF"/new/*/bin/ffmpeg "$FF"/new/*/bin/ffprobe "$FF/new/" && ff_ok "$FF/new"; then
+    mv -f "$FF/new/ffmpeg" "$FF/new/ffprobe" "$FF/"; printf '%s\n' "$sum" > "$STAMP"
+  else echo "ffmpeg download failed, nothing was changed."
   fi
   rm -rf "$FF/new"
+}
+if ff_ok "$FF"; then   # our own copy: look for a newer build 30 days after the last one
+  [ -f "$STAMP" ] || : > "$STAMP"
+  if [ -n "$LINUX" ] && [ -t 0 ] && [ -n "$(find "$STAMP" -mtime +29)" ]; then
+    new=$(ff_sum)
+    if [ -n "$new" ]; then
+      if [ "$new" != "$(cat "$STAMP")" ] && ask "A newer ffmpeg build is available. Update?"; then get_ff; else touch "$STAMP"; fi
+    fi
+  fi
+elif ff_ok Video/tools/ffmpeg || { ffmpeg -version >/dev/null 2>&1 && ffprobe -version >/dev/null 2>&1; }; then :
+elif [ -n "$LINUX" ] && ask "ffmpeg / ffprobe were not found. Download them into bin/?"; then get_ff
+else echo "Without ffmpeg, thumbnails and conversions will not work."
 fi
-if ./$BIN/php -v >/dev/null 2>&1; then PHP=./$BIN/php; elif ./php/php -v >/dev/null 2>&1; then PHP=./php/php; else PHP=php; echo "Using the system's PHP."; fi
+
 if [ "$(id -u)" = "0" ]; then echo "Warning: running as root. It works, but any bug in the hub could then change ANY file of this computer. Run it as your normal user (see the notes in run.sh)."; fi
 IP=$(hostname -I 2>/dev/null | awk '{print $1}')
 echo "Media Hub:  http://localhost:$PORT   (phone / other PCs:  http://${IP:-<this-pc-ip>}:$PORT)    stop: Ctrl+C"

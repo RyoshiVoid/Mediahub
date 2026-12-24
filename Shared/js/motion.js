@@ -109,7 +109,7 @@
   var root = document.documentElement;
   var el = null, bar = null, mirror = null, idle = 0;
   var props = ['boxSizing','width','height','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth','borderStyle',
-    'fontFamily','fontSize','fontWeight','fontStyle','letterSpacing','wordSpacing','lineHeight','textTransform','textIndent','textAlign','tabSize','wordBreak','overflowWrap'];
+    'fontFamily','fontSize','fontWeight','fontStyle','letterSpacing','wordSpacing','lineHeight','textTransform','textIndent','textAlign','fontStretch','fontVariant','fontFeatureSettings','fontVariationSettings','fontKerning','textRendering','tabSize','wordBreak','overflowWrap'];
   function fits(t) { return t && !t.readOnly && getComputedStyle(t).direction === 'ltr' && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|url|tel)$/.test(t.type))); }
   function place(glide) {
     if (!el) return;
@@ -118,15 +118,22 @@
     var cs = getComputedStyle(el), area = el.tagName === 'TEXTAREA';
     props.forEach(function (p) { mirror.style[p] = cs[p]; });
     mirror.style.whiteSpace = area ? 'pre-wrap' : 'pre';
+    // Chrome keeps room for the search box's clear button, which moves centred words to the left
+    if (el.type === 'search' && el.value && cs.textAlign === 'center' && !/Firefox/.test(navigator.userAgent)) mirror.style.paddingRight = (parseFloat(cs.paddingRight) + 22) + 'px';
     mirror.style.overflow = 'hidden';
     mirror.textContent = el.value.slice(0, el.selectionStart);
     var mark = document.createElement('span'); mark.textContent = '\u200b'; mirror.appendChild(mark);
+    mirror.appendChild(document.createTextNode(el.value.slice(el.selectionStart)));   // the rest too, or centred text is measured wrong
     var r = el.getBoundingClientRect(), size = parseFloat(cs.fontSize) * 1.2;
-    var x = r.left + mark.offsetLeft + el.clientLeft - el.scrollLeft;
+    var z = el.offsetWidth ? r.width / el.offsetWidth : 1;   // a box inside a window that is still growing is drawn smaller
+    var x = r.left + (mark.getBoundingClientRect().left - mirror.getBoundingClientRect().left - el.scrollLeft) * z;
     var y = area ? r.top + mark.offsetTop + el.clientTop - el.scrollTop + (mark.offsetHeight - size) / 2 : r.top + (r.height - size) / 2;
     var inside = x >= r.left && x <= r.right - 1 && y >= r.top - 2 && y + size <= r.bottom + 2;
     bar.style.transition = glide && root.dataset.mcaret !== 'snappy' ? 'transform ' + (root.dataset.mcaret === 'smooth' ? '160ms' : '80ms') + ' ease-out' : 'none';
-    bar.style.visibility = inside ? 'visible' : 'hidden';
+    // an empty box keeps the browser's own caret: it always sits right, also next to the placeholder
+    var own = !!el.value;   // centred boxes too: only the browser knows exactly where their letters are
+    el.style.caretColor = own ? 'transparent' : '';
+    bar.style.visibility = inside && own ? 'visible' : 'hidden';
     bar.style.height = size + 'px';
     bar.style.background = cs.color;
     bar.style.transform = 'translate(' + x + 'px,' + y + 'px)';
@@ -147,10 +154,10 @@
     mirror.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden';
     bar.setAttribute('aria-hidden', 'true'); mirror.setAttribute('aria-hidden', 'true');
     document.body.appendChild(mirror); document.body.appendChild(bar);
-    el.style.caretColor = 'transparent';
     requestAnimationFrame(function () { place(false); });
   });
   document.addEventListener('focusout', leave);
+  ['animationend', 'transitionend'].forEach(function (n) { document.addEventListener(n, function (e) { if (el && e.target.contains && e.target.contains(el)) place(false); }); });
   ['input', 'keyup', 'click', 'selectionchange'].forEach(function (n) {
     document.addEventListener(n, function () { if (el) requestAnimationFrame(function () { place(true); }); });
   });
@@ -221,7 +228,9 @@ document.addEventListener('click', function (e) {
 
 // Somebody else's profile opens on top of the page, to look at only.
 (function () {
-  if (/[?&]embed=1/.test(location.search)) {
+  // only the pages shown inside another page; the Settings window is also "embed=1" and must stay as it is
+  if (/[?&]embed=1/.test(location.search) && /(profile|dictionary|bin)\.php$/.test(location.pathname)) {
+    document.documentElement.classList.add('m-page');
     var base = document.createElement('base'); base.target = '_top'; document.head.appendChild(base); return;
   }
   document.addEventListener('click', function (e) {
@@ -232,7 +241,119 @@ document.addEventListener('click', function (e) {
     box.innerHTML = '<button type="button" aria-label="Close">\u00d7</button><iframe title="Profile"></iframe>';
     box.querySelector('iframe').src = a.href + '&embed=1';
     box.addEventListener('click', function (ev) { if (ev.target === box || ev.target.tagName === 'BUTTON') box.close(); });
-    box.addEventListener('close', function () { box.remove(); });
+    box.addEventListener('close', function () { setTimeout(function () { box.remove(); }, 260); });
     document.body.appendChild(box); box.showModal();
   }, true);
+})();
+
+// Video <-> Manga: the browser keeps the old page on screen until the new one is drawn (no blank), then they glide.
+addEventListener('pagereveal', function (e) {
+  if (!e.viewTransition || !window.navigation || !navigation.activation || !navigation.activation.from) return;
+  var was = navigation.activation.from.url, R = document.documentElement;
+  if (/\/Video\//.test(was) && /\/Manga\//.test(location.pathname)) R.dataset.vt = 'next';
+  else if (/\/Manga\//.test(was) && /\/Video\//.test(location.pathname)) R.dataset.vt = 'back';
+  e.viewTransition.finished.finally(function () { delete R.dataset.vt; });
+});
+
+// Anything that is un-hidden without an animation of its own pops in; the timeline fills with the accent colour.
+(function () {
+  var R = document.documentElement;
+  function still() { return R.classList.contains('nofx') || R.classList.contains('m-still'); }
+  new MutationObserver(function (list) {
+    if (still()) return;
+    list.forEach(function (m) {
+      var e = m.target;
+      if (m.oldValue === null || e.hidden || !e.animate || e.matches('#player,#reader,.hmodal,.bmodal,.hubmenu,video,img,.card')) return;
+      requestAnimationFrame(function () {
+        if (e.offsetWidth > 60 && e.offsetHeight > 24 && !e.getAnimations().length)
+          e.animate([{opacity: 0, scale: .9, translate: '0 10px'}, {opacity: 1, scale: 1, translate: '0 0'}], {duration: 300, easing: 'cubic-bezier(.34,1.4,.64,1)'});
+      });
+    });
+  }).observe(R, {subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true});
+  function fill() {
+    var s = document.getElementById('seek'), v = document.getElementById('v');
+    if (s && v && v.duration) s.style.setProperty('--p', (s.value / s.max * 100) + '%');
+  }
+  ['timeupdate', 'seeked', 'input', 'loadedmetadata'].forEach(function (n) { document.addEventListener(n, function () { requestAnimationFrame(fill); }, true); });
+  document.addEventListener('leavepictureinpicture', function (e) {   // back from the little window
+    if (!still()) e.target.animate([{opacity: 0, scale: .8}, {opacity: 1, scale: 1}], {duration: 350, easing: 'cubic-bezier(.22,1,.36,1)'});
+  }, true);
+})();
+
+// Every window, menu and panel fades in when it shows up, however it was made. Panels inside player settings glide.
+(function () {
+  var R = document.documentElement, WIN = '[role=dialog],[role=alertdialog],[role=menu],.hmodal,.bmodal,.cmenu';
+  function fade(e) {
+    if (R.classList.contains('nofx') || R.classList.contains('m-still') || !e.animate || !e.isConnected || e.hidden || e.matches('#player,#reader,.hubmenu')) return;
+    if (e.parentElement && e.parentElement.closest('#pset')) return e.animate([{opacity: 0, translate: '48px 0'}, {opacity: 1, translate: '0 0'}], {duration: 280, easing: 'cubic-bezier(.22,1,.36,1)'});
+    e.animate([{opacity: 0}, {opacity: 1}], {duration: 300, easing: 'ease-out'});
+    var box = e.querySelector(':scope > .mbox');
+    if (box) box.animate([{opacity: 0, scale: .9, translate: '0 16px'}, {opacity: 1, scale: 1, translate: '0 0'}], {duration: 340, easing: 'cubic-bezier(.22,1,.36,1)'});
+  }
+  new MutationObserver(function (list) {
+    list.forEach(function (m) {
+      if (m.type === 'attributes') { if (m.oldValue !== null && m.target.matches(WIN + ',#pset *')) fade(m.target); return; }
+      m.addedNodes.forEach(function (n) {
+        if (n.nodeType !== 1) return;
+        if (n.matches(WIN)) fade(n);
+        else if (n.parentElement && n.parentElement.closest('#pset')) n.parentElement.id !== 'pset' || fade(n);
+      });
+    });
+  }).observe(R, {subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true});
+})();
+
+// The Dictionary and Recycle bin frames are as tall as their content, so the wheel over them scrolls the Settings page.
+if (window.frameElement && window.frameElement.classList.contains('m-dict')) {
+  addEventListener('wheel', function (e) {
+    if (e.ctrlKey || e.defaultPrevented) return;
+    for (var n = e.target; n && n !== document.body && n !== document.documentElement; n = n.parentElement)   // a list with its own scrollbar keeps the wheel
+      if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return;
+    e.preventDefault();
+    parent.scrollBy(0, e.deltaY * (e.deltaMode === 1 ? 32 : 1));
+  }, {passive: false});
+}
+
+// Closing: every window, menu and panel fades out. Done here, not in CSS, because not every browser can fade something being hidden.
+(function () {
+  var R = document.documentElement, WIN = '[role=dialog],[role=alertdialog],[role=menu],.hmodal,.bmodal,.cmenu,dialog,#pset,#player,#reader,.hubmenu';
+  var busy = new Map(), mo;
+  function off() { return R.classList.contains('nofx') || R.classList.contains('m-still'); }
+  function anim(e, done) {
+    var a = e.animate([{opacity: 1}, {opacity: 0}], {duration: 240, easing: 'ease-out', fill: 'forwards'});
+    var box = e.querySelector(':scope > .mbox');
+    var b = box && box.animate([{scale: 1}, {scale: .92}], {duration: 240, easing: 'ease-in', fill: 'forwards'});
+    var end = function () { if (!busy.has(e)) return; busy.delete(e); done(); a.cancel(); if (b) b.cancel(); };
+    busy.set(e, end); a.onfinish = end;
+  }
+  // hidden="" or a closed <dialog>: the attribute stays as the page set it, only the picture lingers
+  function hiddenNow(e, shown, hide) {
+    shown();
+    var cs = getComputedStyle(e), display = cs.display, float = /fixed|absolute/.test(cs.position), w = e.offsetWidth;
+    hide(); mo.takeRecords();
+    if (display === 'none' || w < 40 || !(float || e.matches(WIN))) return;
+    var was = e.style.display, pri = e.style.getPropertyPriority('display'), pe = e.style.pointerEvents;
+    e.style.setProperty('display', display, 'important'); e.style.pointerEvents = 'none';
+    mo.takeRecords();
+    anim(e, function () { e.style.setProperty('display', was, pri); e.style.pointerEvents = pe; });
+  }
+  mo = new MutationObserver(function (list) {
+    list.forEach(function (m) {
+      var e = m.target;
+      if (m.type === 'attributes') {
+        var gone = m.attributeName === 'hidden' ? e.hasAttribute('hidden') : e.tagName === 'DIALOG' && !e.open;
+        if (!gone) { if (busy.has(e)) busy.get(e)(); return; }
+        if (off() || busy.has(e) || !e.animate || !e.isConnected) return;
+        if (m.attributeName === 'hidden' && m.oldValue === null) hiddenNow(e, function () { e.removeAttribute('hidden'); }, function () { e.setAttribute('hidden', ''); });
+        else if (m.attributeName === 'open') hiddenNow(e, function () { e.setAttribute('open', ''); }, function () { e.removeAttribute('open'); });
+        return;
+      }
+      m.removedNodes.forEach(function (n) {   // taken off the page: put it back for the length of the fade
+        if (off() || n.nodeType !== 1 || n.isConnected || n.classList.contains('m-ghost') || !n.matches('.cmenu,.hmodal:not([hidden]),.bmodal:not([hidden]),[role=menu]:not([hidden])') || !e.isConnected) return;
+        n.classList.add('m-ghost'); n.style.pointerEvents = 'none'; n.setAttribute('inert', '');
+        e.appendChild(n); mo.takeRecords();
+        anim(n, function () { n.remove(); });
+      });
+    });
+  });
+  mo.observe(R, {subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'open'], attributeOldValue: true});
 })();

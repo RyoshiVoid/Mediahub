@@ -43,7 +43,7 @@
       row('Section switcher in the headers', 'The Hub · Video · Manga switch in the header. Takes effect the next time a page opens.', toggle(SW.get, SW.set)),
       row('Keyboard shortcuts', 'Alt + 1 Video, Alt + 2 Manga, Alt + 3 Recycle bin, Alt + 0 Hub, Alt + , Settings - from any page.', toggle(KE.get, KE.set)),
       row('Remember where I was', 'Switching back to a section returns to the video / chapter you had open.', toggle(RE.get, RE.set)),
-      row('Recycle bin', 'Everything Video and Manga deleted is moved there. You can put it back or erase it for good.', el('a', {class: 'btn small', href: 'bin.php', 'data-nav': ''}, 'Open')),
+      row('Recycle bin', 'Everything Video and Manga deleted is moved there. You can put it back or erase it for good.', el('a', {class: 'btn small', href: 'settings.php#bin', 'data-nav': ''}, 'Open')),
       row('Open on startup', 'What opens when you visit the site address. The Hub button in a section always shows the Hub.', seg([['hub', 'Hub'], ['video', 'Video'], ['manga', 'Manga'], ['last', 'Last used']], ST.get, ST.set))
     ];
   }});

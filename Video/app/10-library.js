@@ -1,9 +1,11 @@
 /* ---------- tags (selected ones jump to the front) ---------- */
+const RESRANK = {'4k': 2160, '2160p': 2160, '1440p': 1440, '1080p': 1080, '720p': 720, '480p': 480, sd: 1};
+const byRes = list => { const r = list.filter(t => RESRANK[t.tag]).sort((a, b) => RESRANK[b.tag] - RESRANK[a.tag]); let i = 0; return list.map(t => RESRANK[t.tag] ? r[i++] : t); };
 function renderTags() {   // same layout as Manga: a row of toggles, then one labelled row per group (selected tags first)
   TAGS.forEach(t => { if (t.ar) TK[t.tag] = 'artist'; else if (t.kd != null) TK[t.tag] = SK[t.kd] || 'x'; else if (t.m != null) TK[t.tag] = t.m === 1 ? 'top' : 'tag'; });   // kd = the effective kind sent by the server
   const chip = (t, c) => `<button class="${S.tags.has(t) ? 'on ' : ''}${kc(t)}${TSEL.has(t) ? ' tsel' : ''}" data-t="${esc(t)}">${esc(t.replace(/^artist:/, ''))}${c != null ? `<i>${c}</i>` : ''}</button>`;
   const pill = (k, label) => `<button class="kt k-${k}${fon(k) ? ' on' : ''}" data-k="${k}">${esc(label)}</button>`;
-  const row = (k, label, list) => list.length ? `<div class="chips frow" data-kind="${k}">${label ? `<b class="k-${k}">${esc(label)}</b>` : ''}${list.map(t => chip(t.tag, t.c)).join('')}</div>` : '';
+  const row = (k, label, list) => list.length ? `<div class="chips frow" data-kind="${k}">${label ? `<b class="k-${k}">${esc(label)}</b>` : ''}${byRes(list).map(t => chip(t.tag, t.c)).join('')}</div>` : '';
   const rest = TAGS.filter(t => !S.tags.has(t.tag)), top = rest.filter(t => TK[t.tag] === 'top'), art = rest.filter(t => t.ar), plain = rest.filter(t => TK[t.tag] !== 'top' && !t.ar);
   $('#tags').innerHTML = `<div class="chips tools">${pill('top', 'Folder')}${pill('tag', 'Tags')}${TAGS.some(t => t.ar) ? pill('artist', 'Artists') : ''}${pill('cat', 'Categories')}${pill('char', 'Characters')}${TT.types.map(t => pill(t.id, t.name)).join('')}${tEdit ? '<button class="kt kmgr on" data-mode="types">⚙ Types</button>' : ''}</div>`
     + row('selected', '', [...S.tags].map(t => ({tag: t, c: TC[t]}))) + (fon('top') ? row('top', 'Folder', top) : '') + (fon('artist') ? row('artist', 'Artist', art) : '') + (fon('tag') ? row('tag', 'Tags', plain) : '');

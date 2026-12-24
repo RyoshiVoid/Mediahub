@@ -21,7 +21,7 @@ $hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
 <link rel="stylesheet" href="Shared/css/hbg.css?v=<?= @filemtime(__DIR__.'/Shared/css/hbg.css') ?>"><script src="Shared/js/hbg.js?v=<?= @filemtime(__DIR__.'/Shared/js/hbg.js') ?>" defer></script>
 <link rel="stylesheet" href="Shared/css/fx.css?v=<?= @filemtime(__DIR__."/Shared/css/fx.css") ?>"><script src="Shared/js/fx.js?v=<?= @filemtime(__DIR__."/Shared/js/fx.js") ?>" defer></script>
 <link rel="stylesheet" href="Shared/css/dash.css?v=<?= @filemtime(__DIR__."/Shared/css/dash.css") ?>">
-<link rel="stylesheet" href="Shared/css/claude.css?v=<?= @filemtime(__DIR__."/Shared/css/claude.css") ?>"><link rel="stylesheet" href="Shared/css/motion.css?v=16"><script src="Shared/js/motion.js?v=16" defer></script><link rel="stylesheet" href="Shared/css/extras.css?v=11"><script src="Shared/js/extras.js?v=11" defer></script>
+<link rel="stylesheet" href="Shared/css/claude.css?v=<?= @filemtime(__DIR__."/Shared/css/claude.css") ?>"><link rel="stylesheet" href="Shared/css/motion.css?v=23"><script src="Shared/js/motion.js?v=23" defer></script><link rel="stylesheet" href="Shared/css/extras.css?v=30"><script src="Shared/js/extras.js?v=30" defer></script>
 </head>
 <body class="hub">
 <?php readfile(__DIR__.'/Shared/icons.svg'); ?>
@@ -33,8 +33,8 @@ $hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
   <a class="ibtn sidenav" href="Manga/" title="Manga library" aria-label="Manga" data-nav><svg class="ic"><use href="#i-book-open"/></svg><span class="lblset">Manga</span></a>
   <span class="navsep sidenav" aria-hidden="true"></span>
   <span class="grow"></span>
-  <a class="ibtn" href="dictionary.php" title="Name dictionary" aria-label="Dictionary"><svg class="ic"><use href="#i-book-open"/></svg><span class="lblset">Dictionary</span></a>
-  <a class="ibtn ownonly" href="bin.php" data-nav title="Recycle bin (Alt+3)" aria-label="Recycle bin"><svg class="ic"><use href="#i-trash-2"/></svg><span class="lblset">Recycle bin</span></a>
+  <a class="ibtn" href="settings.php#dictionary" title="Name dictionary" aria-label="Dictionary"><svg class="ic"><use href="#i-book-open"/></svg><span class="lblset">Dictionary</span></a>
+  <a class="ibtn ownonly" href="settings.php#bin" title="Recycle bin (Alt+3)" aria-label="Recycle bin"><svg class="ic"><use href="#i-trash-2"/></svg><span class="lblset">Recycle bin</span></a>
   <a class="ibtn" id="acctMe" href="settings.php#profile" title="Your profile" aria-label="Profile"><svg class="ic"><use href="#i-user"/></svg><span class="lblset">Profile</span></a>
   <a class="ibtn" href="settings.php" title="Settings (Alt+,)" aria-label="Settings"><svg class="ic"><use href="#i-settings"/></svg><span class="lblset">Settings</span></a>
 </header>
@@ -101,8 +101,8 @@ $hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
     if (s.manga && s.manga.folders != null) { mBase = num(s.manga.folders) + ' categories' + (s.manga.favs ? ' · ' + num(s.manga.favs) + ' favourites' : ''); paintM(); }
     var gb = function (b) { return b >= 1e12 ? (b / 1e12).toFixed(1) + ' TB' : Math.round(b / 1e9) + ' GB'; };
     if (s.disk && s.disk.free) chips.push('<span class="chip">Free space <b>' + gb(s.disk.free) + '</b></span>');
-    if (s.bin) { var bn = (s.bin.videos || 0) + (s.bin.manga || 0) + (s.bin.trash || 0); if (bn) chips.push('<a class="chip" href="bin.php" data-nav>Recycle bin <b>' + num(bn) + '</b></a>'); }
-    var dot = function (v) { return '<i class="' + (v === true ? '' : v === false ? 'bad' : 'unk') + '"></i>'; };
+    if (s.bin) { var bn = (s.bin.videos || 0) + (s.bin.manga || 0) + (s.bin.trash || 0); if (bn) chips.push('<a class="chip" href="settings.php#bin">Recycle bin <b>' + num(bn) + '</b></a>'); }
+    var dot = function (v) { return '<i class="' + (v === true ? 'ok' : v === false ? 'no' : 'unk') + '"></i>'; };
     if (s.ffmpeg !== undefined) chips.push('<span class="chip">' + dot(s.ffmpeg) + 'ffmpeg</span>');
     if (s.ext) chips.push('<span class="chip">' + dot(s.ext.gd) + 'Covers (GD)</span><span class="chip">' + dot(s.ext.zip) + 'ZIP</span>');
     $('chips').innerHTML = chips.join('');   // (nothing scrolls on this page any more)

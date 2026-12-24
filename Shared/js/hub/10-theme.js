@@ -23,11 +23,22 @@
   /* ---------- theme ---------- */
   var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : {matches: false};
   function theme() { return cfg.theme === 'auto' ? (mq.matches ? 'light' : 'dark') : cfg.theme; }
+  function palette() {   // the chosen theme; the menu's Dark / Light button falls back to the plain one of that kind
+    var t = theme(), find = function (id) { return THEMES.filter(function (p) { return p[0] === id; })[0]; }, p = find(cfg.palette);
+    return p && p[2] === t ? p : find(t === 'light' ? 'light' : 'black');
+  }
   function applyTheme() {
     var t = theme(); if (H.dataset.theme !== t) H.dataset.theme = t;
     ls('vt', t); ls('manga_theme', t);                       // the keys Video and Manga read
     if (D.body) D.body.classList.toggle('light-mode', t === 'light');
-    var m = D.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#ffffff' : '#191919';
+    var m = D.querySelector('meta[name=theme-color]'); if (m) m.content = palette()[4];
+    applyStyle();
+  }
+  var lastLook = null;
+  function crossfade() {   // a new theme, accent or font melts in
+    var look = [cfg.palette, theme(), cfg.accent, cfg.font].join();
+    if (lastLook && look !== lastLook && cfg.motion && !H.classList.contains('m-still')) { H.classList.add('m-theming'); setTimeout(function () { H.classList.remove('m-theming'); }, 450); }
+    lastLook = look;
   }
 
   /* ---------- accent, card size ---------- */
@@ -49,15 +60,23 @@
   var GAPS = {tight: '8px', normal: '14px', airy: '22px'};
   var style = D.createElement('style'); style.id = 'hub-style'; (D.head || H).appendChild(style);
   function applyStyle() {
+    if (!style) return;
     var a = accent(), css = ':root,html body,html body.light-mode{--acc:' + a + '!important;--accent:' + a + '!important;--accent-hover:' + accent(-.08) + '!important;--hub-acc:' + a + '!important}';
     var d = DENS[sec] && DENS[sec][cfg.density];
     if (d) css += 'html{--min:' + d[0] + '!important}@media(min-width:700px){html{--min:' + d[1] + '!important}}';
     var v = ['--hub-gap:' + (GAPS[cfg.gap] || GAPS.normal), '--hub-clamp:' + num(cfg.titles, 0, 3, 2), '--hub-blur:' + num(cfg.blur, 0, 40, 16) + 'px', '--hub-glass:' + num(cfg.glass, 30, 100, 72) + '%', '--hub-bgc1:' + cfg.bgc1, '--hub-bgc2:' + cfg.bgc2];
     TAGK.forEach(function (k) { var c = cfg.tagColors[k[0]]; v.push('--k-' + k[0] + ':' + (/^#[0-9a-f]{6}$/i.test(c || '') ? c : k[3])); });
+    var p = palette(), c = ['bg', 'chrome', 'surface', 'panel', 'tile', 'hover', 'border'].map(function (n, i) { return '--claude-' + n + ':' + p[i + 3]; });
+    c.push('--claude-panel-soft:' + p[5], '--claude-selected:' + p[7], '--claude-bubble:' + p[6], '--claude-control:' + p[4], '--claude-border-strong:' + p[7]);
+    var font = FONTS.filter(function (f) { return f[0] === cfg.font; })[0] || FONTS[0];
+    css += 'html:root[data-theme],html:root[data-theme] body{' + c.join(';') + '}html:root,html:root body{--font-ui:' + font[2] + '}html{font-size:' + cfg.fsize + '%}';
     style.textContent = css + 'html:root{' + v.join(';') + '}';   // html:root outranks the plain :root defaults of the stylesheets that load after this tag
   }
   function applyClasses() {
     H.classList.toggle('nofx', !cfg.motion);
+    ['cards', 'tabs', 'caret', 'comment', 'title', 'open', 'press', 'dialog', 'menu', 'speed', 'pop', 'count'].forEach(function (k) { H.dataset['m' + k] = cfg['a' + k[0].toUpperCase() + k.slice(1)]; });
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    H.classList.toggle('m-still', cfg.aMode === 'reduced' || cfg.aMode === 'system' && calm);
     ['gradient', 'plain'].forEach(function (b) { H.classList.toggle('bg-' + b, cfg.bg === b); });
     ['glass', 'solid', 'outline'].forEach(function (t) { H.classList.toggle('tag-' + t, (cfg.tagLook || 'glass') === t); });
     H.classList.toggle('notitles', +cfg.titles === 0);
@@ -68,11 +87,12 @@
     H.classList.remove('bg-moving');   // nothing moves behind the page any more
     ['full', 'smooth', 'eco'].forEach(function (q) { H.classList.toggle('bgq-' + q, cfg.bgq === q); });
   }
-  function apply() { applyTheme(); applyStyle(); applyClasses(); }
+  function apply() { crossfade(); applyTheme(); applyStyle(); applyClasses(); }
   function fire() { try { dispatchEvent(new CustomEvent('hub:change', {detail: cfg})); } catch (e) {} }
   function set(patch) { Object.assign(cfg, patch); save(); apply(); fire(); }
   function reset() { cfg = Object.assign({}, DEF, {tagColors: {}}); window.Hub.cfg = cfg; ls(KEY, null); ls('hubfx', null); apply(); fire(); }
 
+  if (/[?&]embed=1/.test(location.search)) H.classList.add('embed');
   H.classList.add('hubjs'); apply();
   /* Back / Forward: the browser may hand back the OLD page (bfcache) with the old look - and another tab may change the look: re-read what is saved */
   function reread() {
@@ -82,7 +102,7 @@
   }
   addEventListener('pageshow', function (e) { if (e.persisted) reread(); });
   addEventListener('storage', function (e) { if (e.key === KEY) reread(); });
-  if (!D.querySelector('link[rel~=icon]')) { var fi = D.createElement('link'); fi.rel = 'icon'; fi.href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%23d97757' stroke-width='2.65' stroke-linecap='round'%3E%3Cpath d='M16 2.4v27.2M2.7 16h26.6'/%3E%3Cpath d='M6.2 6.2l19.6 19.6M25.8 6.2L6.2 25.8'/%3E%3Cpath d='M26.9 9.4 5.1 22.6M26.9 22.6 5.1 9.4M9.4 5.1l13.2 21.8M22.6 5.1 9.4 26.9'/%3E%3C/g%3E%3C/svg%3E"; (D.head || H).appendChild(fi); }
+  if (!D.querySelector('link[rel~=icon]')) { var fi = D.createElement('link'); fi.rel = 'icon'; fi.href = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22%236f9bf5%22 fill-rule=%22evenodd%22 d=%22M10 3h12a7 7 0 0 1 7 7v12a7 7 0 0 1-7 7H10a7 7 0 0 1-7-7V10a7 7 0 0 1 7-7zm3 8.2v9.6c0 .9 1 1.5 1.8 1l7.7-4.8c.7-.5.7-1.5 0-2l-7.700-4.800c-.8-.500-1.800.100-1.800 1z%22/%3E%3C/svg%3E"; (D.head || H).appendChild(fi); }
   if (mq.addEventListener) mq.addEventListener('change', function () { if (cfg.theme === 'auto') applyTheme(); });
 
   /* a theme button inside Video / Manga becomes the new global theme */

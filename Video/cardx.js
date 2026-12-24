@@ -6,6 +6,12 @@ function closeCardMenu() {
   if (!cmenu) return; cmenu.remove(); cmenu = null; cmenuFor = 0;
   document.querySelectorAll('.cmore.open').forEach(b => b.classList.remove('open'));
 }
+function favPop(btn, on) {   // a heart jumps up on the thumbnail
+  const R = document.documentElement, th = btn.closest('.th');
+  if (!th || R.classList.contains('nofx') || R.classList.contains('m-still') || R.dataset.mpop === 'off') return;
+  const h = document.createElement('i'); h.className = 'm-heart' + (on ? '' : ' off'); h.innerHTML = '<svg class="ic"><use href="#i-heart"/></svg>'; th.appendChild(h);
+  h.animate([{opacity: 0, scale: .3}, {opacity: 1, scale: 1.25, offset: .3}, {opacity: 1, scale: 1, offset: .65}, {opacity: 0, scale: 1, translate: '0 -18px'}], {duration: 900, easing: 'ease-out'}).onfinish = () => h.remove();
+}
 function openCardMenu(btn) {
   const id = +btn.dataset.id, x = V[id]; if (!x) return;
   if (cmenu && cmenuFor === id) { closeCardMenu(); return; }
@@ -16,11 +22,11 @@ function openCardMenu(btn) {
     b.innerHTML = (ico.startsWith('<') ? cmIc(ico) : `<svg class="ic"><use href="#i-${ico}"/></svg>`) + `<span>${label}</span>`;
     b.onclick = e => { e.preventDefault(); e.stopPropagation(); closeCardMenu(); fn(); }; m.appendChild(b);
   };
-  item('heart', x.fav ? 'Remove from favourites' : 'Add to favourites', () => toggleFav(id), x.fav ? 'on' : '');
-  item('pencil', 'Edit: rename, tags, picture', () => openEdit(id));
+  item('heart', x.fav ? 'Unfavorite' : 'Favorite', () => { favPop(btn, !x.fav); toggleFav(id); }, x.fav ? 'on' : '');
+  item('pencil', 'Edit', () => openEdit(id));
   item('info', 'Info', () => openVInfo(id));
   if (window.VQueueAdd) {
-    item('<path d="M12 5v14M5 12h14"/>', 'Add to play queue', () => VQueueAdd(id, x.name, false));
+    item('<path d="M12 5v14M5 12h14"/>', 'Queue', () => VQueueAdd(id, x.name, false));
     item('skip-forward', 'Play next', () => VQueueAdd(id, x.name, true));
   }
   item('<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 12.5l3 3 5-6"/>', 'Select', () => { setSel(true); SEL.add(id); selLast = id; paintSel(); });

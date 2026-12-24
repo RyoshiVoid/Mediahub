@@ -3,12 +3,21 @@
   function buildSwitcher() {
     var old = D.querySelector('.hubl'); if (!old || !cfg.switcher || D.querySelector('.hubsw')) return;
     var w = D.createElement('div'); w.className = 'hubsw'; w.setAttribute('role', 'navigation'); w.setAttribute('aria-label', 'Sections');
-    w.innerHTML = '<a class="hubsw-home" href="' + target('hub') + '" title="Hub (Alt+0)" aria-label="Hub">' + ico('layout-grid') + '</a>' +
+    w.innerHTML = '<a class="hubsw-me" href="' + BP + 'settings.php#profile" title="Your profile" aria-label="Your profile">' + ico('user') + '</a>' +
       ['video', 'manga'].map(function (s) {
         var on = sec === s;
         return '<a href="' + (on ? BP + SECT[s].dir : target(s)) + '" data-s="' + s + '" class="' + (on ? 'on' : '') + '" title="' + SECT[s].name + ' (Alt+' + SECT[s].key + ')"' + (on ? ' aria-current="page"' : '') + '>' + ico(SECT[s].icon) + '<span>' + SECT[s].name + '</span></a>';
       }).join('');
     old.replaceWith(w);
+    var home = D.querySelector('#home, #homeBtn');   // the Hub button takes the old home button's place
+    if (home) {
+      var a = D.createElement('a'); a.className = 'hub-first'; a.href = target('hub'); a.title = 'Hub (Alt+0)'; a.setAttribute('aria-label', 'Hub'); a.innerHTML = ico('layout-grid');
+      home.style.display = 'none'; home.parentNode.insertBefore(a, home);
+    }
+    fetch(BP + 'Shared/api/profile.php?a=people', {credentials: 'same-origin'}).then(function (r) { return r.json(); }).then(function (d) {
+      var me = (d.people || []).filter(function (p) { return p.id === d.me; })[0];
+      if (me && me.av) w.querySelector('.hubsw-me').innerHTML = '<img alt="" src="' + BP + 'Shared/api/avatar.php?u=' + me.id + '&v=' + me.av + '">';
+    }).catch(function () {});
   }
 
   /* ---------- the menu drawer: navigation, theme, refresh and the section's own actions, in one place ----------
@@ -62,23 +71,38 @@
     menu.id = 'hubmenu'; menu.className = 'hubmenu'; menu.hidden = true;
     menu.innerHTML = '<div class="hm-scrim"></div>' +
       '<aside class="hdrawer" role="dialog" aria-modal="true" aria-label="Menu">' +
-      '<div class="hd-head"><span class="hd-ic">' + ico(here.icon) + '</span><span class="hd-t"><b>' + here.name + '</b><small>Media Hub</small></span><button type="button" class="hd-x" aria-label="Close menu">' + ico('x') + '</button></div>' +
+      '<div class="hd-head"><span class="hd-logo">' + ico('play') + '</span><b>Media Hub</b></div>' +
       '<div class="hd-body">' +
-      '<p class="hd-lbl">Go to</p><nav class="hd-list" aria-label="Sections">' +
-      go(target('hub'), 'layout-grid', 'Hub', 'Alt 0', sec === 'hub') +
-      ['video', 'manga'].map(function (s) { return go(sec === s ? BP + SECT[s].dir : target(s), SECT[s].icon, SECT[s].name, 'Alt ' + SECT[s].key, sec === s); }).join('') +
-      (sec === 'video' || sec === 'manga' ? '<button type="button" class="hm-go hm-bin" data-bin="' + binSec + '">' + ico('trash-2') + '<span>Recycle bin</span><em>Alt 3</em></button>' : go(target('bin'), 'trash-2', 'Recycle bin', 'Alt 3', sec === 'bin')) +
-      go(target('settings'), 'settings', 'Settings', 'Alt ,', sec === 'settings') +
+      '<nav class="hd-list" aria-label="Sections">' +
+      go(target('hub'), 'layout-grid', 'Hub', '', sec === 'hub') +
+      ['video', 'manga'].map(function (s) { return go(sec === s ? BP + SECT[s].dir : target(s), SECT[s].icon, SECT[s].name, '', sec === s); }).join('') +
+      '<span class="hd-sep" aria-hidden="true"></span>' +
+      go(BP + 'dictionary.php', 'book-open', 'Dictionary', '', /dictionary\.php$/.test(location.pathname)) +
+      (sec === 'video' || sec === 'manga' ? '<button type="button" class="hm-go hm-bin ownonly" data-bin="' + binSec + '">' + ico('trash-2') + '<span>Recycle bin</span></button>' : go(target('bin'), 'trash-2', 'Recycle bin', '', sec === 'bin')) +
+      go(BP + 'settings.php#profile', 'user', 'Profile', '', false) +
+      go(target('settings'), 'settings', 'Settings', '', sec === 'settings') +
       '</nav>' +
       '<p class="hd-lbl hd-ownlbl" hidden>' + (sec === 'video' || sec === 'manga' ? 'In ' + here.name : 'This page') + '</p><div class="hd-list hd-own" hidden></div>' +
       '<p class="hd-lbl">Look</p>' +
       '<div class="hd-row"><span>' + ico('sun-moon') + 'Theme</span><span class="hd-seg hd-theme" role="group" aria-label="Theme"><button type="button" data-t="dark">Dark</button><button type="button" data-t="light">Light</button><button type="button" data-t="auto">Auto</button></span></div>' +
       '<div class="hd-row"><span>' + ico('sparkles') + 'Animations</span><button type="button" class="tog hd-fx" role="switch" aria-label="Animations"></button></div>' +
       '<div class="hd-list"><button type="button" class="hm-act hm-reload">' + ico('refresh-cw') + '<span>Refresh</span><em>' + (sec === 'video' ? 'looks for new videos' : sec === 'manga' ? 'reads the folder again' : 'reloads the page') + '</em></button></div>' +
-      '</div></aside>';
+      '</div><button type="button" class="hd-x" aria-label="Close menu">' + ico('menu') + '<span>Menu</span></button></aside>';
     D.body.appendChild(menu);
 
-    menuBtn.onclick = function () { menu.hidden ? openMenu() : closeMenu(); };
+    // on the hub (computer) the side panel IS the menu: its Menu button tucks it away and brings it back
+    var panel = D.body.matches('.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage)') && head.classList.contains('hubbar');
+    var wide = window.matchMedia && matchMedia('(min-width:900px)');
+    if (panel && ls('hub_tucked') === '1') H.classList.add('hub-tucked');
+    menuBtn.onclick = function () {
+      if (!(panel && wide && wide.matches)) { menu.hidden ? openMenu() : closeMenu(); return; }
+      var tuck = !H.classList.contains('hub-tucked'), still = H.classList.contains('nofx') || H.classList.contains('m-still') || !head.animate;
+      var flip = function () {
+        H.classList.toggle('hub-tucked', tuck); ls('hub_tucked', tuck ? '1' : null);
+        if (!still) head.animate([{translate: '110% 0'}, {translate: '0 0'}], {duration: 320, easing: 'cubic-bezier(.22,1,.36,1)'});
+      };
+      if (still) flip(); else head.animate([{translate: '0 0'}, {translate: '110% 0'}], {duration: 180, easing: 'ease-in'}).onfinish = flip;
+    };
     menu.querySelector('.hm-scrim').onclick = function () { closeMenu(); };
     menu.querySelector('.hd-x').onclick = function () { closeMenu(); };
     menu.addEventListener('click', function (e) {

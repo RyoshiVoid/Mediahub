@@ -25,9 +25,10 @@
     if (!go) return;
     e.preventDefault(); e.stopImmediatePropagation();      // Alt+1 must not also "jump to 10 %" in the player
     if (go === 'bin' && (sec === 'video' || sec === 'manga') && window.BinPanel) { closeMenu(true); window.BinPanel.open(sec === 'manga' ? 'manga' : 'videos'); return; }   // the bin opens over the page
+    if (go === 'settings' && window.HubSettings) { window.HubSettings.open(); return; }
     if (go !== sec) { remember(); location.href = target(go); }
   }, true);
 
-  window.Hub = {cfg: cfg, set: set, reset: reset, target: target, section: section, base: BP, DEF: DEF, KEY: KEY, ACCENTS: ACCENTS, TAGK: TAGK, theme: theme, accent: accent, SECT: SECT,
+  window.Hub = {cfg: cfg, set: set, reset: reset, target: target, section: section, base: BP, DEF: DEF, KEY: KEY, ACCENTS: ACCENTS, THEMES: THEMES, FONTS: FONTS, TAGK: TAGK, theme: theme, accent: accent, SECT: SECT,
     menu: addMenu, openMenu: function () { openMenu(); }, closeMenu: function () { closeMenu(); }, toast: toast};
 

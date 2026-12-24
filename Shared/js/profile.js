@@ -37,7 +37,7 @@
       root.appendChild(h('div', {class: 'pf-tools'}, [h('button', {type: 'button', class: 'pf-btn', onclick: function () { fetch(HubAU.api2, {method: 'POST', body: new URLSearchParams({a: 'logout'}), credentials: 'same-origin'}).then(function () { location.href = 'index.php'; }); }}, 'Stop being a guest')]));
     } else if (a.can_create_owner) {
       root.appendChild(h('p', {}, 'Make your owner account to sign in from your phone and other computers, to invite friends and to write comments.'));
-      root.appendChild(h('div', {class: 'pf-tools'}, [h('a', {class: 'pf-btn primary', href: 'settings.php#sec-accounts'}, 'Create the owner account')]));
+      root.appendChild(h('div', {class: 'pf-tools'}, [h('a', {class: 'pf-btn primary', href: 'settings.php#accounts', onclick: function (e) { if (window.HubOwnerForm) { e.preventDefault(); window.HubOwnerForm(); } }}, 'Create the owner account')]));
     }
   }
   function draw(p, canAv, people) {
@@ -60,7 +60,7 @@
     if (p.self) {
       var ta = h('textarea', {rows: 3, maxlength: 300, placeholder: 'A few words about you (shown to everybody here)'}); ta.value = p.bio;
       main.appendChild(h('h3', {}, 'About me')); main.appendChild(ta);
-      main.appendChild(h('div', {class: 'pf-tools'}, [h('button', {type: 'button', class: 'pf-btn primary', onclick: function () { post(new URLSearchParams({a: 'bio', bio: ta.value})).then(function (r) { msg.textContent = r.error || 'Saved'; }); }}, 'Save'), h('a', {class: 'pf-btn', href: 'settings.php#protect'}, 'Name and password: Settings')]));
+      main.appendChild(h('div', {class: 'pf-tools'}, [h('button', {type: 'button', class: 'pf-btn primary', onclick: function () { post(new URLSearchParams({a: 'bio', bio: ta.value})).then(function (r) { msg.textContent = r.error || 'Saved'; }); }}, 'Save'), h('a', {class: 'pf-btn', href: 'settings.php#accounts', onclick: function (e) { if (window.HubAccountForm && window.HubAccountForm(p.display, load)) e.preventDefault(); }}, 'Change name or password')]));
     } else if (p.bio) { main.appendChild(h('h3', {}, 'About')); main.appendChild(h('p', {class: 'pf-bio'}, p.bio)); }
     main.appendChild(msg);
     main.appendChild(h('h3', {}, 'Recent comments'));
@@ -72,5 +72,6 @@
     });
     wrap.appendChild(main); wrap.appendChild(side); root.appendChild(wrap);
   }
-  load();
+  window.HubProfile = function (e) { root = e; load(); };
+  if (root) load();
 })();

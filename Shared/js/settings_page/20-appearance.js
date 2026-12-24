@@ -4,7 +4,7 @@
 
   var animShared = {};
   panes.push({id: 'appearance', icon: 'palette', title: 'Appearance', sub: 'Theme, colour and the size of things. Changes apply right away.', build: function () {
-    var swatch = el('div', {class: 'swatches'}), custom = el('input', {type: 'color', title: 'Custom colour', value: '#d97757'});
+    var swatch = el('div', {class: 'swatches'}), custom = el('input', {type: 'color', title: 'Custom colour', value: '#6f9bf5'});
     var sw = H.ACCENTS.map(function (c) { var b = el('button', {type: 'button', title: c, style: '--c:' + c, onclick: function () { A.set(c); refreshAll(); say('Saved'); }}); swatch.appendChild(b); return [b, c]; });
     custom.oninput = function () { A.set(custom.value); refreshAll(); };
     custom.onchange = function () { say('Saved'); }; swatch.appendChild(custom);
@@ -56,10 +56,26 @@
       });
     }
     loadTypes();
+    var pals = el('div', {class: 'm-themes'}), fontl = el('div', {class: 'm-themes m-fonts'});
+    H.THEMES.forEach(function (p) {
+      var b = el('button', {type: 'button', style: '--a:' + p[3] + ';--b:' + p[6] + ';--c:' + p[10], onclick: function () { H.set({palette: p[0], theme: p[2], accent: p[10]}); refreshAll(); say('Saved'); }}, [el('i'), p[1]]);
+      pals.appendChild(b); refreshers.push(function () { b.classList.toggle('on', H.cfg.palette === p[0] && H.theme() === p[2]); });
+    });
+    H.FONTS.forEach(function (f) {
+      var b = el('button', {type: 'button', style: 'font-family:' + f[2], onclick: function () { H.set({font: f[0]}); refreshAll(); say('Saved'); }}, [el('b', {}, 'Aa'), f[1]]);
+      fontl.appendChild(b); refreshers.push(function () { b.classList.toggle('on', H.cfg.font === f[0]); });
+    });
+    var FS = hubKey('fsize');
     return [
       grp('Colours'),
-      row('Theme', 'Auto follows your system setting. Also in the menu of every page.', seg([['auto', 'Auto'], ['dark', 'Dark'], ['light', 'Light']], T.get, T.set)),
+      row('Theme', 'Pick a look. It also sets the matching accent colour.', []),
+      el('div', {class: 'setrow wide'}, [pals]),
+      row('Light or dark', 'Auto follows your system setting. Also in the menu of every page.', seg([['auto', 'Auto'], ['dark', 'Dark'], ['light', 'Light']], T.get, T.set)),
       row('Accent colour', 'Used for highlights, progress and the active tab. Very dark colours are lightened so text stays readable.', swatch),
+      grp('Font'),
+      row('Font', 'Used for all text. Japanese and other scripts use your device font.', []),
+      el('div', {class: 'setrow wide'}, [fontl]),
+      row('Text size', 'Makes text bigger or smaller on this device.', seg([[90, 'Small'], [100, 'Normal'], [112, 'Large'], [125, 'Huge']], FS.get, function (v) { FS.set(+v); })),
       grp('Cards'),
       row('Card size', 'How big the thumbnails and covers are in the lists.', seg([['compact', 'Compact'], ['normal', 'Normal'], ['large', 'Large']], DE.get, DE.set)),
       row('Toolbar follows you', 'The toolbar in Video and Manga hides while you scroll down and returns when you scroll up.', toggle(hubKey('stickyTags').get, hubKey('stickyTags').set)),

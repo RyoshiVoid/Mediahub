@@ -25,11 +25,19 @@ function sceneGet(id) {
 }
 function stopPrev() {
   clearTimeout(hvT); if (!hv) return;
-  clearInterval(hv.iv); hv.pane?.remove(); hv.bar?.remove(); hv.el.classList.remove('pv', 'scwait'); hv = null;
+  clearInterval(hv.iv); clearTimeout(hv.vt); if (hv.vid) { hv.vid.pause(); hv.vid.removeAttribute('src'); hv.vid.load(); hv.vid.remove(); } hv.pane?.remove(); hv.bar?.remove(); hv.el.classList.remove('pv', 'scwait'); hv = null;
 }
 function startPrev(th) {
   const id = +th.parentElement.dataset.id; if (!V[id]) return;
   const h = hv = {el: th, id, iv: 0, idle: 0, pane: null, bar: null, move: null}; hvAt = Date.now(); th.classList.add('scwait');
+  h.vt = setTimeout(() => {   // still there: play the video itself, muted
+    const x = V[id]; if (hv !== h || cantPlay(x)) return;
+    const m = h.vid = document.createElement('video'); m.className = 'pvvid'; m.muted = true; m.loop = true; m.playsInline = true;
+    fullOf(id).then(f => { if (hv === h && f) { m.src = srcOf(f); m.play().catch(() => {}); } });
+    m.onloadedmetadata = () => { if (m.duration > 30) m.currentTime = m.duration * .1; };
+    m.onplaying = () => { clearInterval(h.iv); h.move = null; h.bar?.remove(); th.classList.remove('scwait'); m.classList.add('on'); };
+    th.appendChild(m);
+  }, 1100);
   sceneGet(id).then(o => {
     if (hv !== h) return; th.classList.remove('scwait'); if (o.st !== 'ready') return;
     const d = o.d, n = Math.max(1, d.n), W = th.clientWidth, H = th.clientHeight; if (!W || !H) return;
@@ -39,6 +47,7 @@ function startPrev(th) {
     th.append(pane, bar); h.pane = pane; h.bar = bar; th.classList.add('pv');
     const show = i => { i = Math.max(0, Math.min(n - 1, i)); pane.style.backgroundPosition = `${-(i % d.cols) * fw - (fw - W) / 2}px ${-Math.floor(i / d.cols) * fh - (fh - H) / 2}px`; bar.firstChild.style.width = (n > 1 ? i / (n - 1) * 100 : 100) + '%'; };
     const k = Math.min(n, 12), picks = Array.from({length: k}, (_, j) => k > 1 ? Math.round(j * (n - 1) / (k - 1)) : 0); let j = 0; show(picks[0]);
+    if (h.vid?.classList.contains('on')) { bar.remove(); return; }
     h.iv = setInterval(() => { if (Date.now() < h.idle) return; j = (j + 1) % k; show(picks[j]); }, 650);
     h.move = e => { const r = th.getBoundingClientRect(); h.idle = Date.now() + 1400; show(Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (n - 1))); };
   });
@@ -93,7 +102,7 @@ addEventListener('scroll', () => { warmStop = true; warmScenes(); }, {passive: t
 new MutationObserver(warmScenes).observe(grid, {childList: true});
 grid.addEventListener('pointermove', e => { if (hv?.move && e.pointerType === 'mouse' && hv.el.contains(e.target)) hv.move(e); });
 if (!touch) {
-  grid.addEventListener('mouseover', e => { const th = e.target.closest('.th'); if (!th || th === hot || selOn || noPrev() || e.target.closest('.cmore')) return; hot = th; stopPrev(); hvT = setTimeout(() => startPrev(th), 450); });
+  grid.addEventListener('mouseover', e => { const th = e.target.closest('.th'); if (!th || th === hot || selOn || noPrev() || e.target.closest('.cmore')) return; hot = th; stopPrev(); hvT = setTimeout(() => startPrev(th), 700); });
   grid.addEventListener('mouseout', e => { const th = e.target.closest('.th'); if (th && !th.contains(e.relatedTarget)) { hot = null; stopPrev(); } });
 }
 if (hasTouch) {   // hold a thumbnail for ~0.35 s

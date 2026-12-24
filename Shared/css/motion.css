@@ -1,0 +1,298 @@
+/* Motion layer. Loaded after claude.css. Timing follows dsh-claude-style's style guide. */
+:root{--m-fast:120ms;--m-surface:150ms;--m-open:250ms;--m-settle:cubic-bezier(.22,1,.36,1);--m-glide:cubic-bezier(.22,.61,.36,1)}
+@media all{
+@keyframes m-rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes m-grow{from{opacity:0;transform:scale(.97)}}
+@keyframes m-fade{from{opacity:0}}
+@keyframes m-pulse{50%{opacity:.45}}
+/* press and hover */
+html:not(.nofx):not(.m-still) body :is(button,.btn,.ibtn,a.chip,.hm-go,.hm-act){transition:background-color var(--m-fast),border-color var(--m-fast),color var(--m-fast),transform var(--m-fast),scale var(--m-fast)!important}
+html:not(.nofx):not(.m-still) body :is(button,.btn,.ibtn,a.chip):active{transform:scale(.97)}
+@media (hover:hover){
+html:not(.nofx):not(.m-still) body .card .th{transition:transform var(--m-fast) ease,box-shadow var(--m-fast),border-color var(--m-fast)!important}
+html:not(.nofx):not(.m-still) body .card:hover .th{transform:translateY(-4px)!important;box-shadow:0 6px 18px rgba(0,0,0,.18)!important}
+}
+/* dialogs, panels, menus, jobs */
+html:not(.nofx):not(.m-still) body :is(.hmodal,.bmodal):not([hidden]){animation:m-fade var(--m-surface)!important}
+html:not(.nofx):not(.m-still) body :is(.hmodal,.bmodal):not([hidden])>.mbox{animation:m-grow var(--m-open) var(--m-settle)!important}
+html:not(.nofx):not(.m-still) body :is(.pane.on,.dppanel,#jobs .job){animation:m-rise var(--m-open) var(--m-settle)!important}
+html:not(.nofx):not(.m-still) body .pm-sub.on{animation:m-grow var(--m-surface) var(--m-settle)!important}
+/* sidebars */
+html:not(.nofx):not(.m-still) body :is(.hdrawer,.chapter-drawer){transition-duration:var(--m-open)!important;transition-timing-function:var(--m-glide)!important}
+html:not(.nofx):not(.m-still) body .drawer-backdrop.show{animation:m-fade var(--m-open)}
+/* loading placeholders breathe */
+html:not(.nofx):not(.m-still) body :is(.card.sk,.skl){animation:m-pulse 1.6s ease-in-out infinite!important}
+}
+@media all{
+.m-caret{border-right:2px solid currentColor}
+}
+@keyframes m-blink{50%{opacity:0}}
+/* one pill that glides between tabs, with the same ease as the text caret */
+html body :is(.hubsw,#views,#mviews){position:relative;isolation:isolate}
+html body .settabs{isolation:isolate}   /* stays sticky on a computer, static on a phone */
+.m-pill{position:absolute;left:0;top:0;z-index:-1;border-radius:999px;background:var(--claude-accent-soft,rgba(128,128,128,.2));pointer-events:none}
+.m-pill.go{transition:transform .18s ease-out,width .18s ease-out,height .18s ease-out}
+html body .m-tabs>:is(a,button){border:0!important;box-shadow:none!important;background:transparent!important;border-radius:999px!important}
+html body :is(#views,#mviews){border:0!important;gap:4px;padding-top:6px;padding-bottom:6px;align-items:center}
+html body :is(#views,#mviews)>:is(a,button){height:34px!important;padding:0 14px!important}
+/* no hard rectangles: top bars, manga header, dynamic island */
+html body .hubbar{border-bottom:0!important}
+html body header.mhead{border:0!important;border-radius:0 0 20px 20px!important;align-items:center}
+html body .mhead :is(button,.hubl,.sw input){border-radius:999px!important}
+html body .isl,html body .isl-live,html body .isl .isl-b{border-radius:999px!important;border-color:transparent!important}
+html body .isl[data-m=cd],html body .isl[data-m=msg].on{border-radius:22px!important}
+@media (max-width:600px){
+html body header.mhead{flex-wrap:nowrap;gap:6px;padding-left:8px;padding-right:8px}
+html body .mhead .sw{flex:1 1 0!important;min-width:0}
+html body .mhead>button,html body .mhead .hright{flex:none}
+html body #mviews{overflow-x:auto;flex-wrap:nowrap}
+html body #mviews .vsep{display:none}
+}
+/* manga reader bar and the sticky tab strip: rounded, no hard box */
+html body .bottom-navbar{border-color:transparent!important;border-radius:999px!important;max-width:calc(100vw - 16px);box-sizing:border-box}
+html body .bottom-navbar .nav-btn,html body .chapter-badge{border-radius:999px!important}
+html body #stk.stuck{border:0!important;border-radius:0 0 20px 20px!important}
+@media (max-width:430px){
+html body .bottom-navbar{gap:2px;padding-left:6px;padding-right:6px}
+html body .bottom-navbar .nav-btn{min-width:40px;padding:0 8px}
+html body .bottom-navbar .nav-btn span{display:none}
+}
+/* Video header looks exactly like the Manga one; no underline under the gliding pill */
+html body header.glass,html body header.mhead{border:0!important;border-radius:0 0 20px 20px!important}
+html body header.glass :is(button,.hubl,.sw input){border-radius:999px!important}
+html body :is(#views,#mviews) :is(button,a):is(.on,[aria-pressed=true]){box-shadow:none!important;border:0!important}
+/* manga reader bar: title on one short line above it; smaller on a computer */
+html body .chapter-badge{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(70vw,420px);bottom:calc(72px + env(safe-area-inset-bottom,0px))!important;pointer-events:none}
+@media (min-width:700px){
+html body .bottom-navbar{padding:4px 8px;gap:2px;bottom:14px}
+html body .bottom-navbar .nav-btn{height:30px;min-height:0;padding:0 9px;font-size:.7rem}
+html body .bottom-navbar .nav-btn .ic{width:15px;height:15px}
+html body .chapter-badge{bottom:58px!important}
+}
+/* close and back sit low enough to press on phones */
+@media (max-width:760px),(pointer:coarse){
+html body #rclose,html body #rback,html body.mplay .mpx{top:calc(max(env(safe-area-inset-top,0px),24px) + 16px)!important;width:46px;height:46px;z-index:2700}
+}
+/* see-through manga loading screen */
+html body .hub-gate{background:rgba(10,10,14,.55)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@media all{
+@keyframes m-open{from{opacity:0;translate:0 24px;scale:.97}}
+@keyframes m-slide{from{translate:100% 0}}
+/* opening a manga or a video */
+html:not(.nofx):not(.m-still) body :is(#player:not([hidden]),.hub-gate:not([hidden])){animation:m-fade .3s ease-out}
+html:not(.nofx):not(.m-still) body #reader:not([hidden]){animation:m-fade .3s ease-out}
+html:not(.nofx):not(.m-still) body #player:not([hidden])>.pcol,html:not(.nofx):not(.m-still) body.mplay :is(#sinfo,#mside){animation:m-open var(--m-open) var(--m-settle)}
+/* the three-lines menu */
+html:not(.nofx):not(.m-still) body .hubmenu:not([hidden]){animation:m-fade var(--m-open)}
+html:not(.nofx):not(.m-still) body .hubmenu:not([hidden]) .hdrawer{animation:m-slide .32s var(--m-settle)}
+}
+/* privacy buttons inside the menu */
+html body .hdrawer .au-quick{position:static!important;opacity:1;justify-content:center;padding:10px;flex:none;margin-top:auto}
+/* phone: one row of reader buttons, and room under them on the manga card */
+@media (max-width:760px),(pointer:coarse){
+html body #rclose,html body #rback,html body #rinfo,html body #rmark{top:calc(max(env(safe-area-inset-top,0px),24px) + 16px)!important;width:46px;height:46px}
+html body #rclose{left:10px}html body #rback{left:62px}html body #rinfo{left:114px}html body #rmark{left:166px}
+html body.mplay .mpx.mpback{left:62px}
+html body.mplay #mlay{padding-top:calc(max(env(safe-area-inset-top,0px),24px) + 76px)!important}
+}
+/* touch has no hover: cards sink while a finger is on them, dialogs come up from the bottom */
+@media (pointer:coarse){html body :is(.card,.world){-webkit-tap-highlight-color:transparent}}
+@media (pointer:coarse){
+html:not(.nofx):not(.m-still) body :is(.card,.world){transition:scale .28s var(--m-settle)}
+html:not(.nofx):not(.m-still) body :is(.card,.world):active{scale:.95;transition-duration:90ms}
+html:not(.nofx):not(.m-still) body :is(button,.btn,.ibtn,a.chip):active{transform:none;scale:.93}
+}
+@media (max-width:600px){
+@keyframes m-sheet{from{opacity:0;translate:0 45%}}
+html:not(.nofx):not(.m-still) body :is(.hmodal,.bmodal):not([hidden])>.mbox{animation:m-sheet .32s var(--m-settle)!important}
+}
+/* one page colour behind Video, Manga and the hub */
+html:root.hubjs.hubjs[data-theme][data-theme]{background:var(--claude-bg)!important}
+
+/* ---------- fonts and the theme / font pickers ---------- */
+@font-face{font-family:'Nunito';src:url('../fonts/nunito-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Nunito';src:url('../fonts/nunito-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Nunito';src:url('../fonts/nunito-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Nunito';src:url('../fonts/nunito-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Poppins';src:url('../fonts/poppins-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Poppins';src:url('../fonts/poppins-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Poppins';src:url('../fonts/poppins-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Poppins';src:url('../fonts/poppins-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Lexend';src:url('../fonts/lexend-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Lexend';src:url('../fonts/lexend-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Lexend';src:url('../fonts/lexend-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Lexend';src:url('../fonts/lexend-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Atkinson';src:url('../fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Atkinson';src:url('../fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+html body .m-themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;width:100%}
+html body .m-themes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:9px 6px;border:1px solid var(--claude-border-strong);border-radius:16px;background:var(--claude-control);color:var(--claude-text);font-size:.85rem;cursor:pointer}
+html body .m-themes i{width:100%;height:30px;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:radial-gradient(circle at 80% 50%,var(--c) 0 7px,transparent 8px),linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
+html body .m-themes button.on{border-color:var(--claude-accent);box-shadow:0 0 0 2px var(--claude-accent)!important}
+/* ---------- hub: bigger Video and Manga, the whole card opens it ---------- */
+html body .world{padding:24px;border-radius:26px;cursor:pointer}
+html body .wmain{position:static;gap:16px}
+html body .wmain::after{content:'';position:absolute;inset:0;z-index:3}
+html body .world :is(.wcards a,.wcards button){position:relative;z-index:4}
+html body .wicon{width:52px;height:52px;border-radius:18px}
+html body .wicon .ic{width:25px;height:25px}
+html body .wtitle{font-size:1.45rem}
+html body .wtitle small{font-size:.86rem}
+html body .warrow{width:44px;height:44px;border-radius:999px;background:var(--claude-tile)}
+html body .warrow .ic{width:20px;height:20px}
+html body .wdesc{font-size:.92rem}
+html body .wcards .dcard{border-radius:18px}
+/* ---------- hub on a computer: menu on the right, rounded like the Video / Manga bar ---------- */
+@media (min-width:900px){
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar{inset:12px 12px 12px auto;height:auto;width:230px;border:1px solid var(--claude-border)!important;border-radius:28px!important;padding:16px 12px}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar .ibtn,html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar .hubmenu-btn{height:44px;border-radius:999px!important;padding:0 16px}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar .ibtn.here{background:var(--claude-accent-soft);color:var(--claude-accent)}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubmain{margin:0 254px 0 0}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubmain > .hero,html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubmain > .worlds,html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubmain > .statrow{max-width:1240px}
+}
+@media (max-width:899px){html body .hubbar .here{display:none!important}}
+/* ---------- phones: menu within reach, bigger buttons, readable small print ---------- */
+@media (max-width:760px),(pointer:coarse){
+  html body .hdrawer .hd-head{padding-top:calc(max(env(safe-area-inset-top,0px),24px) + 16px)}
+  html body .hdrawer .hd-x{width:46px;height:46px;border-radius:999px;background:var(--claude-hover)}
+  html body .hdrawer .hd-x .ic{width:22px;height:22px}
+  html body .hdrawer :is(.hm-go,.hm-act){height:48px;border-radius:999px;font-size:.95rem}
+  html body .hdrawer .hd-seg button{height:38px;padding:0 12px;font-size:.85rem}
+  html body .hdrawer .hd-seg{border-radius:999px}html body .hdrawer .hd-seg button{border-radius:999px}
+  html body .hdrawer :is(.hm-go,.hm-act) em{display:none}
+  html body .hdrawer :is(.hd-lbl,.hd-t small){font-size:.78rem}
+  html body .hubbar :is(.ibtn,.hubmenu-btn),html body .mhead .hubmenu-btn,html body header.glass .hubmenu-btn{min-width:44px;height:44px;border-radius:999px!important}
+}
+
+/* ---------- the choices (Settings > Appearance > Animations) ---------- */
+html[data-mspeed=fast]{--m-fast:80ms;--m-surface:100ms;--m-open:170ms}
+html[data-mspeed=relaxed]{--m-fast:180ms;--m-surface:240ms;--m-open:420ms}
+html body .card:not(.sk){animation:none!important}
+html:not(.nofx):not(.m-still) .m-pill.go{transition-duration:var(--m-surface)}
+html:not(.nofx):not(.m-still)[data-mtabs=bounce] .m-pill.go{transition:transform var(--m-open) cubic-bezier(.34,1.56,.64,1),width var(--m-open) cubic-bezier(.34,1.56,.64,1)}
+html[data-mtabs=instant] .m-pill.go{transition:none}
+html[data-mpress=off] body :is(.card,.world,button,.btn,.ibtn,a.chip):active{scale:1!important;transform:none!important}
+html:not(.nofx):not(.m-still)[data-mpress=bounce] body :is(.card,.world,button,.btn,.ibtn,a.chip){transition:scale .45s cubic-bezier(.34,2.4,.64,1)!important}
+html:not(.nofx):not(.m-still)[data-mpress=bounce] body :is(.card,.world,button,.btn,.ibtn,a.chip):active{scale:.9;transition-duration:80ms!important}
+@keyframes m-sheet{from{opacity:0;translate:0 45%}}
+html:not(.nofx):not(.m-still)[data-mdialog=sheet] body :is(.hmodal,.bmodal):not([hidden])>.mbox{animation:m-sheet var(--m-open) var(--m-settle)!important}
+html:not(.nofx):not(.m-still)[data-mdialog=grow] body :is(.hmodal,.bmodal):not([hidden])>.mbox{animation:m-grow var(--m-open) var(--m-settle)!important}
+html:not(.nofx):not(.m-still)[data-mdialog=fade] body :is(.hmodal,.bmodal):not([hidden])>.mbox{animation:m-fade var(--m-open)!important}
+html[data-mdialog=off] body :is(.hmodal,.bmodal,.mbox){animation:none!important}
+html:not(.nofx):not(.m-still)[data-mmenu=fade] body .hubmenu:not([hidden]) .hdrawer{animation:m-fade var(--m-open)!important}
+html[data-mmenu=off] body :is(.hubmenu,.hubmenu .hdrawer){animation:none!important}
+html:not(.nofx):not(.m-still)[data-mopen=up] body :is(#player:not([hidden]),#reader:not([hidden])){animation:m-sheet var(--m-open) var(--m-settle)!important}
+html[data-mopen=off] body :is(#player,#reader,#player>.pcol,#sinfo,#mside,.hub-gate){animation:none!important}
+/* "Always": keep our movement even when the device asks for less */
+html:not(.nofx):not(.m-still) #m-set{animation:m-fade var(--m-surface)}
+html:not(.nofx):not(.m-still) #m-set .m-sheet{animation:m-grow var(--m-open) var(--m-settle)}
+@media (max-width:700px){html:not(.nofx):not(.m-still) #m-set .m-sheet{animation:m-sheet var(--m-open) var(--m-settle)}}
+html.m-theming,html.m-theming *{transition:background-color .4s,color .4s,border-color .4s!important}
+
+/* ---------- resolution badge: solid, readable over any picture ---------- */
+html body .card .res{background:rgba(0,0,0,.82)!important;border:0!important;color:#fff!important;font-weight:700;border-radius:999px;padding:0 9px}
+html body .card .res.r4{background:var(--claude-accent)!important;color:#000!important}
+.m-heart{position:absolute;inset:0;margin:auto;width:64px;height:64px;z-index:5;display:grid;place-items:center;border-radius:999px;background:rgba(0,0,0,.6);color:#ff5c7a;pointer-events:none}
+.m-heart .ic{width:32px;height:32px;fill:currentColor}
+.m-heart.off{color:#fff}.m-heart.off .ic{fill:none}
+/* ---------- the menu looks like the hub's side panel ---------- */
+html body .hubmenu .hdrawer{top:12px!important;bottom:12px!important;right:12px!important;height:auto!important;width:min(250px,calc(100vw - 24px))!important;display:flex;flex-direction:column;background:var(--claude-chrome)!important;border:1px solid var(--claude-border)!important;border-radius:28px!important;padding:16px 12px!important;box-sizing:border-box;overflow:hidden}
+html body .hdrawer .hd-head{display:flex;align-items:center;gap:10px;border:0!important;padding:4px 12px 14px!important;font-size:1.25rem}
+html body .hd-logo{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--claude-accent);color:#000}
+html body .hd-logo .ic{width:12px;height:12px;fill:currentColor}
+html body .hdrawer .hd-body{flex:1;min-height:0;overflow-y:auto;padding:0!important}
+html body .hdrawer :is(.hm-go,.hm-act){height:44px;border:0!important;border-radius:999px!important;padding:0 16px!important;gap:12px}
+html body .hdrawer .hm-go.on{background:var(--claude-accent-soft)!important;color:var(--claude-accent)!important}
+html body .hd-sep{display:block;height:1px;margin:10px 6px;background:var(--claude-border)}
+html body .hdrawer .hm-go em{display:none}
+html body .hdrawer .hd-x{display:flex!important;align-items:center;justify-content:flex-start;gap:12px;width:100%!important;height:44px!important;flex:none;padding:0 16px;margin-top:6px;border:0;border-radius:999px!important;background:transparent;color:var(--claude-text-2);cursor:pointer;font:600 .9rem var(--font-ui)}
+html body .hdrawer .au-quick{margin-top:0}
+@media (min-width:900px){
+html.hub-tucked body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage)>.hubbar{inset:auto 12px 12px auto!important;width:auto!important;padding:6px!important}
+html.hub-tucked body.hub>.hubbar>:not(.hubmenu-btn){display:none!important}
+html.hub-tucked body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage)>.hubmain{margin-right:0!important}
+html body.hub>.hubbar>.au-quick{position:static!important;opacity:1;justify-content:center;padding:8px}
+}
+/* ---------- hover: easy to see, and the icon moves ---------- */
+@media (hover:hover){
+html body :is(.hubbar .ibtn,.hubbar .hubmenu-btn,.hdrawer .hm-go,.hdrawer .hm-act,.hdrawer .hd-x,header.glass button,header.glass a,.mhead button,.mhead a,#views button,#mviews button,.cmenu button):hover{background:color-mix(in srgb,var(--claude-accent) 24%,transparent)!important;color:var(--claude-text)!important}
+html body :is(.hubbar .ibtn,.hubbar .hubmenu-btn,.hdrawer .hm-go,.hdrawer .hm-act,.hdrawer .hd-x,.cmenu button):hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--claude-accent) 55%,transparent)!important}
+html body .world:hover{border-color:var(--claude-accent)!important;background:color-mix(in srgb,var(--claude-accent) 7%,var(--claude-surface))!important}
+html body .world:hover .warrow{background:var(--claude-accent)!important;color:#000!important}
+html:not(.nofx):not(.m-still) body .world{transition:border-color .25s,background-color .25s,translate .3s var(--m-settle),scale .28s var(--m-settle)!important}
+html:not(.nofx):not(.m-still) body .world:hover{translate:0 -6px}
+html:not(.nofx):not(.m-still) body .world :is(.warrow,.wicon){transition:translate .3s var(--m-settle),rotate .3s var(--m-settle),background-color .25s}
+html:not(.nofx):not(.m-still) body .world:hover .warrow{translate:5px 0}
+html:not(.nofx):not(.m-still) body :is(.hubbar .ibtn,.hubbar .hubmenu-btn,.hdrawer .hm-go,.hdrawer .hm-act,.cmenu button){transition:background-color .2s,color .2s,box-shadow .2s!important}
+html:not(.nofx):not(.m-still) body :is(button,a) .ic>*{transform:translateY(var(--iy)) rotate(var(--ir)) scale(var(--is));transition:--ir .45s var(--m-settle),--is .3s cubic-bezier(.34,1.8,.64,1),--iy .3s var(--m-settle)}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic>*{--is:1.22}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-settings"])>*{--ir:120deg}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-layout-grid"])>*{--ir:90deg}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-refresh-cw"])>*{--ir:360deg}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-shuffle"])>*{--ir:180deg}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-trash-2"])>*{animation:m-wiggle .5s}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-film"])>*{--ir:-14deg}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-book-open"])>*{animation:m-page .55s}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-user"])>*{--iy:-3px}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-heart"])>*{animation:m-beat .6s}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-pencil"])>*{--ir:-20deg}
+html:not(.nofx):not(.m-still) body :is(.hubmenu-btn,.hd-x):hover>.ic>*{--ir:180deg}
+}
+@keyframes m-wiggle{25%{--ir:-18deg}50%{--ir:14deg}75%{--ir:-8deg}}
+@keyframes m-page{50%{--is:.7}}
+@keyframes m-beat{30%,70%{--is:1.4}50%{--is:1}}
+html:not(.nofx):not(.m-still) body .cmenu.show{animation:m-grow var(--m-surface) var(--m-settle)}
+html body .hdrawer .hm-act em{display:none}
+html body .hdrawer .hm-act>span{white-space:nowrap}
+html body .cmenu button{justify-content:flex-start!important;text-align:left}
+
+html body .ic{overflow:visible}
+html body .ic>*{transform-box:view-box;transform-origin:50% 50%}
+/* hover and tap highlights keep the button's round shape */
+html body :is(a,button,.world){-webkit-tap-highlight-color:transparent}
+html body :is(.hubbar a,.hubbar button,header.glass a,header.glass button,.mhead a,.mhead button,#views button,#mviews button,.hdrawer a,.hdrawer button,.cmenu button){border-radius:999px!important}
+html body .hubmenu :is(.hdrawer,.hd-body){overflow-x:hidden!important}
+html body .hdrawer :is(.hm-go,.hm-act){max-width:100%;box-sizing:border-box}
+html body .hdrawer .hd-row{flex-wrap:wrap;min-width:0}
+@media (hover:hover){html:not(.nofx):not(.m-still) body .hdrawer :is(.hm-go,.hm-act):hover{translate:0}}
+html body :is(.hub-first,.hubsw-me){display:inline-grid!important;place-items:center;flex:none;min-width:36px;height:36px;padding:0!important;color:var(--claude-text-2)}
+html body .hubsw-me img{width:26px;height:26px;border-radius:999px;object-fit:cover}
+/* somebody else's profile */
+.m-prof{width:min(640px,calc(100vw - 24px));height:min(80vh,700px);padding:0;border:1px solid var(--claude-border);border-radius:28px;background:var(--claude-bg);overflow:hidden}
+.m-prof::backdrop{background:rgba(0,0,0,.6)}
+.m-prof iframe{width:100%;height:100%;border:0}
+.m-prof button{position:absolute;right:12px;top:12px;width:40px;height:40px;border:0;border-radius:999px;background:var(--claude-hover);color:var(--claude-text);font-size:1.4rem;cursor:pointer}
+html.embed :is(.hubbar,.pf-side,.au-quick){display:none!important}
+html.embed .pf-grid{display:block}
+/* ---------- styles ---------- */
+html:root[data-look=cinema][data-theme=dark],html:root[data-look=cinema][data-theme=dark] body{--claude-bg:#000;--claude-chrome:#000;--claude-surface:#0a0a0c;--claude-border:#1c1c22}
+html[data-look=cinema]{--min:220px!important}
+html[data-look=cinema] body .card .th{border-radius:8px!important}
+@media (max-width:700px){html[data-look=cinema]{--min:160px!important}}
+html[data-look=shelf] body .card{position:relative}
+html[data-look=shelf] body .card .th{border-radius:6px!important}
+html[data-look=shelf] body .card>p{position:absolute;left:0;right:0;bottom:0;margin:0!important;padding:28px 10px 8px!important;background:linear-gradient(transparent,rgba(0,0,0,.9));color:#fff!important;border-radius:0 0 6px 6px;pointer-events:none;z-index:2}
+html[data-look=shelf] body .card .th :is(b,.res){top:8px;bottom:auto;left:8px;right:auto}
+html[data-look=shelf] body .card .th .res{left:auto;right:48px}
+html[data-look=shelf] body :is(header.glass,header.mhead){background:transparent!important}
+@property --ir{syntax:'<angle>';inherits:false;initial-value:0deg}
+@property --is{syntax:'<number>';inherits:false;initial-value:1}
+@property --iy{syntax:'<length>';inherits:false;initial-value:0px}
+/* ---------- the Cursor style: warm near-black (or paper), hairlines, orange, pill buttons ---------- */
+html:root[data-look=cursor][data-theme],html:root[data-look=cursor][data-theme] body{--claude-bg:#14120b;--claude-chrome:#14120b;--claude-surface:#1b1913;--claude-panel:#1b1913;--claude-panel-soft:#1b1913;--claude-tile:#201e18;--claude-control:#201e18;--claude-hover:#26241e;--claude-selected:#2b2923;--claude-border:#2b2923;--claude-border-strong:#3a372f;--claude-text:#edecec;--claude-text-2:#a5a39a;--accent:#f54e00!important;--acc:#f54e00!important;--hub-acc:#f54e00!important;--claude-accent:#f54e00!important;--claude-accent-soft:rgba(245,78,0,.16)!important}
+html:root[data-look=cursor][data-theme=light],html:root[data-look=cursor][data-theme=light] body{--claude-bg:#f7f7f4;--claude-chrome:#f7f7f4;--claude-surface:#f2f1ed;--claude-panel:#f2f1ed;--claude-panel-soft:#f2f1ed;--claude-tile:#ebeae5;--claude-control:#ebeae5;--claude-hover:#e6e5e0;--claude-selected:#e1e0db;--claude-border:#e1e0db;--claude-border-strong:#cfcdc4;--claude-text:#26251e;--claude-text-2:#6b6a62}
+html:root[data-look=cursor],html:root[data-look=cursor] body{--font-ui:system-ui,'Helvetica Neue',Arial,sans-serif}
+html[data-look=cursor] body :is(h1,h2,h3,.wtitle){font-weight:400!important;letter-spacing:-.03em}
+html[data-look=cursor] body :is(.world,.panel,.mbox,.dcard,.hubbar,.hdrawer){border-radius:10px!important}
+html[data-look=cursor] body .card .th{border-radius:6px!important;border:1px solid var(--claude-border)!important}
+html body .card .th .pvvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;opacity:0;transition:opacity .25s;pointer-events:none;z-index:1}
+html body .card .th .pvvid.on{opacity:1}
+html body dialog.m-prof{position:fixed;inset:0;margin:auto!important}
+/* name and password popup */
+html body dialog.m-form{position:fixed;inset:0;margin:auto!important;width:min(400px,calc(100vw - 24px));height:fit-content;max-height:calc(100dvh - 24px);box-sizing:border-box;padding:22px!important;border:1px solid var(--claude-border-strong);border-radius:24px;background:var(--claude-surface);color:var(--claude-text)}
+dialog.m-form::backdrop{background:rgba(0,0,0,.6)}
+html body .m-form form{display:flex;flex-direction:column;gap:10px}
+html body .m-form :is(h3,p){margin:0}
+html body .m-form input{width:100%;box-sizing:border-box;height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--claude-border-strong);background:var(--claude-bg);color:var(--claude-text);font-size:1rem}
+.m-form-btns{display:flex;justify-content:flex-end;gap:8px}
+html body .m-form-btns .btn{border-radius:999px}
+html:not(.nofx):not(.m-still) body dialog.m-form[open]{animation:m-grow var(--m-open) var(--m-settle)}

@@ -148,7 +148,7 @@
         savePos(); cur.want = want; skipDir = dir; keepAuto = autoOn; nav({b: cur.parent, r: want}, true);
     };
     $('prevChapterBtn').onclick = () => step(-1); $('nextChapterBtn').onclick = () => step(1);
-    $('rclose').onclick = () => history.state && history.state.fl ? history.back() : nav({b: cur ? cur.parent : L.path}, true);   // came from a list = Back, otherwise (reload, bookmark, drawer) go to the list
+    $('rclose').onclick = () => nav({b: cur ? cur.parent : L.path}, true);   // close the chapter only: to its series (Back is the other button)   // came from a list = Back, otherwise (reload, bookmark, drawer) go to the list
     canvas.onclick = e => { if (e.target === canvas) $('rclose').click(); };   // click the side space = go back
 
     reader.addEventListener('scroll', () => {

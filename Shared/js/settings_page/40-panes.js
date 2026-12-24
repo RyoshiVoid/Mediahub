@@ -28,9 +28,10 @@
         var jump = el('div', {class: 'setjump'});
         g.parts.forEach(function (pt, i) {
           var jb = el('button', {type: 'button', class: i === 0 ? 'on' : ''}, pt[1]);
+          jb.setAttribute('data-sec', 'sec-' + pt[0]);
           jb.onclick = function () {
-            var t = document.getElementById('sec-' + pt[0]); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'});
             Array.prototype.forEach.call(jump.querySelectorAll('button'), function (b) { b.classList.toggle('on', b === jb); });
+            Array.prototype.forEach.call(jump.parentNode.querySelectorAll('.setpart'), function (d, n) { d.classList.toggle('on', n === i); });
           };
           jump.appendChild(jb);
         });
@@ -38,9 +39,10 @@
       }
       g.parts.forEach(function (pt) {
         var p = byId[pt[0]], items = p.build(), plain = items.length && items[0].className === 'panel';
-        out.push(el('h3', {class: 'setsec', id: 'sec-' + p.id}, pt[1]), el('p', {class: 'setsecsub'}, p.sub));
-        if (plain) items.forEach(function (n) { out.push(n); });
-        else { var w = el('div', {class: 'panel'}); items.forEach(function (n) { w.appendChild(n); }); out.push(w); }
+        var part = el('div', {class: 'setpart' + (out.length && out[out.length - 1].className !== 'setjump' ? '' : ' on')}, [el('h3', {class: 'setsec', id: 'sec-' + p.id}, pt[1]), el('p', {class: 'setsecsub'}, p.sub)]);
+        if (plain) items.forEach(function (n) { part.appendChild(n); });
+        else { var w = el('div', {class: 'panel'}); items.forEach(function (n) { w.appendChild(n); }); part.appendChild(w); }
+        out.push(part);
       });
       return out;
     };

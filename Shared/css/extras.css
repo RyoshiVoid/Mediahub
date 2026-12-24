@@ -1,0 +1,52 @@
+/* settings window, cover ghost, option cards, settings page in the same style */
+html.m-setting,html.m-setting body{overflow:hidden}
+#m-set{position:fixed;inset:0;z-index:99000;display:grid;place-items:center;background:rgba(0,0,0,.62)}
+#m-set .m-sheet{display:flex;flex-direction:column;width:min(880px,calc(100vw - 32px));height:min(800px,calc(100dvh - 32px));border:1px solid var(--claude-border-strong);border-radius:22px;background:var(--claude-surface);color:var(--claude-text);overflow:hidden}
+#m-set .m-shead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px 24px;touch-action:none}
+#m-set .m-shead b{font-size:1.05rem}
+#m-set .m-shead button{width:40px;height:40px;border:0;border-radius:999px;background:transparent;color:inherit;font-size:1rem;cursor:pointer}
+#m-set .m-shead button:hover{background:var(--claude-hover)}
+#m-set .m-grab{display:none}
+#m-set iframe{flex:1;width:100%;border:0;color-scheme:normal}
+@media (max-width:700px){
+  #m-set{align-items:end}
+  #m-set .m-sheet{width:100%;height:calc(100dvh - max(env(safe-area-inset-top,0px),24px) - 8px);border-radius:26px 26px 0 0;border-bottom:0}
+  #m-set .m-shead{position:relative;padding:22px 12px 10px 20px}
+  #m-set .m-shead button{width:46px;height:46px;background:var(--claude-hover)}
+  #m-set .m-grab{display:block;position:absolute;left:50%;top:9px;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:var(--claude-border-strong)}
+}
+.m-ghost{position:fixed;z-index:98000;pointer-events:none;border-radius:16px;background-size:cover;background-position:center}
+
+/* inside the window: no page header, the window has its own */
+html.embed,html.embed body{background:var(--claude-surface)!important}
+html.embed body :is(.hubbar,.au-quick,#hubmenu){display:none!important}
+html.embed body .setwrap{padding-top:4px!important}
+html.embed body .settabs{top:8px!important}
+
+/* settings: flat, pill tabs, one part at a time */
+html body.settings .settabs button{border-radius:14px!important;height:44px}
+html body.settings .setjump{display:flex;gap:2px;overflow-x:auto;padding:4px!important;margin:0 0 14px;border:0!important;border-radius:14px;background:var(--claude-control);position:static}
+html body.settings .setjump button{flex:1 0 auto;height:36px;padding:0 14px;border:0!important;border-radius:11px!important;background:transparent;color:var(--claude-text-2);box-shadow:none!important}
+html body.settings .setjump button::after{content:none!important}
+html body.settings .setjump button.on{background:var(--claude-selected)!important;color:var(--claude-text)}
+html body.settings .pane .panel{border:0!important;background:transparent!important;padding:0!important;box-shadow:none!important}
+html body.settings .setpart:not(.on){display:none}
+html body.settings .setpart>:is(.setsec,.setsecsub){display:none}
+html body.settings .setrow{padding-left:2px;padding-right:2px}
+html body.settings .seg{border-radius:14px;flex-wrap:wrap}
+html body.settings .seg button{border-radius:11px}
+html body.settings .m-themes button{border-radius:16px}
+html body.settings .m-fonts button{min-height:92px}
+html body .m-fonts button b{font-size:1.6rem;font-weight:600}
+
+/* little moving previews on the card-animation choices */
+html body .m-demo{display:flex;gap:5px;justify-content:center;width:100%;height:34px;overflow:hidden}
+html body .m-demo u{width:22px;border-radius:7px;background:var(--claude-accent);opacity:.85}
+html:not(.m-still):not(.nofx) body .m-demo u{animation:1.8s cubic-bezier(.22,.61,.36,1) infinite both}
+html:not(.m-still):not(.nofx) body .m-demo u:nth-child(2){animation-delay:.09s}
+html:not(.m-still):not(.nofx) body .m-demo u:nth-child(3){animation-delay:.18s}
+@keyframes d-rise{0%{opacity:0;translate:0 18px}40%,85%{opacity:.85;translate:0 0}}
+@keyframes d-glide{0%{opacity:0;translate:40px 0}45%,85%{opacity:.85;translate:0 0}}
+@keyframes d-fade{0%{opacity:0}45%,85%{opacity:.85}}
+@keyframes d-grow{0%{opacity:0;scale:.3}40%,85%{opacity:.85;scale:1}}
+@keyframes d-flip{0%{opacity:0;transform:rotateY(90deg)}45%,85%{opacity:.85;transform:none}}

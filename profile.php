@@ -1,6 +1,7 @@
 <?php require_once __DIR__.'/Shared/authlib.php'; au_gate_page(); ?>
 <?php // Profiles: picture, name, about me, numbers, people. API: Shared/api/profile.php, page logic: Shared/js/profile.js
 $pv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/Shared/js/hub', 'js'), @filemtime(__DIR__.'/Shared/js/profile.js'), @filemtime(__DIR__.'/Shared/css/profile.css')); ?>
+<?php if (empty($_GET['u']) && empty($_GET['embed'])) { header('Location: settings.php#profile'); exit; } ?>
 <!DOCTYPE html>
 <html lang="en" class="fx hubpage">
 <head>
@@ -13,7 +14,7 @@ $pv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
 <script src="Shared/js/nozoom.js?v=<?= @filemtime(__DIR__.'/Shared/js/nozoom.js') ?>"></script>
 <link rel="stylesheet" href="Shared/css/hub.php?v=<?= $pv ?>">
 <link rel="stylesheet" href="Shared/css/profile.css?v=<?= $pv ?>">
-<link rel="stylesheet" href="Shared/css/claude.css?v=<?= @filemtime(__DIR__."/Shared/css/claude.css") ?>">
+<link rel="stylesheet" href="Shared/css/claude.css?v=<?= @filemtime(__DIR__."/Shared/css/claude.css") ?>"><link rel="stylesheet" href="Shared/css/motion.css?v=16"><script src="Shared/js/motion.js?v=16" defer></script><link rel="stylesheet" href="Shared/css/extras.css?v=11"><script src="Shared/js/extras.js?v=11" defer></script>
 </head>
 <body class="hub profilepage">
 <?php readfile(__DIR__.'/Shared/icons.svg'); ?>

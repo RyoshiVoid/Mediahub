@@ -21,20 +21,21 @@ $hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
 <link rel="stylesheet" href="Shared/css/hbg.css?v=<?= @filemtime(__DIR__.'/Shared/css/hbg.css') ?>"><script src="Shared/js/hbg.js?v=<?= @filemtime(__DIR__.'/Shared/js/hbg.js') ?>" defer></script>
 <link rel="stylesheet" href="Shared/css/fx.css?v=<?= @filemtime(__DIR__."/Shared/css/fx.css") ?>"><script src="Shared/js/fx.js?v=<?= @filemtime(__DIR__."/Shared/js/fx.js") ?>" defer></script>
 <link rel="stylesheet" href="Shared/css/dash.css?v=<?= @filemtime(__DIR__."/Shared/css/dash.css") ?>">
-<link rel="stylesheet" href="Shared/css/claude.css?v=<?= @filemtime(__DIR__."/Shared/css/claude.css") ?>">
+<link rel="stylesheet" href="Shared/css/claude.css?v=<?= @filemtime(__DIR__."/Shared/css/claude.css") ?>"><link rel="stylesheet" href="Shared/css/motion.css?v=16"><script src="Shared/js/motion.js?v=16" defer></script><link rel="stylesheet" href="Shared/css/extras.css?v=11"><script src="Shared/js/extras.js?v=11" defer></script>
 </head>
 <body class="hub">
 <?php readfile(__DIR__.'/Shared/icons.svg'); ?>
 
 <header class="hubbar">
   <a class="brand" href="index.php?home=1"><span class="logo"></span><span>Media Hub</span></a>
+  <a class="ibtn sidenav here" href="index.php?home=1" aria-current="page"><svg class="ic"><use href="#i-layout-grid"/></svg><span class="lblset">Hub</span></a>
   <a class="ibtn sidenav" href="Video/" title="Video library" aria-label="Video" data-nav><svg class="ic"><use href="#i-film"/></svg><span class="lblset">Video</span></a>
   <a class="ibtn sidenav" href="Manga/" title="Manga library" aria-label="Manga" data-nav><svg class="ic"><use href="#i-book-open"/></svg><span class="lblset">Manga</span></a>
   <span class="navsep sidenav" aria-hidden="true"></span>
   <span class="grow"></span>
   <a class="ibtn" href="dictionary.php" title="Name dictionary" aria-label="Dictionary"><svg class="ic"><use href="#i-book-open"/></svg><span class="lblset">Dictionary</span></a>
   <a class="ibtn ownonly" href="bin.php" data-nav title="Recycle bin (Alt+3)" aria-label="Recycle bin"><svg class="ic"><use href="#i-trash-2"/></svg><span class="lblset">Recycle bin</span></a>
-  <a class="ibtn" id="acctMe" href="profile.php" title="Your profile" aria-label="Profile"><svg class="ic"><use href="#i-user"/></svg><span class="lblset">Profile</span></a>
+  <a class="ibtn" id="acctMe" href="settings.php#profile" title="Your profile" aria-label="Profile"><svg class="ic"><use href="#i-user"/></svg><span class="lblset">Profile</span></a>
   <a class="ibtn" href="settings.php" title="Settings (Alt+,)" aria-label="Settings"><svg class="ic"><use href="#i-settings"/></svg><span class="lblset">Settings</span></a>
 </header>
 
@@ -130,7 +131,7 @@ $hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
         + '<p class="dnote">' + (w.all ? 'Total since ' + esc(w.since) + ': <b>' + big(w.all) + '</b>' + (w.best && w.best.s ? ' · best day <b>' + dur(w.best.s) + '</b> (' + esc(w.best.d) + ')' : '') : 'Watch time is counted from now on: play a video and it shows up here.') + '</p>';
     }
     if (v.count != null) {
-      var rs = v.res || {}, seg = [['4K', '#d97757'], ['1080p', '#c58a6c'], ['720p', '#9a8d82'], ['SD', '#6d6964'], ['unread', 'rgba(255,255,255,.16)']];
+      var rs = v.res || {}, seg = [['4K', '#6f9bf5'], ['1080p', '#7d93c4'], ['720p', '#858d9c'], ['SD', '#646a75'], ['unread', 'rgba(255,255,255,.16)']];
       $('dLib').innerHTML = '<h3>Video library</h3><div class="dstats">' + stat(num(v.count), 'videos') + stat(v.dur ? big(v.dur) : '-', 'of video') + stat(bytes(v.bytes || 0), 'on disk') + stat(v.to_continue != null ? num(v.to_continue) : '-', 'to continue') + '</div>'
         + '<div class="dsplit" title="Resolution">' + seg.map(function (g) { return (rs[g[0]] ? '<i style="flex:' + rs[g[0]] + ';background:' + g[1] + '" title="' + g[0] + ': ' + rs[g[0]] + '"></i>' : ''); }).join('') + '</div>'
         + '<p class="dnote">' + seg.filter(function (g) { return rs[g[0]]; }).map(function (g) { return '<span class="dl"><i style="background:' + g[1] + '"></i>' + (g[0] === 'unread' ? 'not read yet' : g[0]) + ' ' + num(rs[g[0]]) + '</span>'; }).join('') + '</p>'

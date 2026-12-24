@@ -24,7 +24,7 @@ body.mplay #sinfo{grid-column:1;grid-row:1}
 body.mplay #mprev{display:grid;grid-column:1;grid-row:2;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:0;padding:10px;border-radius:14px;background:rgba(255,255,255,.05)}
 body.mplay #mside{grid-column:2;grid-row:1/3}
 body.mplay #mprev .pcard{position:relative;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.06);border:0;transition:transform .18s var(--hub-ease),box-shadow .18s;animation:mpin .2s min(calc(var(--i,0) * 12ms),160ms) both}
-body.mplay #mprev .pcard:hover{transform:translateY(-2px);box-shadow:0 0 0 2px var(--claude-accent,#d97757)}
+body.mplay #mprev .pcard:hover{transform:translateY(-2px);box-shadow:0 0 0 2px var(--claude-accent,#6f9bf5)}
 body.mplay #mprev .th{aspect-ratio:2/3;margin:0}
 body.mplay #mprev img{width:100%;height:100%;object-fit:cover;display:block}
 body.mplay #mprev .pgb{position:absolute;right:4px;bottom:4px;font-size:.68rem;padding:1px 6px;border-radius:99px;background:rgba(0,0,0,.75);color:#fff}
@@ -32,7 +32,7 @@ body.mplay #mprev .pgb{position:absolute;right:4px;bottom:4px;font-size:.68rem;p
 @media(prefers-reduced-motion:reduce){body.mplay #mprev .pcard{animation:none}}
 body.mplay #mside{grid-row:1/4}
 body.mplay #cmore:not([hidden]){display:block;grid-column:1;grid-row:3;justify-self:center;margin:0;padding:9px 20px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#eef1f8;font:inherit;cursor:pointer;transition:transform .12s var(--hub-ease),background .15s}
-body.mplay #cmore:hover{background:var(--claude-accent,#d97757);color:var(--claude-accent-ink,#1c1410)}
+body.mplay #cmore:hover{background:var(--claude-accent,#6f9bf5);color:var(--claude-accent-ink,#0d1424)}
 body.mplay #cmore:active{transform:scale(.98)}
 @media(max-width:899px){body.mplay #cmore:not([hidden]),body.mplay #mside{grid-column:1;grid-row:auto}}
 body.mplay #mprev:has(.mcard:not(.pcard)){grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}

@@ -10,7 +10,35 @@
       return S.guess ? location.protocol + '//' + S.guess + (location.port ? ':' + location.port : '') : location.origin;
     }
     function linkFor(path) { var dir = location.pathname.replace(/[^\/]*$/, ''); return base().replace(/\/$/, '') + dir + path; }
+    function popup(title, hint, inputs, label, send) {
+      var d = el('dialog', {class: 'm-form'}), msg = el('p', {class: 'dnote', role: 'alert'});
+      var ok = el('button', {type: 'submit', class: 'btn primary'}, label), no = el('button', {type: 'button', class: 'btn', onclick: function () { d.close(); }}, 'Cancel');
+      var f = el('form', {}, [el('h3', {}, title), el('p', {class: 'dnote'}, hint)].concat(inputs, [msg, el('div', {class: 'm-form-btns'}, [no, ok])]));
+      f.onsubmit = function (e) { e.preventDefault(); msg.textContent = ''; var q = send(function (m) { msg.textContent = m; }); if (q) q.then(function (r) { if (r.error) msg.textContent = r.error; else d.close(); }); };
+      d.appendChild(f); d.addEventListener('close', function () { d.remove(); }); document.body.appendChild(d); d.showModal();
+    }
+    function ownerForm() {
+      var dn = field('Your name (shown)', 'text'), nm = field('Your sign-in name', 'text'), p1 = field('Password (8 or more)'), p2 = field('Password again');
+      nm.autocomplete = 'username'; p1.autocomplete = p2.autocomplete = 'new-password';
+      popup('Create your owner account', 'Name: letters, digits . - _  \u00b7  password: 8 or more characters.', [dn, nm, p1, p2], 'Create', function (fail) {
+        if (p1.value !== p2.value) return fail('The two passwords are different');
+        return api({a: 'enable', name: nm.value.trim(), display: dn.value.trim(), pw: p1.value}).then(function (d) { if (!d.error) location.reload(); return d; });
+      });
+    }
     function toggle(on, fn) { var b = el('button', {type: 'button', class: 'btn small' + (on ? ' primary' : ''), onclick: fn}, on ? 'On' : 'Off'); return b; }
+    window.HubOwnerForm = ownerForm;
+    window.HubAccountForm = function (name, done) {   // the Profile section's button: both in one popup
+      var dn = field('Your name (shown)', 'text'), cur = field('Current password'), n1 = field('New password'), n2 = field('New password again');
+      dn.value = name; dn.maxLength = 40; cur.autocomplete = 'current-password'; n1.autocomplete = n2.autocomplete = 'new-password';
+      popup('Name and password', 'Leave the password boxes empty to keep your password.', [dn, cur, n1, n2], 'Save', function (fail) {
+        if (n1.value !== n2.value) return fail('The two passwords are different');
+        return api({a: 'me_display', display: dn.value}).then(function (d) {
+          if (d.error || !n1.value) return d;
+          return api({a: 'me_password', cur: cur.value, pw: n1.value});
+        }).then(function (d) { if (!d.error) { say('Saved'); load(); done(); } return d; });
+      });
+      return true;
+    };
     function draw() {
       box.innerHTML = ''; if (!S) return;
       var me = S.me, owner = me && me.role === 'owner', real = me && me.real;
@@ -18,29 +46,30 @@
       if (S.warn_http) box.appendChild(el('p', {class: 'dnote', style: 'color:#f59e0b;margin:8px 0'}, 'You are using plain http from outside your own network: passwords and the sign-in cookie can be read on the way. ' + (owner ? 'Put the hub behind HTTPS (see the advice below).' : 'Ask the owner to put the hub behind HTTPS.')));
       if (!real) {
         if (S.can_enable) {   // this computer, no owner account yet
-          var nm = field('Your sign-in name', 'text'), dn = field('Your name (shown)', 'text'), p1 = field('Password (8 or more)'), p2 = field('Password again');
-          nm.autocomplete = 'username'; p1.autocomplete = p2.autocomplete = 'new-password';
           box.appendChild(el('p', {class: 'dnote', style: 'margin:10px 0'}, 'This computer is the owner already. Make your own account to be the owner on your phone and other computers too, and to invite friends. Everything you already have stays yours.'));
-          box.appendChild(row('Create your owner account', 'Name: letters, digits . - _  \u00b7  password: 8 or more characters.', el('div', {style: 'display:flex;flex-direction:column;gap:8px'}, [dn, nm, p1, p2])));
-          box.appendChild(btn('Create the account', function () {
-            if (p1.value !== p2.value) return say('The two passwords are different');
-            api({a: 'enable', name: nm.value.trim(), display: dn.value.trim(), pw: p1.value}).then(function (d) { if (d.error) return say(d.error); say('Account made'); load(); });
-          }, 'primary'));
+          box.appendChild(btn('Create the owner account', ownerForm, 'primary'));
         } else if (me && me.role === 'guest') {
-          var ln = field('Name', 'text'), lp = field('Password'); ln.autocomplete = 'username'; lp.autocomplete = 'current-password';
-          box.appendChild(row('Sign in', 'You are a guest. With an account your favourites and positions stay with your name on every device. Ask the owner for an invite link to make one.', el('div', {style: 'display:flex;gap:8px;flex-wrap:wrap'}, [ln, lp, btn('Sign in', function () { api({a: 'login', name: ln.value.trim(), pw: lp.value}).then(function (d) { if (d.error) return say(d.error); location.reload(); }); })])));
+          box.appendChild(row('Sign in', 'You are a guest. With an account your favourites and positions stay with your name on every device. Ask the owner for an invite link to make one.', btn('Sign in', function () {
+            var ln = field('Name', 'text'), lp = field('Password'); ln.autocomplete = 'username'; lp.autocomplete = 'current-password';
+            popup('Sign in', 'Your sign-in name and password.', [ln, lp], 'Sign in', function () { return api({a: 'login', name: ln.value.trim(), pw: lp.value}).then(function (d) { if (!d.error) location.reload(); return d; }); });
+          })));
         }
         if (me && me.role === 'guest') box.appendChild(btn('Stop being a guest', function () { api({a: 'logout'}).then(function () { location.href = 'index.php'; }); }));
         if (!owner) return;
       }
       if (real) {
-        var dn2 = el('input', {type: 'text', class: 'setsel', value: me.display, maxlength: 40});
-        box.appendChild(row('Your displayed name', '', el('div', {style: 'display:flex;gap:8px;flex-wrap:wrap'}, [dn2, btn('Save', function () { api({a: 'me_display', display: dn2.value}).then(function (d) { if (d.error) return say(d.error); say('Saved'); load(); }); })])));
-        var cur = field('Current password'), n1 = field('New password'), n2 = field('New password again');
-        box.appendChild(row('Change password', 'Every other device of yours has to sign in again afterwards.', el('div', {style: 'display:flex;gap:8px;flex-wrap:wrap'}, [cur, n1, n2, btn('Change', function () {
-          if (n1.value !== n2.value) return say('The two passwords are different');
-          api({a: 'me_password', cur: cur.value, pw: n1.value}).then(function (d) { if (d.error) return say(d.error); cur.value = n1.value = n2.value = ''; say('Password changed'); });
-        })])));
+        box.appendChild(row('Your displayed name', me.display, btn('Change name', function () {
+          var dn2 = field('Your name (shown)', 'text'); dn2.value = me.display; dn2.maxLength = 40;
+          popup('Change your name', 'This is what other people see.', [dn2], 'Save', function () { return api({a: 'me_display', display: dn2.value}).then(function (d) { if (!d.error) { say('Saved'); load(); } return d; }); });
+        })));
+        box.appendChild(row('Password', 'Every other device of yours has to sign in again afterwards.', btn('Change password', function () {
+          var cur = field('Current password'), n1 = field('New password'), n2 = field('New password again');
+          cur.autocomplete = 'current-password'; n1.autocomplete = n2.autocomplete = 'new-password';
+          popup('Change password', 'Password: 8 or more characters.', [cur, n1, n2], 'Change', function (fail) {
+            if (n1.value !== n2.value) return fail('The two passwords are different');
+            return api({a: 'me_password', cur: cur.value, pw: n1.value}).then(function (d) { if (!d.error) say('Password changed'); return d; });
+          });
+        })));
         if (me.via !== 'loopback') box.appendChild(btn('Sign out', function () { api({a: 'logout'}).then(function () { location.href = 'index.php'; }); }));
       }
       if (!owner) { box.appendChild(el('p', {class: 'dnote', style: 'margin-top:10px'}, me.role === 'guest' ? 'You are a guest: you can watch and read, and keep your own favourites and positions.' : 'You are a member: you can watch, read, tag, comment and download, and suggest dictionary entries. Deleting, renaming, sorting and the server\u2019s settings are for the owner.')); return; }

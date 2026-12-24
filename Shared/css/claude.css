@@ -12,7 +12,7 @@
 /* ---------- tokens ---------- */
 :root{
   --font-ui:'Claude Inter',Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  --font-serif:'Claude Serif',ui-serif,Georgia,'Times New Roman',serif;
+  --font-serif:var(--font-ui);
   --font-mono:'Claude Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 
   --claude-bg:#191919;
@@ -29,19 +29,19 @@
   --claude-border:#303030;
   --claude-border-strong:#444444;
   --claude-text:#fdfdfd;
-  --claude-text-2:#b0aca6;
-  --claude-muted:#85817b;
+  --claude-text-2:#abb0ba;
+  --claude-muted:#7e838d;
   --claude-scrim:rgba(0,0,0,.58);
   --claude-link:#8ab4f8;
   --claude-danger:#e07a72;
   --claude-ok:#8fb996;
   --claude-warn:#d9b26f;
-  --claude-accent-ink:#1c1410;
+  --claude-accent-ink:#0d1424;
   --claude-soft:rgba(255,255,255,.06);
   --claude-soft-2:rgba(255,255,255,.1);
 
-  --hub-acc:#d97757;
-  --claude-accent:var(--hub-acc,#d97757);
+  --hub-acc:#6f9bf5;
+  --claude-accent:var(--hub-acc,#6f9bf5);
   --claude-accent-hover:var(--accent-hover,color-mix(in srgb,var(--claude-accent) 86%,#000));
   --claude-accent-soft:color-mix(in srgb,var(--claude-accent) 16%,transparent);
 
@@ -170,7 +170,7 @@ html body .tog.on::after{transform:translateX(16px)!important;background:#fff!im
 
 /* ---------- brand + hub chrome ---------- */
 html body .logo{width:22px;height:22px;flex:none;border-radius:0!important;background:var(--claude-accent)!important;box-shadow:none!important;animation:none!important;
-  -webkit-mask:url('../img/claude-star.svg') center/contain no-repeat;mask:url('../img/claude-star.svg') center/contain no-repeat}
+  -webkit-mask:url('../img/mark.svg') center/contain no-repeat;mask:url('../img/mark.svg') center/contain no-repeat}
 html body .brand{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-serif);font-weight:600;font-size:1.16rem;letter-spacing:-.01em;color:var(--claude-text);text-decoration:none;white-space:nowrap}
 html body .brand:hover{color:var(--claude-text);text-decoration:none}
 html body .hubbar .navsep{display:none}
@@ -224,7 +224,7 @@ html body .hubmain{position:relative;z-index:1;max-width:none}
 html body .hero{display:block;text-align:left;padding:0;margin:0 0 20px;position:relative;overflow:visible}
 html body .hero-text{max-width:720px}
 html body .eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 2px;font:500 .84rem/1.3 var(--font-ui);letter-spacing:0;text-transform:none;color:var(--claude-text-2);opacity:1}
-html body .eyebrow::before{content:'';flex:none;width:16px;height:16px;background:var(--claude-accent);-webkit-mask:url('../img/claude-star.svg') center/contain no-repeat;mask:url('../img/claude-star.svg') center/contain no-repeat}
+html body .eyebrow::before{content:'';flex:none;width:16px;height:16px;background:var(--claude-accent);-webkit-mask:url('../img/mark.svg') center/contain no-repeat;mask:url('../img/mark.svg') center/contain no-repeat}
 html body .hero h1{margin:6px 0 10px;font-family:var(--font-ui);font-weight:600;font-size:clamp(1.65rem,3vw,2.05rem);line-height:1.18;letter-spacing:-.028em;color:var(--claude-text)}
 html body .hero h1 em{font-style:normal;font-family:inherit;color:inherit;background:none!important;-webkit-text-fill-color:currentColor;font-weight:inherit}
 html body .hero .lead{max-width:660px;margin:0;font-size:.9rem;line-height:1.62;color:var(--claude-text-2)}
@@ -655,7 +655,7 @@ html body .au-box h1,html body .au-dlg h2{margin:0;font-family:var(--font-serif)
 html body .au-sub{margin:0;font-size:.82rem;line-height:1.55;color:var(--claude-text-2);opacity:1}
 html body .au-box p,html body .au-dlg p{font-size:.82rem;line-height:1.55;color:var(--claude-text-2);text-align:center}
 html body .au-logo{width:46px;height:46px;align-self:center;border-radius:0;background:var(--claude-accent)!important;box-shadow:none;
-  -webkit-mask:url('../img/claude-star.svg') center/contain no-repeat;mask:url('../img/claude-star.svg') center/contain no-repeat}
+  -webkit-mask:url('../img/mark.svg') center/contain no-repeat;mask:url('../img/mark.svg') center/contain no-repeat}
 html body .au-box input,html body .au-dlg input{height:40px;padding:0 12px;border:1px solid var(--claude-border-strong);border-radius:8px;background:var(--claude-control)!important;color:var(--claude-text)!important;text-align:center;letter-spacing:.12em;font:400 .84rem/1 var(--font-ui)}
 html body .au-box input::placeholder{letter-spacing:0;color:var(--claude-muted)}
 html body .au-box input:focus,html body .au-dlg input:focus{outline:none;border-color:var(--claude-accent);box-shadow:0 0 0 3px var(--claude-accent-soft)}

@@ -13,8 +13,8 @@ echo json_encode([
     'start_url' => $base.'index.php?home=1',
     'scope' => $base,
     'display' => 'standalone',
-    'background_color' => '#04050d',
-    'theme_color' => '#04050d',
+    'background_color' => '#191919',
+    'theme_color' => '#191919',
     'icons' => [
         ['src' => $base.'Shared/img/mediahub-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any maskable'],
         ['src' => $base.'Shared/img/mediahub-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any maskable'],

@@ -27,7 +27,7 @@
     var t = theme(); if (H.dataset.theme !== t) H.dataset.theme = t;
     ls('vt', t); ls('manga_theme', t);                       // the keys Video and Manga read
     if (D.body) D.body.classList.toggle('light-mode', t === 'light');
-    var m = D.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#eef1f8' : '#04050d';
+    var m = D.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'light' ? '#ffffff' : '#191919';
   }
 
   /* ---------- accent, card size ---------- */
@@ -82,10 +82,9 @@
   }
   addEventListener('pageshow', function (e) { if (e.persisted) reread(); });
   addEventListener('storage', function (e) { if (e.key === KEY) reread(); });
-  if (!D.querySelector('link[rel~=icon]')) { var fi = D.createElement('link'); fi.rel = 'icon'; fi.href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300adb5'/%3E%3Cstop offset='.55' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='url(%23g)' stroke-width='6'/%3E%3C/svg%3E"; (D.head || H).appendChild(fi); }
+  if (!D.querySelector('link[rel~=icon]')) { var fi = D.createElement('link'); fi.rel = 'icon'; fi.href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%23d97757' stroke-width='2.65' stroke-linecap='round'%3E%3Cpath d='M16 2.4v27.2M2.7 16h26.6'/%3E%3Cpath d='M6.2 6.2l19.6 19.6M25.8 6.2L6.2 25.8'/%3E%3Cpath d='M26.9 9.4 5.1 22.6M26.9 22.6 5.1 9.4M9.4 5.1l13.2 21.8M22.6 5.1 9.4 26.9'/%3E%3C/g%3E%3C/svg%3E"; (D.head || H).appendChild(fi); }
   if (mq.addEventListener) mq.addEventListener('change', function () { if (cfg.theme === 'auto') applyTheme(); });
 
   /* a theme button inside Video / Manga becomes the new global theme */
   function fromSection(t) { if (t && t !== theme()) { cfg.theme = t; save(); applyTheme(); fire(); } }
   new MutationObserver(function () { fromSection(H.dataset.theme); }).observe(H, {attributes: true, attributeFilter: ['data-theme']});
-

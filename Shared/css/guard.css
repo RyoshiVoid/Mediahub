@@ -1,22 +1,24 @@
 /* PIN dialog, lock screen, privacy blur, panic cover (Shared/js/guard.js, Shared/authlib.php) */
 .au-back{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
-.au-dlg,.au-box{background:#12141f;color:#e8eaf2;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:22px;width:min(340px,100%);display:flex;flex-direction:column;gap:12px;font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.au-dlg h2,.au-box h1{margin:0;font-size:18px}
-.au-sub{margin:0;opacity:.7;font-size:13px}
-.au-dlg input,.au-box input{font:inherit;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#0a0b13;color:inherit;text-align:center;letter-spacing:.25em}
-.au-dlg input:focus,.au-box input:focus{outline:2px solid #3b82f6;outline-offset:1px}
-.au-err,#m{margin:0;min-height:1.2em;color:#ff7a7a;font-size:13px;text-align:center}
-.au-btns{display:flex;gap:10px;justify-content:flex-end}
-.au-btns button,.au-box button{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;cursor:pointer}
-.au-btns .au-yes,.au-box button{background:#3b82f6;border-color:#3b82f6;color:#04141a;font-weight:600}
-.au-lockpage{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#04050d}
-.au-logo{width:46px;height:46px;border-radius:14px;background:#0b0e1a url('../img/mediahub-mark.svg') center/cover no-repeat;align-self:center}
+.au-dlg,.au-box{background:var(--claude-surface,#232323);color:var(--claude-text,#fdfdfd);border:1px solid var(--claude-border-strong,#444);border-radius:12px;padding:24px;width:min(340px,100%);display:flex;flex-direction:column;gap:12px;font:400 15px/1.45 var(--font-ui,Inter,system-ui,sans-serif);box-shadow:0 24px 60px rgba(0,0,0,.36)}
+.au-dlg h2,.au-box h1{margin:0;font-family:var(--font-serif,'Noto Serif',Georgia,serif);font-weight:600;font-size:24px}
+.au-sub{margin:0;opacity:.85;color:var(--claude-text-2,#b0aca6);font-size:13px}
+.au-dlg input,.au-box input{font:inherit;padding:0 12px;height:40px;border-radius:8px;border:1px solid var(--claude-border-strong,#444);background:var(--claude-control,#141414);color:inherit;text-align:center;letter-spacing:.12em}
+.au-dlg input:focus,.au-box input:focus{outline:none;border-color:var(--claude-accent,#d97757);box-shadow:0 0 0 3px var(--claude-accent-soft,rgba(217,119,87,.18))}
+.au-err,#m{margin:0;min-height:1.2em;color:var(--claude-danger,#e07a72);font-size:13px;text-align:center}
+.au-btns{display:flex;gap:8px;justify-content:flex-end}
+.au-btns button,.au-box button{font:inherit;padding:0 14px;height:38px;border-radius:8px;border:1px solid var(--claude-border-strong,#444);background:transparent;color:inherit;cursor:pointer}
+.au-btns button:hover,.au-box button:hover{background:var(--claude-hover,#2a2a2a)}
+.au-btns .au-yes,.au-box button{background:var(--claude-accent,#d97757);border-color:var(--claude-accent,#d97757);color:var(--claude-accent-ink,#1c1410);font-weight:600}
+.au-btns .au-yes:hover,.au-box button:hover{background:var(--claude-accent-hover,#c9694c)}
+.au-lockpage{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--claude-bg,#191919)}
+.au-logo{width:46px;height:46px;border-radius:0;background:var(--claude-accent,#d97757);align-self:center;-webkit-mask:url('../img/claude-star.svg') center/contain no-repeat;mask:url('../img/claude-star.svg') center/contain no-repeat}
 .au-box h1{text-align:center}
 .au-panic{position:fixed;inset:0;z-index:2147483647;background:#202124;cursor:default}
-.au-quick{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9000;display:flex;gap:6px;opacity:.28;transition:opacity .2s}
+.au-quick{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9000;display:flex;gap:6px;opacity:.32;transition:opacity .2s}
 .au-quick:hover,.au-quick:focus-within{opacity:.95}
-.au-q{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,11,19,.75);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
-.au-q.on{background:#3b82f6;color:#04141a;border-color:#3b82f6}
+.au-q{width:28px;height:28px;border-radius:50%;border:1px solid var(--claude-border-strong,#444);background:var(--claude-surface,#232323);color:var(--claude-text-2,#b0aca6);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.au-q.on{background:var(--claude-accent,#d97757);color:var(--claude-accent-ink,#1c1410);border-color:var(--claude-accent,#d97757)}
 /* privacy mode: pictures stay blurred until you hover (or tap) them */
 html.hub-priv img,html.hub-priv video,html.hub-priv canvas,html.hub-priv .th,html.hub-priv .cover{filter:blur(var(--priv-blur,18px)) saturate(.8);transition:filter .18s}
 html.hub-priv img:hover,html.hub-priv video:hover,html.hub-priv .th:hover,html.hub-priv .cover:hover,html.hub-priv .priv-show{filter:none}

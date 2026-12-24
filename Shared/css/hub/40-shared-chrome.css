@@ -41,12 +41,12 @@ header.glass button:active,.mhead button:active{transform:scale(.98)}
 @media(max-width:700px){.hubsw .hubsw-set{padding:0 10px}}
 /* the tag markers Manga writes in its folder names: ( )  [ ]  { }  -  kept in the name, styled apart */
 .chips button .mk{font:700 .8em/1 ui-monospace,Consolas,monospace;opacity:.55;margin-left:6px;vertical-align:.06em}
-.chips button[data-t].k-cat .mk{color:#a78bfa}
-.chips button[data-t].k-lang .mk{color:#38bdf8}
-.chips button[data-t].k-tag .mk{color:#34d399}
-.chips button[data-t].k-other .mk{color:#fbbf24}
-.chips button[data-t].k-character .mk{color:#f472b6}
-.chips button[data-t].k-manual .mk{color:#facc15}
+.chips button[data-t].k-cat .mk{color:#b29a8b}
+.chips button[data-t].k-lang .mk{color:#9aa4ae}
+.chips button[data-t].k-tag .mk{color:#8fab99}
+.chips button[data-t].k-other .mk{color:#c1a574}
+.chips button[data-t].k-character .mk{color:#c49599}
+.chips button[data-t].k-manual .mk{color:#ca8e6d}
 /* ===== select mode: pick many cards, then act on all of them ===== */
 #selbar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;width:min(980px,calc(100vw - 20px));padding:9px 12px;border-radius:18px;border:1px solid var(--hub-line);background:color-mix(in srgb,var(--hub-card) 92%,transparent);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:0 22px 50px -24px rgba(0,0,0,.85)}
 #selbar[hidden]{display:none}

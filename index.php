@@ -6,7 +6,7 @@ $hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#04050d">
+<meta name="theme-color" content="#191919">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,12 +21,16 @@ $hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
 <link rel="stylesheet" href="Shared/css/hbg.css?v=<?= @filemtime(__DIR__.'/Shared/css/hbg.css') ?>"><script src="Shared/js/hbg.js?v=<?= @filemtime(__DIR__.'/Shared/js/hbg.js') ?>" defer></script>
 <link rel="stylesheet" href="Shared/css/fx.css?v=<?= @filemtime(__DIR__."/Shared/css/fx.css") ?>"><script src="Shared/js/fx.js?v=<?= @filemtime(__DIR__."/Shared/js/fx.js") ?>" defer></script>
 <link rel="stylesheet" href="Shared/css/dash.css?v=<?= @filemtime(__DIR__."/Shared/css/dash.css") ?>">
+<link rel="stylesheet" href="Shared/css/claude.css?v=<?= @filemtime(__DIR__."/Shared/css/claude.css") ?>">
 </head>
 <body class="hub">
 <?php readfile(__DIR__.'/Shared/icons.svg'); ?>
 
 <header class="hubbar">
   <a class="brand" href="index.php?home=1"><span class="logo"></span><span>Media Hub</span></a>
+  <a class="ibtn sidenav" href="Video/" title="Video library" aria-label="Video" data-nav><svg class="ic"><use href="#i-film"/></svg><span class="lblset">Video</span></a>
+  <a class="ibtn sidenav" href="Manga/" title="Manga library" aria-label="Manga" data-nav><svg class="ic"><use href="#i-book-open"/></svg><span class="lblset">Manga</span></a>
+  <span class="navsep sidenav" aria-hidden="true"></span>
   <span class="grow"></span>
   <a class="ibtn" href="dictionary.php" title="Name dictionary" aria-label="Dictionary"><svg class="ic"><use href="#i-book-open"/></svg><span class="lblset">Dictionary</span></a>
   <a class="ibtn ownonly" href="bin.php" data-nav title="Recycle bin (Alt+3)" aria-label="Recycle bin"><svg class="ic"><use href="#i-trash-2"/></svg><span class="lblset">Recycle bin</span></a>
@@ -38,10 +42,9 @@ $hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
   <section class="hero">
     <div class="hero-text">
       <p class="eyebrow" id="greet">Welcome back</p>
-      <h1>Your whole library,<br><em>one portal.</em></h1>
-      <p class="lead">Jump into a section, or pick up exactly where you stopped. Switch between Video and Manga from any page with the <b>Hub | Video | Manga</b> switch<span class="keyhint">, or press <span class="kbd">Alt</span> + <span class="kbd">1</span> / <span class="kbd">2</span></span>.</p>
+      <h1>What’s up next?</h1>
+      <p class="lead">Pick up where you left off, or open one of your libraries. Switch sections from any page with <b>Hub · Video · Manga</b><span class="keyhint">, or press <span class="kbd">Alt</span> + <span class="kbd">1</span> / <span class="kbd">2</span></span>.</p>
     </div>
-    <div class="portal" aria-hidden="true"><i class="ring"></i><i class="ring r2"></i><i class="ring r3"></i><i class="core"></i><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
   </section>
 
   <section class="worlds">
@@ -51,7 +54,7 @@ $hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
         <span class="wtitle">Video<small id="vStat">Your videos, favourites &amp; episodes</small></span>
         <span class="warrow"><svg class="ic"><use href="#i-chevron-right"/></svg></span>
       </a>
-      <p class="wdesc">Hover previews, a smart episode list, resume where you stopped, and tags that follow your folders.</p>
+      <p class="wdesc">Preview episodes, resume where you stopped, and keep tags in step with your folders.</p>
       <div class="wcards"><div class="dcard" id="dWatch"></div><div class="dcard" id="dLib"></div></div>
     </article>
     <article class="world manga" id="wManga">
@@ -60,7 +63,7 @@ $hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
         <span class="wtitle">Manga<small id="mStat">Your series, favourites &amp; chapters</small></span>
         <span class="warrow"><svg class="ic"><use href="#i-chevron-right"/></svg></span>
       </a>
-      <p class="wdesc">Covers for every folder, auto-scroll, auto next chapter, and tags read from the folder names.</p>
+      <p class="wdesc">Covers for every folder, auto-scroll and auto-next, with tags from folder names.</p>
       <div class="wcards"><div class="dcard" id="dRead"></div><div class="dcard" id="dManga"></div></div>
     </article>
   </section>
@@ -76,30 +79,25 @@ $hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
 
   /* greeting */
   var hr = new Date().getHours();
-  $('greet').textContent = (hr < 5 ? 'Still up?' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + ' - ' + new Date().toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'});
+  $('greet').textContent = (hr < 5 ? 'Still up?' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + ' · ' + new Date().toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'});
 
   /* where the two big cards lead: the last place you were in that section */
   document.querySelectorAll('[data-go]').forEach(function (a) { a.href = H.target(a.dataset.go); });
-
-  /* spotlight that follows the mouse on the big cards */
-  document.querySelectorAll('.world').forEach(function (w) {
-    w.addEventListener('pointermove', function (e) { var b = w.getBoundingClientRect(); w.style.setProperty('--mx', (e.clientX - b.left) + 'px'); w.style.setProperty('--my', (e.clientY - b.top) + 'px'); });
-  });
 
   /* live info (every call is optional: if one fails, that part simply stays hidden) */
   function get(u) { return fetch(u, {cache: 'no-store'}).then(function (r) { return r.json(); }); }
   function later(fn) { return new Promise(function (res) { setTimeout(function () { res(fn()); }, 150); }); }   // the numbers are asked for a moment after the page is drawn
   var chips = [], mBase = '', mTot = '';   // the status chips (free space, bin, ffmpeg, GD, ZIP): a normal still row, nothing scrolls here
-  function paintM() { $('mStat').textContent = [mBase, mTot].filter(Boolean).join(' - '); }
+  function paintM() { $('mStat').textContent = [mBase, mTot].filter(Boolean).join(' · '); }
   function sz(b) { return b >= 1e12 ? (b / 1e12).toFixed(2) + ' TB' : b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.round(b / 1e6) + ' MB'; }
   var totTry = 0;
   function loadTotals() { get('Manga/api/totals.php').then(function (t) {
     if (t && t.pending && totTry++ < 4) return setTimeout(loadTotals, 8000);   // first count of a big library runs in the background: ask again in a moment
-    if (!t || t.chapters == null) return; mTot = (t.approx ? '≥ ' : '') + num(t.chapters) + ' chapters - ' + sz(t.bytes); paintM(); if (window.__paintLib) window.__paintLib(t); }).catch(function () {}); }
+    if (!t || t.chapters == null) return; mTot = (t.approx ? '≥ ' : '') + num(t.chapters) + ' chapters · ' + sz(t.bytes); paintM(); if (window.__paintLib) window.__paintLib(t); }).catch(function () {}); }
   setTimeout(loadTotals, 700);
   later(function () { return get('Shared/status.php'); }).then(function (s) {
-    if (s.video && s.video.count != null) $('vStat').textContent = num(s.video.count) + ' videos' + (s.video.favs ? ' - ' + num(s.video.favs) + ' favourites' : '');
-    if (s.manga && s.manga.folders != null) { mBase = num(s.manga.folders) + ' categories' + (s.manga.favs ? ' - ' + num(s.manga.favs) + ' favourites' : ''); paintM(); }
+    if (s.video && s.video.count != null) $('vStat').textContent = num(s.video.count) + ' videos' + (s.video.favs ? ' · ' + num(s.video.favs) + ' favourites' : '');
+    if (s.manga && s.manga.folders != null) { mBase = num(s.manga.folders) + ' categories' + (s.manga.favs ? ' · ' + num(s.manga.favs) + ' favourites' : ''); paintM(); }
     var gb = function (b) { return b >= 1e12 ? (b / 1e12).toFixed(1) + ' TB' : Math.round(b / 1e9) + ' GB'; };
     if (s.disk && s.disk.free) chips.push('<span class="chip">Free space <b>' + gb(s.disk.free) + '</b></span>');
     if (s.bin) { var bn = (s.bin.videos || 0) + (s.bin.manga || 0) + (s.bin.trash || 0); if (bn) chips.push('<a class="chip" href="bin.php" data-nav>Recycle bin <b>' + num(bn) + '</b></a>'); }
@@ -132,7 +130,7 @@ $hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
         + '<p class="dnote">' + (w.all ? 'Total since ' + esc(w.since) + ': <b>' + big(w.all) + '</b>' + (w.best && w.best.s ? ' · best day <b>' + dur(w.best.s) + '</b> (' + esc(w.best.d) + ')' : '') : 'Watch time is counted from now on: play a video and it shows up here.') + '</p>';
     }
     if (v.count != null) {
-      var rs = v.res || {}, seg = [['4K', '#a78bfa'], ['1080p', '#38bdf8'], ['720p', '#34d399'], ['SD', '#fbbf24'], ['unread', 'rgba(255,255,255,.18)']];
+      var rs = v.res || {}, seg = [['4K', '#d97757'], ['1080p', '#c58a6c'], ['720p', '#9a8d82'], ['SD', '#6d6964'], ['unread', 'rgba(255,255,255,.16)']];
       $('dLib').innerHTML = '<h3>Video library</h3><div class="dstats">' + stat(num(v.count), 'videos') + stat(v.dur ? big(v.dur) : '-', 'of video') + stat(bytes(v.bytes || 0), 'on disk') + stat(v.to_continue != null ? num(v.to_continue) : '-', 'to continue') + '</div>'
         + '<div class="dsplit" title="Resolution">' + seg.map(function (g) { return (rs[g[0]] ? '<i style="flex:' + rs[g[0]] + ';background:' + g[1] + '" title="' + g[0] + ': ' + rs[g[0]] + '"></i>' : ''); }).join('') + '</div>'
         + '<p class="dnote">' + seg.filter(function (g) { return rs[g[0]]; }).map(function (g) { return '<span class="dl"><i style="background:' + g[1] + '"></i>' + (g[0] === 'unread' ? 'not read yet' : g[0]) + ' ' + num(rs[g[0]]) + '</span>'; }).join('') + '</p>'

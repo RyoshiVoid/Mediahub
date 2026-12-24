@@ -4,8 +4,7 @@
     return [el('div', {class: 'panel'}, [
       row('Privacy mode', 'Covers, thumbnails and manga pages stay blurred until you hover (or tap) them. Shortcut: Alt + P.', toggle(P.get(), function (v) { P.set(v); say('Saved'); })),
       row('Blur strength', '', bl),
-      row('Show the two small buttons', 'The eye (privacy) and the X (hide everything) at the bottom-left of every page.', toggle(ls('hub_privbtn', '1') !== '0', function (v) { lsSet('hub_privbtn', v ? '1' : '0'); say('Saved - reload the page'); })),
+      row('Show the two small buttons', 'The eye (privacy) and the X (hide everything) in the lower-right corner of every page.', toggle(ls('hub_privbtn', '1') !== '0', function (v) { lsSet('hub_privbtn', v ? '1' : '0'); say('Saved - reload the page'); })),
       row('Hide everything at once', 'Press the ` key (the one under Esc) on any page: videos pause, the screen goes blank, the tab is called "New Tab". Double-click the blank screen (or press any key) to come back.', null)
     ])];
   }});
-

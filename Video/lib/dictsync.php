@@ -18,8 +18,8 @@ function dict_sync_video($db, $force = false) {
     $gone = []; foreach ($fp as $id => $_) if (!isset($seen[$id])) $gone[] = (int)$id;
     $st = $db->prepare('INSERT INTO meta VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v');
     if (!$todo && !$gone && !$all) { $st->execute(['dictrev', $rv]); return false; }
-    $idxE = dict_index(); $excl = dict_excl_map('v:'); $types = vtypes(); [$fid, $nt] = dict_make_type($types, 'Franchise', '#a78bfa', true); if ($nt) { vtypes_save($nt); $types = $nt; }
-    [$cid2, $nt2] = dict_make_type($types, 'Category', '#38bdf8', true); if ($nt2) vtypes_save($nt2);   // (the tag type "Category")   // the tag type "Franchise" (yours to recolour); characters use the built-in Character kind
+    $idxE = dict_index(); $excl = dict_excl_map('v:'); $types = vtypes(); [$fid, $nt] = dict_make_type($types, 'Franchise', '#c49599', true); if ($nt) { vtypes_save($nt); $types = $nt; }
+    [$cid2, $nt2] = dict_make_type($types, 'Category', '#b29a8b', true); if ($nt2) vtypes_save($nt2);   // (the tag type "Category")   // the tag type "Franchise" (yours to recolour); characters use the built-in Character kind
     $kind = ['franchise' => $fid ?: 'cat', 'category' => $cid2 ?: 'cat', 'character' => 'char', 'tag' => 'tag'];
     $db->beginTransaction(); $ch = 0;
     $old = $db->prepare('SELECT tag FROM tags WHERE video_id=? AND lvl=-2'); $del = $db->prepare('DELETE FROM tags WHERE video_id=? AND tag=? AND lvl=-2'); $dw = $db->prepare('DELETE FROM dwhy WHERE video_id=? AND tag=?');

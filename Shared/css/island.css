@@ -9,7 +9,7 @@
 .isl-ic{flex:none;width:20px;height:20px;display:grid;place-items:center}
 .isl-ic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .isl-ic path{stroke-dasharray:1;stroke-dashoffset:0;animation:isldraw .35s var(--hub-ease) both}
-.isl[data-k=warn] .isl-ic svg{stroke:#fbbf24}.isl[data-k=heart] .isl-ic svg{stroke:#f472b6}.isl[data-k=ok] .isl-ic svg{stroke:#4ade80}.isl[data-k=trash] .isl-ic svg{stroke:#fb7185}.isl[data-k=speed] .isl-ic svg{stroke:#a78bfa}.isl[data-k=bri] .isl-ic svg{stroke:#ffd166}
+.isl[data-k=warn] .isl-ic svg{stroke:#c1a574}.isl[data-k=heart] .isl-ic svg{stroke:#c49599}.isl[data-k=ok] .isl-ic svg{stroke:#8fab99}.isl[data-k=trash] .isl-ic svg{stroke:#c97b6e}.isl[data-k=speed] .isl-ic svg{stroke:#8f86b1}.isl[data-k=bri] .isl-ic svg{stroke:#c1a574}
 .isl-bar{flex:1;min-width:0;height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;opacity:0;transition:opacity .15s ease .06s}
 .isl-bar i{display:block;height:100%;width:100%;border-radius:3px;background:var(--hub-acc,var(--accent,#3b82f6));transform-origin:left center;transform:scaleX(0);transition:transform .16s var(--hub-ease)}
 .isl[data-k=bri] .isl-bar i{background:#ffd166}

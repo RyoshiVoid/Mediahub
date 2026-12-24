@@ -52,7 +52,7 @@ html.fx[data-theme=light] body.hub::after{display:none}
 /* the two worlds */
 .worlds{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:clamp(26px,5vw,52px)}
 .world{--w:var(--hub-acc);position:relative;display:flex;flex-direction:column;gap:16px;padding:24px;border-radius:28px;overflow:hidden;isolation:isolate;background:linear-gradient(165deg,var(--hub-card),color-mix(in srgb,var(--hub-card) 40%,transparent));border:1px solid var(--hub-line);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);transition:transform .18s var(--hub-ease),border-color .15s,box-shadow .2s}
-.world.manga{--w:#a78bfa}
+.world.manga{--w:#8f86b1}
 .world::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(460px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--w) 30%,transparent),transparent 62%);opacity:0;transition:opacity .18s}
 .world:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--w) 65%,transparent);box-shadow:0 24px 60px -32px var(--w)}
 .world:hover::before{opacity:1}

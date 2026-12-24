@@ -16,7 +16,23 @@
 const TT_RULES_COMMON = [''];
 const TT_RULES_VIDEO = [''];
 function tt_retire(array $types) {   // every type becomes manual: rule '' and the rule's fields dropped
-    return array_map(function ($t) { if (!is_array($t)) return $t; foreach (['open', 'close', 'words', 'pat', 'opt', 'sizes', 'src'] as $k) unset($t[$k]); $t['rule'] = ''; return $t; }, $types);
+    // The old default colours were rainbows on a dark blue theme.  A type that still has one of those
+    // exact defaults moves with the new palette; a colour you picked yourself is left alone.
+    $legacy = [
+        'resolution' => ['#22d3ee' => '#c1a574'],
+        'franchise' => ['#a78bfa' => '#c49599'],
+        'category' => ['#38bdf8' => '#b29a8b'], 'categories' => ['#38bdf8' => '#b29a8b'],
+        'characters' => ['#f472b6' => '#c49599'],
+        'tags' => ['#fbbf24' => '#c1a574'],
+    ];
+    return array_map(function ($t) use ($legacy) {
+        if (!is_array($t)) return $t;
+        foreach (['open', 'close', 'words', 'pat', 'opt', 'sizes', 'src'] as $k) unset($t[$k]);
+        $t['rule'] = '';
+        $name = mb_strtolower(trim((string)($t['name'] ?? ''))); $col = mb_strtolower(trim((string)($t['color'] ?? '')));
+        if (isset($legacy[$name][$col])) $t['color'] = $legacy[$name][$col];
+        return $t;
+    }, $types);
 }
 function tt_backup_once() {   // the first time after the rules were removed: copy the three settings files (a way back, nobody has to ask for it)
     $d = dirname(__DIR__).'/storage'; $mark = "$d/backup-rules/.retired"; if (is_file($mark)) return;

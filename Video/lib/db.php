@@ -333,7 +333,7 @@ function vres_sync($db) {   // the RESOLUTION tag (4k, 1440p, 1080p, 720p, 480p,
         $db->exec("DELETE FROM tags WHERE lvl=-3 AND (video_id NOT IN (SELECT id FROM videos WHERE w>0 AND h>0) OR tag <> (SELECT $case FROM videos WHERE id=tags.video_id))");
         $db->exec("INSERT OR IGNORE INTO tags(video_id,tag,lvl) SELECT id, $case, -3 FROM videos WHERE w>0 AND h>0");   // (a tag of the same name that is yours stays yours)
         if ((int)$db->query('SELECT COUNT(*) FROM tags WHERE lvl=-3')->fetchColumn() > 0) {
-            static $typed = false; if (!$typed) { $typed = true; require_once __DIR__.'/../../Shared/dict.php'; $types = vtypes(); [$rid, $nt] = dict_make_type($types, 'Resolution', '#22d3ee', true); if ($nt) vtypes_save($nt);
+            static $typed = false; if (!$typed) { $typed = true; require_once __DIR__.'/../../Shared/dict.php'; $types = vtypes(); [$rid, $nt] = dict_make_type($types, 'Resolution', '#c1a574', true); if ($nt) vtypes_save($nt);
                 if ($rid) { $db->exec("INSERT OR IGNORE INTO tagkind(tag,kind) SELECT DISTINCT tag, '$rid' FROM tags WHERE lvl=-3"); } }
         }
         $db->exec("INSERT OR REPLACE INTO meta(k,v) VALUES('vresdirty',0)");

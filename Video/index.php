@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#04050d">
+<meta name="theme-color" content="#191919">
 <title>Videos</title>
 <?php au_head(); ?>
 <script src="../Shared/js/hub.php?v=<?= $v ?>"></script><script src="../Shared/js/binpanel.js?v=<?= filemtime(__DIR__ . "/../Shared/js/binpanel.js") ?>"></script>
@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="style.php?v=<?= $v ?>">
 <link rel="stylesheet" href="../Shared/css/hub.php?v=<?= $v ?>"><link rel="stylesheet" href="../Shared/css/hbg.css?v=<?= @filemtime(__DIR__.'/../Shared/css/hbg.css') ?>"><script src="../Shared/js/hbg.js?v=<?= @filemtime(__DIR__.'/../Shared/js/hbg.js') ?>" defer></script><link rel="stylesheet" href="../Shared/css/tagtypes.css?v=<?= @filemtime(__DIR__."/../Shared/css/tagtypes.css") ?>"><link rel="stylesheet" href="../Shared/css/tags.css?v=<?= @filemtime(__DIR__."/../Shared/css/tags.css") ?>">
 <link rel="stylesheet" href="../Shared/css/fx.css?v=<?= @filemtime(__DIR__."/../Shared/css/fx.css") ?>"><script src="../Shared/js/fx.js?v=<?= @filemtime(__DIR__."/../Shared/js/fx.js") ?>" defer></script>
+<link rel="stylesheet" href="../Shared/css/claude.css?v=<?= @filemtime(__DIR__."/../Shared/css/claude.css") ?>">
 </head><body>
 <?php readfile(__DIR__.'/../Shared/icons.svg'); ?>
 <header class="glass">

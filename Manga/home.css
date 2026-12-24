@@ -163,7 +163,7 @@ body.light-mode kbd.key{background:rgba(0,0,0,.05)}
 .chips button:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--k) 26%,transparent);box-shadow:0 3px 10px color-mix(in srgb,var(--k) 25%,transparent)}
 .chips button i{opacity:1;margin:0;padding:0 7px;border-radius:99px;font-size:.68rem;line-height:1.55;background:color-mix(in srgb,var(--k) 30%,transparent)}
 .chips button.on{background:var(--k);border-color:var(--k);color:#000;box-shadow:0 3px 12px color-mix(in srgb,var(--k) 45%,transparent)}.chips button.on i{background:rgba(0,0,0,.2)}
-.chips .k-lang{--k:#4aa3ff}.chips .k-cat{--k:#b07cff}.chips .k-tag{--k:#3ddc97}.chips .k-other{--k:#ffb347}.chips .k-character{--k:#ff7eb6}.chips .k-manual{--k:#ffd84a}
+.chips .k-lang{--k:#9aa4ae}.chips .k-cat{--k:#b29a8b}.chips .k-tag{--k:#8fab99}.chips .k-other{--k:#c1a574}.chips .k-character{--k:#c49599}.chips .k-manual{--k:#ca8e6d}
 .chips .gl{font-weight:600;letter-spacing:.02em}
 
 /* ---- tags, same look as the Video section: glassy pills, glowing marker per kind, count badge, tinted + x when selected, group pills (show/hide a row), fading edge ---- */
@@ -177,7 +177,7 @@ body.light-mode kbd.key{background:rgba(0,0,0,.05)}
 .chips button[data-t].on i{background:rgba(255,255,255,.12)}
 .chips button.kt{--k:var(--accent);padding:7px 16px;font-weight:600;border-radius:999px;background:transparent;border:1.5px solid color-mix(in srgb,var(--k) 50%,transparent);opacity:.55;box-shadow:none;transition:opacity .15s,box-shadow .15s,background .15s}
 .chips button.kt.on{opacity:1;background:color-mix(in srgb,var(--k) 16%,transparent);border-color:var(--k);box-shadow:0 0 16px -2px color-mix(in srgb,var(--k) 45%,transparent)}
-.chips button.k-lang{--k:#38bdf8}.chips button.k-cat{--k:#a78bfa}.chips button.k-tag{--k:#34d399}.chips button.k-other{--k:#fbbf24}.chips button.k-character{--k:#f472b6}.chips button.k-manual{--k:#facc15}
+.chips button.k-lang{--k:#9aa4ae}.chips button.k-cat{--k:#b29a8b}.chips button.k-tag{--k:#8fab99}.chips button.k-other{--k:#c1a574}.chips button.k-character{--k:#c49599}.chips button.k-manual{--k:#ca8e6d}
 .chips.frow{padding-right:30px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
 body.light-mode .chips button[data-t]{background:rgba(0,0,0,.04)}body.light-mode .chips button[data-t] i{background:rgba(0,0,0,.07)}
 .chips button.kt,.chips button.kt.on{color:var(--text-color)}

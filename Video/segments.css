@@ -7,5 +7,5 @@
 #segp input:not([type=checkbox]),#segp select{padding:8px 10px;border-radius:12px;font:inherit;font-size:16px}
 #segp input:not([type=checkbox]){width:7.5em}
 #segp b{min-width:4.5em}
-#segmarks .intro{background:#4ade80}#segmarks .recap{background:#60a5fa}#segmarks .ending{background:#f472b6}#segmarks .preview{background:#c084fc}
-#segp b.intro{color:#22c55e}#segp b.recap{color:#3b82f6}#segp b.ending{color:#ec4899}#segp b.preview{color:#a855f7}
+#segmarks .intro{background:#7f9c8b}#segmarks .recap{background:#8fa8b8}#segmarks .ending{background:#c49599}#segmarks .preview{background:#8f86b1}
+#segp b.intro{color:#8fab99}#segp b.recap{color:#8fa8b8}#segp b.ending{color:#c49599}#segp b.preview{color:#8f86b1}

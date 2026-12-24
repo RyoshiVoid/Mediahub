@@ -7,7 +7,7 @@ $mv = max(bundle_mtime(__DIR__.'/../script', 'js'), filemtime(__DIR__.'/../home.
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#04050d">
+    <meta name="theme-color" content="#191919">
     <?php au_head(); ?>
     <script src="../Shared/js/hub.php?v=<?= $mv ?>"></script>
     <script src="../Shared/js/binpanel.js?v=<?= @filemtime(__DIR__.'/../../Shared/js/binpanel.js') ?>"></script>
@@ -34,5 +34,6 @@ $mv = max(bundle_mtime(__DIR__.'/../script', 'js'), filemtime(__DIR__.'/../home.
     <script src="../Shared/js/collections.js?v=<?= @filemtime(__DIR__.'/../../Shared/js/collections.js') ?>"></script>
     <script src="../Shared/js/sync.js?v=<?= @filemtime(__DIR__.'/../../Shared/js/sync.js') ?>"></script>
     <link rel="stylesheet" href="../Shared/css/tags.css?v=<?= @filemtime(__DIR__.'/../../Shared/css/tags.css') ?>">
+    <link rel="stylesheet" href="../Shared/css/claude.css?v=<?= @filemtime(__DIR__.'/../../Shared/css/claude.css') ?>">
     <script src="../Shared/js/tagtypes.js?v=<?= @filemtime(__DIR__.'/../../Shared/js/tagtypes.js') ?>"></script>
 </head>

@@ -53,10 +53,10 @@ function mdict_sync($force = false) {
 function mdict_assign(array $tagType) {   // give the new tags their type (storage/mtagtypes.json: types + assign); a tag you already gave a type keeps it
     $f = sroot().'/mtagtypes.json'; $lk = mlock(); $d = is_file($f) ? json_decode((string)file_get_contents($f), true) : null; if (!is_array($d)) $d = [];
     $d['types'] = array_values(array_filter((array)($d['types'] ?? []), 'is_array')); $d['assign'] = is_array($d['assign'] ?? null) ? $d['assign'] : []; $before = json_encode($d);
-    [$fid, $t1] = dict_make_type($d['types'], 'Franchise', '#a78bfa', false); if ($t1) $d['types'] = $t1;
-    [$cid, $t2] = dict_make_type($d['types'], 'Characters', '#f472b6', false); if ($t2) $d['types'] = $t2;
-    [$gid, $t3] = dict_make_type($d['types'], 'Categories', '#38bdf8', false); if ($t3) $d['types'] = $t3;
-    [$xid, $t4] = dict_make_type($d['types'], 'Tags', '#fbbf24', false); if ($t4) $d['types'] = $t4;
+    [$fid, $t1] = dict_make_type($d['types'], 'Franchise', '#c49599', false); if ($t1) $d['types'] = $t1;
+    [$cid, $t2] = dict_make_type($d['types'], 'Characters', '#c49599', false); if ($t2) $d['types'] = $t2;
+    [$gid, $t3] = dict_make_type($d['types'], 'Categories', '#b29a8b', false); if ($t3) $d['types'] = $t3;
+    [$xid, $t4] = dict_make_type($d['types'], 'Tags', '#c1a574', false); if ($t4) $d['types'] = $t4;
     foreach ($tagType as $tag => $type) if (!isset($d['assign'][$tag])) { $k = $type === 'franchise' ? $fid : ($type === 'category' ? $gid : ($type === 'tag' ? $xid : $cid)); if ($k) $d['assign'][$tag] = $k; }
     if (json_encode($d) !== $before) matomic($f, json_encode(['types' => $d['types'], 'assign' => $d['assign'] ?: new stdClass], JSON_UNESCAPED_UNICODE));
 }

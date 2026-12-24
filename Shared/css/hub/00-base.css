@@ -1,8 +1,8 @@
 /* Media Hub - shared look. Loaded LAST by the hub, settings, Video and Manga so it can polish them. Cosmetic only. */
-:root{--hub-acc:#3b82f6;--hub-txt:#eef1f8;--hub-dim:rgba(238,241,248,.62);--hub-soft:rgba(255,255,255,.07);--hub-soft2:rgba(255,255,255,.14);--hub-line:rgba(255,255,255,.12);--hub-card:rgba(22,25,38,.62);--hub-bg:#05060f;--hub-ease:cubic-bezier(.4,0,.2,1);--hub-dur-fast:.1s;--hub-dur:.2s;--hub-dur-slow:.3s;
-  --hub-panel:#12141d;--hub-blur:16px;--hub-glass:72%;--hub-gap:14px;--hub-clamp:2;--hub-scrim:rgba(2,3,10,.5);
-  --k-folder:#38bdf8;--k-lang:#38bdf8;--k-cat:#a78bfa;--k-char:#f472b6;--k-mtag:#34d399;--k-other:#fbbf24;--k-own:#facc15;--k-x:#94a3b8}
-html[data-theme=light]{--hub-txt:#121622;--hub-dim:rgba(18,22,34,.62);--hub-soft:rgba(0,0,0,.05);--hub-soft2:rgba(0,0,0,.1);--hub-line:rgba(0,0,0,.12);--hub-card:rgba(255,255,255,.74);--hub-bg:#eef1f8;--hub-panel:#fbfcff;--hub-scrim:rgba(30,36,60,.28)}
+:root{--hub-acc:#d97757;--hub-txt:#ece9e4;--hub-dim:rgba(236,233,228,.62);--hub-soft:rgba(255,255,255,.06);--hub-soft2:rgba(255,255,255,.12);--hub-line:rgba(255,255,255,.10);--hub-card:rgba(36,36,36,.78);--hub-bg:#191919;--hub-ease:cubic-bezier(.4,0,.2,1);--hub-dur-fast:.1s;--hub-dur:.2s;--hub-dur-slow:.3s;
+  --hub-panel:#232323;--hub-blur:16px;--hub-glass:100%;--hub-gap:14px;--hub-clamp:2;--hub-scrim:rgba(0,0,0,.5);
+  --k-folder:#8fa8b8;--k-lang:#9aa4ae;--k-cat:#b29a8b;--k-char:#c49599;--k-mtag:#8fab99;--k-other:#c1a574;--k-own:#ca8e6d;--k-x:#8a8680}
+html[data-theme=light]{--hub-txt:#1f1e1d;--hub-dim:rgba(31,30,29,.62);--hub-soft:rgba(0,0,0,.04);--hub-soft2:rgba(0,0,0,.08);--hub-line:rgba(0,0,0,.10);--hub-card:rgba(255,255,255,.8);--hub-bg:#faf9f5;--hub-panel:#ffffff;--hub-scrim:rgba(20,20,19,.25)}
 /* glass = the panel colour at the opacity picked in Settings, blurred by the blur picked in Settings ("0" = no blur at all) */
 :root{--hub-glass-bg:color-mix(in srgb,var(--hub-panel) var(--hub-glass),transparent);--hub-glass-fx:blur(var(--hub-blur)) saturate(150%)}
 html.noblur{--hub-glass-fx:none}

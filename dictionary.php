@@ -6,13 +6,14 @@ $dv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#04050d">
+<meta name="theme-color" content="#191919">
 <title>Dictionary - Media Hub</title>
 <?php au_head(); ?>
 <script src="Shared/js/hub.php?v=<?= $dv ?>"></script>
 <script src="Shared/js/nozoom.js?v=<?= @filemtime(__DIR__.'/Shared/js/nozoom.js') ?>"></script>
 <link rel="stylesheet" href="Shared/css/hub.php?v=<?= $dv ?>">
 <link rel="stylesheet" href="Shared/css/dictpage.css?v=<?= $dv ?>">
+<link rel="stylesheet" href="Shared/css/claude.css?v=<?= @filemtime(__DIR__."/Shared/css/claude.css") ?>">
 </head>
 <body class="hub dictpage">
 <?php readfile(__DIR__.'/Shared/icons.svg'); ?>
@@ -28,7 +29,7 @@ $dv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
   <section class="dphero">
     <div class="dpheroTxt">
       <h1>Name dictionary</h1>
-      <p class="sub">Teach the site the names of categories, games, anime, characters and artists once. If your files are already sorted like <b>category / franchise / character</b>, it learns the characters from your folders by itself. Videos and manga that mention them (in the file name or in a folder name) are then tagged and can be sorted into folders automatically. A character like <b>Robin</b> can be told to count only when its franchise is found too.</p>
+      <p class="sub">Teach the hub the categories, franchises, characters and artists you know. It tags matching videos and manga and sorts them into folders. If your folders already follow <b>category / franchise / character</b>, it learns those names by itself. A character like <b>Robin</b> can count only when its franchise is found too.</p>
       <p class="sub dproleNote" id="dproleNote"></p>
     </div>
     <div class="dpstats" id="dpstats" aria-live="polite"><div><b id="dstK">0</b><span>categories</span></div><div><b id="dstF">0</b><span>franchises</span></div><div><b id="dstC">0</b><span>characters</span></div><div><b id="dstA">0</b><span>artists</span></div><div><b id="dstT">0</b><span>tags</span></div></div>
@@ -46,7 +47,7 @@ $dv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
     <section class="dppanel on" id="p-names" role="tabpanel">
       <div class="dpbar" id="dpbar">
         <input id="dpq" type="search" placeholder="Search names and aliases…" autocomplete="off">
-        <span class="owneronly"><button type="button" id="dpnh">Read nhentai names</button><button type="button" id="dpaddk">+ Category</button><button type="button" id="dpaddf">+ Franchise</button><button type="button" id="dpadda">+ Artist</button><button type="button" id="dpaddt">+ Tag</button><button type="button" id="dpbulk">Paste / export</button><button type="button" id="dplearn" title="Look at the folders of your videos and manga: every folder inside a franchise folder becomes a character">Learn from my folders</button><button type="button" id="dpfind">Find in my library</button></span>
+        <span class="owneronly"><button type="button" id="dpnh">Import nhentai names</button><button type="button" id="dpaddk">+ Category</button><button type="button" id="dpaddf">+ Franchise</button><button type="button" id="dpadda">+ Artist</button><button type="button" id="dpaddt">+ Tag</button><button type="button" id="dpbulk">Paste / export</button><button type="button" id="dplearn" title="Read folder names inside each franchise">Learn from my folders</button><button type="button" id="dpfind">Find in my library</button></span>
       </div>
       <div class="dpbox dpoffers" id="dpoffers" hidden></div>
       <details class="dpbox dpigbox owneronly-block"><summary>Folders that are not characters</summary>

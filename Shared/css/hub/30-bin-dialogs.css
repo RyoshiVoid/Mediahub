@@ -39,9 +39,9 @@ html:not(.nofx) .brow{animation:hubup .22s var(--hub-ease) both;animation-delay:
 button.brow-main{cursor:pointer}
 .bic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;flex:none;color:var(--hub-acc);background:color-mix(in srgb,var(--hub-acc) 16%,transparent);border:1px solid var(--hub-line)}
 .bic .ic{width:1.2em;height:1.2em}
-.bic.folder{color:#a78bfa;background:rgba(167,139,250,.16)}
-.bic.archive{color:#60a5fa;background:rgba(96,165,250,.16)}
-.bic.file,.bic.sub{color:#a1a1aa;background:rgba(161,161,170,.14)}
+.bic.folder{color:#b29a8b;background:rgba(178,154,139,.16)}
+.bic.archive{color:#8fa8b8;background:rgba(143,168,184,.16)}
+.bic.file,.bic.sub{color:#8a8680;background:rgba(138,134,128,.14)}
 .bmeta{min-width:0;flex:1}
 .bmeta b{display:block;font-weight:700;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bmeta small{display:block;margin-top:2px;color:var(--hub-dim);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -2,17 +2,17 @@
   var byId = {}, ALIAS = {};
   panes.forEach(function (p) { byId[p.id] = p; });
   var GROUPS = [
-    {id: 'appearance', icon: 'palette', title: 'Appearance', sub: 'How the hub looks and moves, and how hard it works your PC. Changes apply instantly.',
+    {id: 'appearance', icon: 'palette', title: 'Appearance', sub: 'Theme, colour and the size of things, plus motion and speed.',
       parts: [['appearance', 'Look'], ['animations', 'Animations'], ['speed', 'Speed'], ['panels', 'Toolbar']]},
-    {id: 'browsing', icon: 'film', title: 'Video & Manga', sub: 'Moving around the hub, and the defaults of the video player and the manga reader.',
+    {id: 'browsing', icon: 'film', title: 'Video & Manga', sub: 'How you move around, and the player and reader defaults.',
       parts: [['navigation', 'Moving around'], ['video', 'Video player'], ['conv', 'Conversion & copies'], ['manga', 'Manga reader']]},
-    {id: 'slow', icon: 'upload', title: 'Connection', sub: 'Help for a slow line: the server sends you smaller files, and this device decides when and in what order to fetch them.',
+    {id: 'slow', icon: 'upload', title: 'Connection', sub: 'Smaller files and lighter loading for a slow line.',
       parts: [['remote', 'Data saver'], ['loading', 'Loading (this device)']]},
-    {id: 'protect', icon: 'shield-check', title: 'Security & Privacy', sub: 'Your account (and, for the owner, everybody else\'s), and a blur for when other people can see your screen.',
+    {id: 'protect', icon: 'shield-check', title: 'Security & Privacy', sub: 'Your account, everyone else\'s, and a blur for when people can see your screen.',
       parts: [['accounts', 'Accounts'], ['privacy', 'Privacy mode']]},
-    {id: 'devices', icon: 'smartphone', title: 'This device & Sync', sub: 'What is saved in this browser, backups and resets, and keeping several devices the same.',
+    {id: 'devices', icon: 'smartphone', title: 'This device & Sync', sub: 'What this browser remembers, backups, resets, and syncing between devices.',
       parts: [['device', 'This device'], ['sync', 'Sync between devices']]},
-    {id: 'about', icon: 'info', title: 'About & System', sub: 'Server check and maintenance, keyboard shortcuts, version.',
+    {id: 'about', icon: 'info', title: 'About & System', sub: 'System check, shortcuts and version.',
       parts: [['system', 'System'], ['about', 'About']]}
   ];
   function ownOnly(e) { if (e && e.classList) e.classList.add('ownonly'); return e; }   // roles.css hides it from members and guests (the server refuses them too)
@@ -24,9 +24,18 @@
     g.onopen = function () { g.parts.forEach(function (pt) { if (byId[pt[0]].onopen) byId[pt[0]].onopen(); }); };
     g.build = function () {
       var out = [];
-      if (g.parts.length > 1) out.push(el('div', {class: 'setjump'}, g.parts.map(function (pt) {
-        return el('button', {type: 'button', onclick: function () { var t = document.getElementById('sec-' + pt[0]); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'}); }}, pt[1]);
-      })));
+      if (g.parts.length > 1) {
+        var jump = el('div', {class: 'setjump'});
+        g.parts.forEach(function (pt, i) {
+          var jb = el('button', {type: 'button', class: i === 0 ? 'on' : ''}, pt[1]);
+          jb.onclick = function () {
+            var t = document.getElementById('sec-' + pt[0]); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'});
+            Array.prototype.forEach.call(jump.querySelectorAll('button'), function (b) { b.classList.toggle('on', b === jb); });
+          };
+          jump.appendChild(jb);
+        });
+        out.push(jump);
+      }
       g.parts.forEach(function (pt) {
         var p = byId[pt[0]], items = p.build(), plain = items.length && items[0].className === 'panel';
         out.push(el('h3', {class: 'setsec', id: 'sec-' + p.id}, pt[1]), el('p', {class: 'setsecsub'}, p.sub));
@@ -37,4 +46,3 @@
     };
   });
   panes = GROUPS;
-

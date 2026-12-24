@@ -6,13 +6,14 @@ $pv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#04050d">
+<meta name="theme-color" content="#191919">
 <title>Profile - Media Hub</title>
 <?php au_head(); ?>
 <script src="Shared/js/hub.php?v=<?= $pv ?>"></script>
 <script src="Shared/js/nozoom.js?v=<?= @filemtime(__DIR__.'/Shared/js/nozoom.js') ?>"></script>
 <link rel="stylesheet" href="Shared/css/hub.php?v=<?= $pv ?>">
 <link rel="stylesheet" href="Shared/css/profile.css?v=<?= $pv ?>">
+<link rel="stylesheet" href="Shared/css/claude.css?v=<?= @filemtime(__DIR__."/Shared/css/claude.css") ?>">
 </head>
 <body class="hub profilepage">
 <?php readfile(__DIR__.'/Shared/icons.svg'); ?>

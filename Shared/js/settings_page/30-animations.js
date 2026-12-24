@@ -1,21 +1,14 @@
-  /* ---------- Animations: every moving thing in one place, each with its own switch ---------- */
-  panes.push({id: 'animations', icon: 'zap', title: 'Animations', sub: 'Everything that moves, in one place. Each effect has its own switch; the first one stops them all.', build: function () {
-    var MQ = hubKey('mq'), BQ = hubKey('bgq'), rows = [], gated = [];   // (own copies: the ones in Appearance are local to its build)
+  /* ---------- Animations: a small, quiet set of transitions ---------- */
+  panes.push({id: 'animations', icon: 'zap', title: 'Animations', sub: 'Short transitions for menus, pages and loading. Turn them off for a still interface.', build: function () {
+    var rows = [], gated = [];   // (own copies: the ones in Appearance are local to its build)
     var sw = function (label, desc, key) { var K = hubKey(key), r = row(label, desc, toggle(K.get, K.set)); gated.push(r); return r; };
     var add = function (r, g) { rows.push(r); if (g !== false) gated.push(r); return r; };
     add(row('All animations', 'The master switch. Off = nothing moves anywhere (Hub, Video, Manga) and the switches below are ignored. Best for slow phones and old PCs. Also in the ☰ menu of every page.', toggle(MO.get, MO.set)), false);
-    rows.push(grp('Background'));
-    add((function (r) { r.classList.add('stack'); return r; })(row('Background', 'Gradient (you choose the two colours) or Plain. Both are still pictures: nothing moves in the background.', animShared.tiles)));
-    add(row('Gradient colours', 'The two colours of the Gradient background.', animShared.gcols));
-    rows.push(grp('Highlights'));
-    rows.push(sw('Rings on buttons and tags', 'The accent border round the active tag / category / section, the two big Video / Manga cards on the Hub, and a button you point at. Off = not drawn at all.', 'anRing'));
-    rows.push(sw('Card hover highlight', 'The glass panel with an accent border that glides from card to card in the lists.', 'anCardHl'));
-    rows.push(grp('Hub'));
     rows.push(grp('Moving around'));
-    rows.push(sw('Slide between Hub, Video and Manga', 'The page slides in the direction you travel.', 'anPage'));
-    rows.push(sw('Card to player zoom', 'The picture of a card flies up into the player or the reader and back.', 'anZoom'));
-    rows.push(sw('Loading placeholders', 'Grey shimmering cards while a list loads.', 'anSkel'));
-    rows.push(sw('Cards appearing and lifting', 'Cards fade in one after another and lift when you point at them.', 'anCards'));
+    rows.push(sw('Between pages', 'A short fade between Hub, Video and Manga.', 'anPage'));
+    rows.push(sw('Card to player zoom', 'The cover of a card opens into the player or the reader.', 'anZoom'));
+    rows.push(sw('Loading placeholders', 'Quiet placeholder cards while a list loads.', 'anSkel'));
+    rows.push(sw('Cards appearing', 'Cards fade in as they load.', 'anCards'));
     rows.push(sw('Menus, buttons and small motion', 'Dialogs, drawers, toasts and button presses appear without any transition.', 'anUi'));
     refreshers.push(function () { var on = !!MO.get(); gated.forEach(function (r) { r.classList.toggle('dim', !on); }); });
     return rows;
@@ -24,7 +17,7 @@
   panes.push({id: 'navigation', icon: 'compass', title: 'Navigation', sub: 'Moving between Hub, Video, Manga and the recycle bin.', build: function () {
     var SW = hubKey('switcher'), KE = hubKey('keys'), RE = hubKey('restore'), ST = hubKey('start');
     return [
-      row('Section switcher in the headers', 'The Hub | Video | Manga pill at the top of Video and Manga. Takes effect the next time a page opens.', toggle(SW.get, SW.set)),
+      row('Section switcher in the headers', 'The Hub · Video · Manga switch in the header. Takes effect the next time a page opens.', toggle(SW.get, SW.set)),
       row('Keyboard shortcuts', 'Alt + 1 Video, Alt + 2 Manga, Alt + 3 Recycle bin, Alt + 0 Hub, Alt + , Settings - from any page.', toggle(KE.get, KE.set)),
       row('Remember where I was', 'Switching back to a section returns to the video / chapter you had open.', toggle(RE.get, RE.set)),
       row('Recycle bin', 'Everything Video and Manga deleted is moved there. You can put it back or erase it for good.', el('a', {class: 'btn small', href: 'bin.php', 'data-nav': ''}, 'Open')),
@@ -109,7 +102,7 @@
       act('Reset Video + Manga preferences', 'Speed, volume, scroll size, page width and similar.', isPrefs, 'Reset', true),
       ownOnly(row('Full backup', 'ONE file with your settings, tags, favourites, tag types, collections, bookmarks, watch positions and stats (not the videos or manga themselves, not the accounts). Restore it after a re-install or on another computer.', [fdl, frs, fpick])),
       row('Settings backup', 'Copy your settings to another phone or computer, and paste them there.', [ex, im]),
-      row('Reset the look and navigation', 'Theme, accent, background, animations, cards, glass, tag colours, sorting, switcher.', el('button', {type: 'button', class: 'btn small danger', onclick: function () { if (confirm('Reset all hub settings?')) { H.reset(); refreshAll(); say('Reset'); } }}, 'Reset'))
+      row('Reset the look and navigation', 'Theme, accent, animations, cards, tag colours, sorting and the switcher.', el('button', {type: 'button', class: 'btn small danger', onclick: function () { if (confirm('Reset all hub settings?')) { H.reset(); refreshAll(); say('Reset'); } }}, 'Reset'))
     ];
   }});
 

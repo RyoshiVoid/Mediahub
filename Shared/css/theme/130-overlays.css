@@ -1,0 +1,59 @@
+/* ==========================================================================
+   Loading overlays, countdown, keyboard sheet, jobs, island
+   ========================================================================== */
+html body .hub-gate{background:rgba(25,25,25,.97)!important;color:var(--claude-text);font-family:var(--font-ui)}
+html body .hub-gate .gs{border:2px solid var(--claude-border);border-top-color:var(--claude-accent);width:30px;height:30px}
+html body .hub-gate .gt{font:600 1.15rem/1.3 var(--font-ui);letter-spacing:-.015em;color:var(--claude-text)}
+html body .hub-gate .gc{font-size:.82rem;color:var(--claude-text-2)}
+html body .hub-gate .gb{height:4px;border-radius:2px;background:var(--claude-border)}
+html body .hub-gate .gb i{background:var(--claude-accent);border-radius:2px}
+html body .hub-gate .gx{font-size:.78rem;color:var(--claude-danger)}
+html body .hub-gate .gk{height:38px;padding:0 18px;border:1px solid var(--claude-accent);border-radius:8px;background:var(--claude-accent);color:var(--claude-accent-ink);font:600 .82rem/1 var(--font-ui)}
+html body .hub-gate .gk:hover{background:var(--claude-accent-hover)}
+html body .hub-gate .gr{height:36px;padding:0 14px;border:1px solid var(--claude-border-strong);border-radius:8px;background:transparent;color:var(--claude-text);font:500 .8rem/1 var(--font-ui)}
+html body .hub-gate .gback{color:var(--claude-text-2);font-size:.76rem}
+html body .hub-vload{background:rgba(20,20,20,.62);color:#fdfdfd;font:500 .78rem/1.3 var(--font-ui);-webkit-backdrop-filter:none;backdrop-filter:none}
+html body .hub-seqhud{background:var(--claude-chrome);border:1px solid var(--claude-border);border-radius:8px;color:var(--claude-text);font:500 .7rem/1.3 var(--font-mono);box-shadow:0 10px 28px rgba(0,0,0,.3);-webkit-backdrop-filter:none;backdrop-filter:none}
+html body .hub-seqhud .bar{background:var(--claude-border)}
+html body .hub-seqhud .bar i{background:var(--claude-accent)}
+html body .hub-seqhud button{height:28px;padding:0 9px;border:1px solid var(--claude-border);border-radius:6px;background:transparent;color:var(--claude-text);font:500 .72rem/1 var(--font-ui)}
+html body .pg-retry{height:34px;padding:0 14px;border:0;border-radius:7px;background:var(--claude-text);color:var(--claude-bg);font:600 .76rem/1 var(--font-ui);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+html body .bin-spin,html body .gspin{border-color:var(--claude-border)!important;border-top-color:var(--claude-accent)!important}
+html body .bin-spin,html body .gspin,html body .hub-gate .gs,html body .hub-vload .sp{/* keep functional rotation */}
+
+html body #kshmodal .mbox{width:min(740px,96vw)}
+html body #kshmodal h3{margin:0 0 4px;font-size:1.05rem}
+html body #kshmodal .kshs{margin:0 0 10px;font-size:.76rem;color:var(--claude-muted);opacity:1}
+html body .kshg{gap:2px 24px}
+html body .kshg h4{margin:14px 0 4px;font:500 .68rem/1.3 var(--font-mono);letter-spacing:.02em;text-transform:none;color:var(--claude-muted);opacity:1}
+html body .kshr{padding:6px 0;border-bottom:1px solid var(--claude-border);font-size:.82rem;color:var(--claude-text-2)}
+html body .kshr kbd{min-width:22px;padding:2px 6px;border:1px solid var(--claude-border-strong);border-radius:5px;background:var(--claude-control);color:var(--claude-text-2);font:500 .7rem/1.4 var(--font-mono)}
+html body #jobs .job{padding:9px 12px;border:1px solid var(--claude-border-strong);border-radius:9px;background:var(--claude-surface)!important;color:var(--claude-text);box-shadow:0 10px 28px rgba(0,0,0,.3)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important}
+html body #jobs .job b{font:550 .8rem/1.3 var(--font-ui)}
+html body #jobs .job b::before{border-color:var(--claude-border);border-top-color:var(--claude-accent)}
+html body #jobs .job.ok b::before{background:var(--claude-accent)}
+html body #jobs .job small{color:var(--claude-text-2)}
+html body #jobs .job .jb{background:var(--claude-border)}
+html body #jobs .job .jb i{background:var(--claude-accent)}
+
+html body .isl{min-height:42px;height:42px;width:42px;padding:0 12px;border:1px solid var(--claude-border-strong);border-radius:11px;background:var(--claude-chrome)!important;color:var(--claude-text);box-shadow:0 12px 32px rgba(0,0,0,.32)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;font-family:var(--font-ui);transition:width .2s ease,opacity .14s ease,transform .2s ease}
+html body .isl[data-m=msg].on,html body .isl[data-m=cd].on{padding:10px 12px}
+html body .isl-ic svg{stroke:var(--claude-text-2)}
+html body .isl[data-k=ok] .isl-ic svg{stroke:var(--claude-ok)}
+html body .isl[data-k=warn] .isl-ic svg{stroke:var(--claude-warn)}
+html body .isl[data-k=trash] .isl-ic svg,html body .isl[data-k=heart] .isl-ic svg{stroke:var(--claude-danger)}
+html body .isl-ic path{animation:none}
+html body .isl-bar{height:4px;border-radius:2px;background:var(--claude-border)}
+html body .isl-bar i{background:var(--claude-accent);border-radius:2px}
+html body .isl-n,html body .isl-msg{font:500 .8rem/1.3 var(--font-ui);color:var(--claude-text)}
+html body .isl-n{font-family:var(--font-mono);font-size:.74rem}
+html body .isl[data-m=cd] .isl-b{border:1px solid var(--claude-border-strong);border-radius:7px;height:30px;padding:0 10px;background:transparent;color:var(--claude-text);font:500 .76rem/1 var(--font-ui)}
+html body .isl[data-m=cd] .isl-b.isl-go{background:var(--claude-accent);border-color:var(--claude-accent);color:var(--claude-accent-ink)}
+html body .isl[data-m=cd] .isl-cdt{font:500 .78rem/1.3 var(--font-ui);color:var(--claude-text)}
+html body .isl[data-m=cd] .isl-cds{font-size:.74rem;color:var(--claude-text-2);opacity:1}
+html body .isl[data-m=cd] .isl-prog{background:var(--claude-accent)}
+html body .isl-live{height:26px;border:1px solid var(--claude-border-strong);border-radius:7px;background:var(--claude-chrome);color:var(--claude-text-2);box-shadow:0 8px 22px rgba(0,0,0,.26);font:500 .7rem/1 var(--font-ui);animation:none}
+html body .isl-live.ok .isl-ring .fg{stroke:var(--claude-ok)}
+html body .isl-ring .bg{stroke:var(--claude-border-strong)}
+html body .isl-ring .fg{stroke:var(--claude-accent)}
+

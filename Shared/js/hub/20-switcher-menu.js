@@ -25,10 +25,10 @@
      Sections add their actions with Hub.menu([{icon, label, hint, run}]). "Refresh" fires a cancelable
      'hub:refresh' event: a section that can refresh in place (Video rescans, Manga re-reads the folder) calls preventDefault. */
   var menuItems = [], menu = null, menuBtn = null, menuBack = null;
-  function toast(m) {
+  function toast(m, ms) {
     if (window.VIsland) { VIsland.notify(m); return; }
     var t = D.getElementById('toast'); if (!t) { t = D.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); D.body.appendChild(t); }
-    t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2600);
+    t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, ms || 2600);
   }
   function paintMenu() {
     if (!menu) return;

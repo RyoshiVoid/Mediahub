@@ -1,0 +1,28 @@
+/* bookmarks overview / sheet edits */
+html body #bmvmodal .bmvs{margin-bottom:8px;border-radius:8px;border:1px solid var(--claude-border);background:var(--claude-control);color:var(--claude-text);font-size:.84rem}
+html body .bmvi{gap:12px;padding:10px 0;border-top:1px solid var(--claude-border)}
+html body .bmvi .bmvt{border-radius:7px;background:var(--claude-control);border:1px solid var(--claude-border)}
+html body .bmvi .bmvn{font-size:.85rem;font-weight:550}
+html body .bmvi .bmvd{font:400 .68rem/1.4 var(--font-mono);color:var(--claude-muted);opacity:1;margin-bottom:4px}
+html body .bmvr{border-radius:6px;background:transparent;color:var(--claude-text-2);font-size:.08rem;font-size:.78rem;padding:6px 8px}
+html body .bmvr:hover,html body .bmvr:focus-visible{background:var(--claude-hover)}
+html body .bmvr b{color:var(--claude-accent);font-family:var(--font-mono);font-size:.72rem}
+html body .bmvr i{font-size:.7rem;font-style:normal;color:var(--claude-muted);opacity:1}
+html body .bmvr i:hover{background:color-mix(in srgb,var(--claude-danger) 16%,transparent);color:var(--claude-danger);opacity:1}
+html body .bmvr i.sure{background:var(--claude-danger);color:#fff}
+html body #bmvmodal .bmvsum,html body #bmvmodal .bmvempty{font-size:.76rem;color:var(--claude-muted);opacity:1}
+html body #bmvmodal .bmvempty{padding:18px 4px;line-height:1.6}
+
+/* tags manager / collections manager / general row editors */
+html body .krow{gap:8px;margin:6px 0}
+html body .krow .kn,html body .krow #ttname{height:34px;padding:0 10px;border:1px solid var(--claude-border);border-radius:7px;background:var(--claude-control);color:var(--claude-text);font:400 .82rem/1 var(--font-ui)}
+html body .krow input[type=color]{width:30px;height:30px;border:1px solid var(--claude-border-strong);border-radius:6px}
+html body .krow small{font-size:.68rem;color:var(--claude-muted);opacity:1}
+html body #colmodal .crow{gap:6px;margin:6px 0}
+html body #colmodal .crow input{height:34px;border:1px solid var(--claude-border);border-radius:7px;background:var(--claude-control);color:var(--claude-text);font:400 .82rem/1 var(--font-ui)}
+html body #colmodal .cdesc{font-size:.74rem;line-height:1.5;color:var(--claude-text-2);opacity:1}
+html body #colmodal .kerr{color:var(--claude-danger);font-size:.76rem}
+
+/* role badges / mark labels */
+html body .mem-badge,html body .role-badge{border-radius:4px;background:var(--claude-selected);color:var(--claude-text-2);font:500 .62rem/1.4 var(--font-mono)}
+

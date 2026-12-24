@@ -1,5 +1,5 @@
 /* The ⋯ drawer on every thumbnail, and the Info dialog (Info: every fact about the video, like the Info of the Manga section).
-   Uses the globals of app.js / pplus.js: V, SEL, setSel, paintSel, toggleFav, openEdit, esc, fmt, mb, cantPlay, whyNot, VQueueAdd. */
+   Uses the globals of app.js / the pplus bundle: V, SEL, setSel, paintSel, toggleFav, openEdit, esc, fmt, mb, cantPlay, whyNot, VQueueAdd. */
 let cmenu = null, cmenuFor = 0, vinfoTok = 0;
 const cmIc = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 function closeCardMenu() {

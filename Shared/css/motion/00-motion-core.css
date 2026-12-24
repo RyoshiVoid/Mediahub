@@ -1,0 +1,108 @@
+/* Motion layer. Loaded after the theme CSS bundle. Timing follows dsh-claude-style's style guide. */
+:root{--m-fast:120ms;--m-surface:150ms;--m-open:250ms;--m-settle:cubic-bezier(.22,1,.36,1);--m-glide:cubic-bezier(.22,.61,.36,1)}
+@media all{
+@keyframes m-rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes m-grow{from{opacity:0;transform:scale(.97)}}
+@keyframes m-fade{from{opacity:0}}
+@keyframes m-pulse{50%{opacity:.45}}
+/* press and hover */
+html:not(.nofx):not(.m-still) body :is(button,.btn,.ibtn,a.chip,.hm-go,.hm-act){transition:background-color var(--m-fast),border-color var(--m-fast),color var(--m-fast),transform var(--m-fast),scale var(--m-fast)!important}
+html:not(.nofx):not(.m-still) body :is(button,.btn,.ibtn,a.chip):active{transform:scale(.97)}
+@media (hover:hover){
+html:not(.nofx):not(.m-still) body .card .th{transition:transform var(--m-fast) ease,box-shadow var(--m-fast),border-color var(--m-fast)!important}
+html:not(.nofx):not(.m-still) body .card:hover .th{transform:translateY(-4px)!important;box-shadow:0 6px 18px rgba(0,0,0,.18)!important}
+}
+/* dialogs, panels, menus, jobs */
+html:not(.nofx):not(.m-still) body :is(.hmodal,.bmodal):not([hidden]){animation:m-fade var(--m-surface)!important}
+html:not(.nofx):not(.m-still) body :is(.hmodal,.bmodal):not([hidden])>.mbox{animation:m-grow var(--m-open) var(--m-settle)!important}
+html:not(.nofx):not(.m-still) body :is(.pane.on,.dppanel,#jobs .job){animation:m-rise var(--m-open) var(--m-settle)!important}
+html:not(.nofx):not(.m-still) body .pm-sub.on{animation:m-grow var(--m-surface) var(--m-settle)!important}
+/* sidebars */
+html:not(.nofx):not(.m-still) body :is(.hdrawer,.chapter-drawer){transition-duration:var(--m-open)!important;transition-timing-function:var(--m-glide)!important}
+html:not(.nofx):not(.m-still) body .drawer-backdrop.show{animation:m-fade var(--m-open)}
+/* loading placeholders breathe */
+html:not(.nofx):not(.m-still) body :is(.card.sk,.skl){animation:m-pulse 1.6s ease-in-out infinite!important}
+}
+@media all{
+.m-caret{border-right:2px solid currentColor}
+}
+@keyframes m-blink{50%{opacity:0}}
+/* one pill that glides between tabs, with the same ease as the text caret */
+html body :is(.hubsw,#views,#mviews){position:relative;isolation:isolate}
+html body .settabs{isolation:isolate}   /* stays sticky on a computer, static on a phone */
+.m-pill{position:absolute;left:0;top:0;z-index:-1;border-radius:999px;background:var(--claude-accent-soft,rgba(128,128,128,.2));pointer-events:none}
+.m-pill.go{transition:transform .18s ease-out,width .18s ease-out,height .18s ease-out}
+html body .m-tabs>:is(a,button){border:0!important;box-shadow:none!important;background:transparent!important;border-radius:999px!important}
+html body :is(#views,#mviews){border:0!important;gap:4px;padding-top:6px;padding-bottom:6px;align-items:center}
+html body :is(#views,#mviews)>:is(a,button){height:34px!important;padding:0 14px!important}
+/* no hard rectangles: top bars, manga header, dynamic island */
+html body .hubbar{border-bottom:0!important}
+html body header.mhead{border:0!important;border-radius:0 0 20px 20px!important;align-items:center}
+html body .mhead :is(button,.hubl,.sw input){border-radius:999px!important}
+html body .isl,html body .isl-live,html body .isl .isl-b{border-radius:999px!important;border-color:transparent!important}
+html body .isl[data-m=cd],html body .isl[data-m=msg].on{border-radius:22px!important}
+@media (max-width:600px){
+html body header.mhead{flex-wrap:nowrap;gap:6px;padding-left:8px;padding-right:8px}
+html body .mhead .sw{flex:1 1 0!important;min-width:0}
+html body .mhead>button,html body .mhead .hright{flex:none}
+html body #mviews{overflow-x:auto;flex-wrap:nowrap}
+html body #mviews .vsep{display:none}
+}
+/* manga reader bar and the sticky tab strip: rounded, no hard box */
+html body .bottom-navbar{border-color:transparent!important;border-radius:999px!important;max-width:calc(100vw - 16px);box-sizing:border-box}
+html body .bottom-navbar .nav-btn,html body .chapter-badge{border-radius:999px!important}
+html body #stk.stuck{border:0!important;border-radius:0 0 20px 20px!important}
+@media (max-width:430px){
+html body .bottom-navbar{gap:2px;padding-left:6px;padding-right:6px}
+html body .bottom-navbar .nav-btn{min-width:40px;padding:0 8px}
+html body .bottom-navbar .nav-btn span{display:none}
+}
+/* Video header looks exactly like the Manga one; no underline under the gliding pill */
+html body header.glass,html body header.mhead{border:0!important;border-radius:0 0 20px 20px!important}
+html body header.glass :is(button,.hubl,.sw input){border-radius:999px!important}
+html body :is(#views,#mviews) :is(button,a):is(.on,[aria-pressed=true]){box-shadow:none!important;border:0!important}
+/* manga reader bar: title on one short line above it; smaller on a computer */
+html body .chapter-badge{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(70vw,420px);bottom:calc(72px + env(safe-area-inset-bottom,0px))!important;pointer-events:none}
+@media (min-width:700px){
+html body .bottom-navbar{padding:4px 8px;gap:2px;bottom:14px}
+html body .bottom-navbar .nav-btn{height:30px;min-height:0;padding:0 9px;font-size:.7rem}
+html body .bottom-navbar .nav-btn .ic{width:15px;height:15px}
+html body .chapter-badge{bottom:58px!important}
+}
+/* close and back sit low enough to press on phones */
+@media (max-width:760px),(pointer:coarse){
+html body #rclose,html body #rback,html body.mplay .mpx{top:calc(max(env(safe-area-inset-top,0px),24px) + 16px)!important;width:46px;height:46px;z-index:2700}
+}
+/* see-through manga loading screen */
+html body .hub-gate{background:rgba(10,10,14,.55)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@media all{
+@keyframes m-open{from{opacity:0;translate:0 24px;scale:.97}}
+@keyframes m-slide{from{translate:100% 0}}
+/* opening a manga or a video */
+html:not(.nofx):not(.m-still) body :is(#player:not([hidden]),.hub-gate:not([hidden])){animation:m-fade .3s ease-out}
+html:not(.nofx):not(.m-still) body #reader:not([hidden]){animation:m-fade .3s ease-out}
+html:not(.nofx):not(.m-still) body #player:not([hidden])>.pcol,html:not(.nofx):not(.m-still) body.mplay :is(#sinfo,#mside){animation:m-open var(--m-open) var(--m-settle)}
+/* the three-lines menu */
+html:not(.nofx):not(.m-still) body .hubmenu:not([hidden]){animation:m-fade var(--m-open)}
+html:not(.nofx):not(.m-still) body .hubmenu:not([hidden]) .hdrawer{animation:m-slide .32s var(--m-settle)}
+}
+/* privacy buttons inside the menu */
+html body .hdrawer .au-quick{position:static!important;opacity:1;justify-content:center;padding:10px;flex:none;margin-top:auto}
+/* phone: one row of reader buttons, and room under them on the manga card */
+@media (max-width:760px),(pointer:coarse){
+html body #rclose,html body #rback,html body #rinfo,html body #rmark{top:calc(max(env(safe-area-inset-top,0px),24px) + 16px)!important;width:46px;height:46px}
+html body #rclose{left:10px}html body #rback{left:62px}html body #rinfo{left:114px}html body #rmark{left:166px}
+html body.mplay .mpx.mpback{left:62px}
+html body.mplay #mlay{padding-top:calc(max(env(safe-area-inset-top,0px),24px) + 76px)!important}
+}
+/* touch has no hover: cards sink while a finger is on them, dialogs come up from the bottom */
+@media (pointer:coarse){html body :is(.card,.world){-webkit-tap-highlight-color:transparent}}
+@media (pointer:coarse){
+html:not(.nofx):not(.m-still) body :is(.card,.world){transition:scale .28s var(--m-settle)}
+html:not(.nofx):not(.m-still) body :is(.card,.world):active{scale:.95;transition-duration:90ms}
+html:not(.nofx):not(.m-still) body :is(button,.btn,.ibtn,a.chip):active{transform:none;scale:.93}
+}
+@media (max-width:600px){
+@keyframes m-sheet{from{opacity:0;translate:0 45%}}
+html:not(.nofx):not(.m-still) body :is(.hmodal,.bmodal):not([hidden])>.mbox{animation:m-sheet .32s var(--m-settle)!important}
+}

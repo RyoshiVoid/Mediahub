@@ -15,5 +15,4 @@ document.addEventListener('DOMContentLoaded', () => {
     const fold = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase();   // "pokemon" finds "Pokémon"
     const failed = r => { if (r.error) { toast(r.error === 'Network error' ? 'Could not save - network error.' : r.error); return true; } return false; };
     const MSTATUS = ['Already read', 'Read it now', 'Read it later', 'Dropped', 'Weekly drop', 'For a reread'];
-    let toastT; const toast = m => { if (window.VIsland) { VIsland.notify(m); return; } const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); };
-
+    const toast = m => Hub.toast(m, 3200);   // one toast implementation, in Shared/js/hub

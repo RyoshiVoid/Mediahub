@@ -1,0 +1,56 @@
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  html body .worlds{grid-template-columns:1fr}
+  html body .wcards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  html body header .hubsw,html body header #surprise{display:none!important}
+  html body .setwrap{grid-template-columns:1fr;gap:18px;padding-top:20px}
+  html body .settabs{position:static;flex-direction:row;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 4px}
+  html body .settabs button{width:auto;flex:none;height:32px;padding:0 10px}
+  html body .setrow{flex-direction:column;align-items:stretch;gap:10px}
+  html body .setrow .ctl,html body .swatches{justify-content:flex-start}
+  html body .panel{padding:0 16px}
+  html body .pf-grid{grid-template-columns:1fr}
+  html body .pf-side{order:2}
+  html body .dphero{gap:14px;padding:16px}
+  html body .dpstats{flex-wrap:wrap;width:100%}
+  html body .dpstats>div{flex:1}
+  html body .bin-tools{gap:6px}
+}
+@media (max-width:600px){
+  html body header.glass .sw,html body .mhead .sw{flex:1 1 auto}
+  html body .worlds{gap:12px}
+  html body .world{padding:14px}
+  html body .wcards{gap:8px}
+  html body .wcards .dcard{padding:11px 12px}
+  html body .hero h1{font-size:1.55rem}
+  html body .hero .lead{font-size:.86rem}
+  html body header.glass .sw input,html body .mhead .sw input{font-size:16px}
+  html body #views,html body #mviews{padding:0 10px}
+  html body #fstat,html body #mfstat,html body #tags,html body #mtags,html body #cols,html body #crumbs{padding-left:10px;padding-right:10px}
+  html body #grid,html body #mgrid{padding:10px 10px 44px!important}
+  html body .binwrap,html body .dpwrap,html body .pfwrap{padding-left:14px;padding-right:14px}
+  html body .hdrawer{width:min(360px,100vw)}
+  html body .hc textarea{font-size:16px}
+  html body .hc-row .grow{display:none}
+  html body .hc-re{margin-left:24px}
+  html body .wdesc{font-size:.78rem}
+  html body .wtitle small{white-space:normal}
+  html body .statrow{gap:5px}
+  html body .statrow .chip{font-size:.66rem}
+}
+@media (max-width:560px){
+  html body .hubbar .brand span:last-child{display:inline}
+}
+@media (max-width:360px){
+  html body .hubbar .brand span:last-child{display:none}
+}
+@media (max-width:900px){
+  html body .au-quick{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
+}
+
+@media (prefers-reduced-motion: reduce){
+  html body .world,html body .card .th,html body .wm-arrow,html body .settabs button,html body .hm-go,html body .hm-act{transition:none!important}
+  html body .isl,html body .isl *{transition:none!important}
+}

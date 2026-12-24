@@ -15,7 +15,7 @@ const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform ==
 if (iOS) document.documentElement.classList.add('ios');
 const get = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } };
 const store = (k, val) => { try { localStorage.setItem(k, val); } catch (e) {} };
-let cur = null, rem = get('vrem', '0') === '1', posId = 0, seenId = 0, pendSeek = 0, toastT, rep = +get('vrep', 0), shuf = get('vshuf', '0') === '1', si = +get('vspd', 0) % SP.length, auto = get('vauto', '1') === '1', wide = get('vwide', '0') === '1';
+let cur = null, rem = get('vrem', '0') === '1', posId = 0, seenId = 0, pendSeek = 0, rep = +get('vrep', 0), shuf = get('vshuf', '0') === '1', si = +get('vspd', 0) % SP.length, auto = get('vauto', '1') === '1', wide = get('vwide', '0') === '1';
 let lc = 0, dragging = false, hideT, lt = 0, ls = 0, tt, moved = 0, rev = null, pending = false, lastSave = 0, lastUI = 0, ctl = null, vt, flT, sugT, lpT, lpX = 0, lpY = 0, lpFired = false;
 
 let fOn = {}; try { fOn = JSON.parse(get('vfon', '{}')) || {}; } catch (e) {}   // which tag rows (Categories / Characters) are switched on
@@ -79,7 +79,7 @@ function setLock(on, quiet) {
   if (on) { psetOpen(false); if (typeof volg !== 'undefined') volg.classList.remove('open'); showLockHint(); toast('Locked: hold the lock button (top right) for a second to unlock'); }
   else { $('#lockov').classList.remove('hint'); if (!quiet) { toast('Unlocked'); poke(); } }
 }
-const toast = m => { if (window.VIsland) { VIsland.notify(m); return; } const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4000); };
+const toast = m => Hub.toast(m, 4000);   // one toast implementation, in Shared/js/hub
 
 {
   /* Every ffmpeg slot busy: thumb.php answers at once with a 4x4 dark placeholder (no PHP worker waits). Ask again with backoff until a slot is free. */

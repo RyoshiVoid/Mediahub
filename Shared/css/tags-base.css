@@ -1,0 +1,45 @@
+/* Tag shapes shared by Manga and Video: markers, counts, selected chips, fades, and the tag lists in dialogs.
+   These rules used to live twice, in Manga/home/10-progress-tags.css and Video/style/20-features.css.
+   Loaded after each section's own CSS and before Shared/css/hub.php, so the hub and theme layers still win
+   in exactly the same order as before. */
+
+/* Video: library rows, suggestion panel, facets, and the tag lists of the Info / Edit dialogs. */
+:where(#tags button,#facets button,#sug button,#vtags span,#etags span,#facets b){--k:var(--k-x)}
+#tags button,#facets button,#sug button,#vtags span,#etags span{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);transition:transform .15s,background .15s,border-color .15s,box-shadow .15s}
+#tags button::before,#facets button::before,#sug button::before,#vtags span::before,#etags span::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:var(--k);box-shadow:0 0 8px var(--k)}
+#tags button.k-tag::before,#sug button.k-tag::before,#vtags span.k-tag::before,#etags span.k-tag::before{content:'#';width:auto;height:auto;border-radius:0;background:none;box-shadow:none;color:var(--k);font-weight:700;font-size:.85em;line-height:1;margin-right:-3px}
+#tags .kt::before{opacity:.55}
+#tags i,#facets i,#sug i{margin:0;opacity:1;font-style:normal;font-size:.7rem;line-height:1;padding:3px 7px;border-radius:99px;background:var(--soft);color:inherit}
+@media(hover:hover){#tags button:hover,#facets button:hover,#sug button:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--k) 65%,transparent);background:color-mix(in srgb,var(--k) 13%,var(--soft))}}
+#tags button.on,#facets button.on,#sug button.on{background:color-mix(in srgb,var(--k) 24%,transparent);border-color:var(--k);color:var(--txt);box-shadow:0 4px 16px -4px color-mix(in srgb,var(--k) 60%,transparent)}
+#tags button.on::after,#facets button.on::after,#sug button.on::after{content:'×';opacity:.7;font-size:1.05rem;line-height:1;margin-left:-1px}
+#tags button.kt.on{opacity:1;border-style:solid;background:color-mix(in srgb,var(--k) 20%,transparent);color:var(--txt)}
+#tags button.kt.on::after{content:none}
+#facets b{display:inline-flex;align-items:center;gap:6px}#facets b::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--k)}
+#tags .chips,#facets .frow{padding-right:30px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+#vtags span,#etags span{padding:4px 5px 4px 10px;font-size:.85rem}
+#vtags u,#etags u{display:inline-grid;place-items:center;width:18px;height:18px;padding:0;border-radius:50%;text-decoration:none;opacity:.6;font-size:.95rem;line-height:1;cursor:pointer;transition:background .15s,opacity .15s}
+#vtags u:hover,#etags u:hover{background:rgba(248,113,113,.28);color:#fecaca;opacity:1}
+
+/* Manga: the same chips. :where(#mtags) keeps the original specificity while stopping these generic
+   .chips rules from styling the Video page, which has its own #tags/#sug implementation above. */
+:where(#mtags) .chips button{--k:var(--accent);display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--k) 13%,transparent);border:1px solid color-mix(in srgb,var(--k) 40%,transparent);transition:transform .15s,background .15s,box-shadow .15s}
+:where(#mtags) .chips button:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--k) 26%,transparent);box-shadow:0 3px 10px color-mix(in srgb,var(--k) 25%,transparent)}
+:where(#mtags) .chips button i{opacity:1;margin:0;padding:0 7px;border-radius:99px;font-size:.68rem;line-height:1.55;background:color-mix(in srgb,var(--k) 30%,transparent)}
+:where(#mtags) .chips button.on{background:var(--k);border-color:var(--k);color:#000;box-shadow:0 3px 12px color-mix(in srgb,var(--k) 45%,transparent)}:where(#mtags) .chips button.on i{background:rgba(0,0,0,.2)}
+:where(#mtags) .chips .k-lang{--k:#9aa4ae}:where(#mtags) .chips .k-cat{--k:#b29a8b}:where(#mtags) .chips .k-tag{--k:#8fab99}:where(#mtags) .chips .k-other{--k:#c1a574}:where(#mtags) .chips .k-character{--k:#c49599}:where(#mtags) .chips .k-manual{--k:#ca8e6d}
+:where(#mtags) .chips .gl{font-weight:600;letter-spacing:.02em}
+:where(#mtags) .chips button[data-t]{--k:var(--accent);display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 10px;border-radius:999px;border:1px solid var(--glass-border);background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);color:var(--text-color);transition:transform .15s,background .15s,border-color .15s,box-shadow .15s}
+:where(#mtags) .chips button[data-t]::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:var(--k);box-shadow:0 0 8px var(--k)}
+:where(#mtags) .chips button[data-t].k-tag::before{content:'#';width:auto;height:auto;border-radius:0;background:none;box-shadow:none;color:var(--k);font-weight:700;font-size:.85em;line-height:1;margin-right:-3px}
+:where(#mtags) .chips button[data-t] i{margin:0;opacity:1;padding:3px 7px;border-radius:99px;font-size:.7rem;line-height:1;background:rgba(255,255,255,.08);color:inherit}
+@media(hover:hover){:where(#mtags) .chips button[data-t]:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--k) 65%,transparent);background:color-mix(in srgb,var(--k) 13%,rgba(255,255,255,.06));box-shadow:0 3px 10px -3px color-mix(in srgb,var(--k) 40%,transparent)}}
+:where(#mtags) .chips button[data-t].on{background:color-mix(in srgb,var(--k) 24%,transparent);border-color:var(--k);color:var(--text-color);box-shadow:0 4px 16px -4px color-mix(in srgb,var(--k) 60%,transparent)}
+:where(#mtags) .chips button[data-t].on::after{content:'×';opacity:.7;font-size:1.05rem;line-height:1;margin-left:-1px}
+:where(#mtags) .chips button[data-t].on i{background:rgba(255,255,255,.12)}
+:where(#mtags) .chips button.kt{--k:var(--accent);padding:7px 16px;font-weight:600;border-radius:999px;background:transparent;border:1.5px solid color-mix(in srgb,var(--k) 50%,transparent);opacity:.55;box-shadow:none;transition:opacity .15s,box-shadow .15s,background .15s}
+:where(#mtags) .chips button.kt.on{opacity:1;background:color-mix(in srgb,var(--k) 16%,transparent);border-color:var(--k);box-shadow:0 0 16px -2px color-mix(in srgb,var(--k) 45%,transparent)}
+:where(#mtags) .chips button.k-lang{--k:#9aa4ae}:where(#mtags) .chips button.k-cat{--k:#b29a8b}:where(#mtags) .chips button.k-tag{--k:#8fab99}:where(#mtags) .chips button.k-other{--k:#c1a574}:where(#mtags) .chips button.k-character{--k:#c49599}:where(#mtags) .chips button.k-manual{--k:#ca8e6d}
+:where(#mtags) .chips.frow{padding-right:30px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+body.light-mode :where(#mtags) .chips button[data-t]{background:rgba(0,0,0,.04)}body.light-mode :where(#mtags) .chips button[data-t] i{background:rgba(0,0,0,.07)}
+:where(#mtags) .chips button.kt,:where(#mtags) .chips button.kt.on{color:var(--text-color)}

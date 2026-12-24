@@ -1,5 +1,5 @@
 /* The player's gear panel as a short menu: Subtitles, Quality, Compression and Picture and sound open as their own page (with a back arrow), like other sites.
-   Runs after app.js and pplus.js: it only MOVES the rows they built (so their buttons and sliders keep working) into the pages. */
+   Runs after app.js and the pplus bundle: it only MOVES the rows they built (so their buttons and sliders keep working) into the pages. */
 (function () {
   'use strict';
   var ps = document.getElementById('pset'); if (!ps) return;

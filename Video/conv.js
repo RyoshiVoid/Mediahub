@@ -1,6 +1,6 @@
 /* Quality (4K / 2K / 1080p / 720p / 480p), "this can't play here: convert it?", and the progress panel ("Converting 37%").
    The work itself is done on the server by bin/mediatool (in the hub folder); this file only asks for it and shows how far it is (API: lib/convapi.php).
-   Runs after app.js, pplus.js and menu.js. */
+   Runs after app.js, the pplus bundle and menu.js. */
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };

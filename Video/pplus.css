@@ -1,4 +1,4 @@
-/* Player extras (Video/pplus.js) */
+/* Player extras (Video/pplus.php) */
 #v{filter:var(--vpf,none)}
 html.hub-priv #v{filter:blur(var(--priv-blur,18px)) var(--vpf,)}   /* privacy mode keeps the blur, the picture sliders ride on top */
 html.hub-priv #v:hover{filter:var(--vpf,none)}
@@ -86,12 +86,8 @@ html.nofx .th.scwait::after{animation:none}
 .cmenu .ic{width:18px;height:18px;flex:none}
 .cmenu button.on{color:#ff4d6d}.cmenu button.on .ic{fill:currentColor}
 html.nofx .cmenu{transition:none}
-/* Info dialog (same look as the Manga Info) */
+/* Info dialog */
 #vimodal .mbox{width:min(520px,100%)}
-.ibody{display:flex;flex-direction:column;max-height:60vh;overflow-y:auto}
-.irow{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.22)}.irow:last-child{border-bottom:0}
-.irow span{opacity:.65;flex:none}.irow b{font-weight:600;text-align:right;word-break:break-word}
-.ihead{margin:18px 0 4px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
 /* player: previous button next to close, favourite button in the options */
 #backtop{position:fixed;top:max(10px,env(safe-area-inset-top));left:62px;z-index:60;border-radius:50%;width:42px;height:42px;padding:0}
 #backtop{z-index:80}
@@ -123,5 +119,5 @@ html.nofx .cmenu{transition:none}
 #vtags .tgt{font-style:normal;cursor:pointer}#vtags .tgt:hover{text-decoration:underline}
 #vtags span.on{border-color:var(--k,var(--acc));background:color-mix(in srgb,var(--k,var(--acc)) 24%,transparent);font-weight:700}
 
-/* swipe on the picture (pplus.js): the browser must not use that touch to scroll the page */
+/* swipe on the picture (pplus.php): the browser must not use that touch to scroll the page */
 html.vp-gest #vw{touch-action:none}

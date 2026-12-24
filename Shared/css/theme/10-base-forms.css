@@ -1,0 +1,59 @@
+/* ---------- base ---------- */
+html,html.fx,html.hubpage,html.bg-plain,html.bg-gradient,html[data-theme],html[data-theme="light"],html.fx[data-theme="light"],html.bg-gradient[data-theme="light"]{background:var(--claude-bg)!important}
+html{color-scheme:dark}
+html[data-theme="light"],html:has(body.light-mode){color-scheme:light}
+
+html body{background:var(--claude-bg)!important;color:var(--claude-text);font-family:var(--font-ui);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+html body::before,html body::after,html.fx body::before,html.fx body::after,html body.hub::before,html body.hub::after{content:none!important;display:none!important;background:none!important}
+
+h1,h2,h3,h4,h5,h6{font-family:var(--font-ui);font-weight:600;letter-spacing:-.02em;text-transform:none;color:var(--claude-text);background:none!important;-webkit-text-fill-color:currentColor}
+p{color:inherit}
+a{color:var(--claude-link)}
+a:hover{text-decoration-thickness:1px}
+html body .ic,html body svg.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+::selection{background:color-mix(in srgb,var(--claude-accent) 36%,transparent);color:var(--claude-text)}
+*{scrollbar-width:thin;scrollbar-color:var(--claude-border-strong) transparent}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--claude-border-strong);border-radius:5px;border:2px solid transparent;background-clip:padding-box}
+
+html body :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--claude-accent)!important;outline-offset:2px}
+html body :where(button,a){-webkit-tap-highlight-color:transparent}
+html body button{font-family:inherit;cursor:pointer}
+html body button:active{transform:none!important}
+html body img{max-width:100%}
+
+/* decorative effects from earlier releases: keep the JS, drop the paint */
+hbg-glow,hbg-ring,hbg-base,hbg-spin,fx-ring,fx-base,fx-spin,fx-hl,.portal,.orb{display:none!important}
+.fxghost{display:none!important}
+.logo::after{display:none!important}
+
+/* ---------- forms ---------- */
+html body input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]),
+html body select,html body textarea{background:var(--claude-control);color:var(--claude-text);border:1px solid var(--claude-border);border-radius:8px;font-family:var(--font-ui);font-size:.86rem;box-shadow:none}
+html body input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]),
+html body select{height:38px;padding:0 11px}
+html body textarea{padding:9px 11px;line-height:1.55;min-height:76px;resize:vertical}
+html body input::placeholder,html body textarea::placeholder{color:var(--claude-muted);opacity:.85}
+html body input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):focus,
+html body select:focus,html body textarea:focus{outline:none!important;border-color:var(--claude-accent);box-shadow:0 0 0 3px var(--claude-accent-soft)}
+html body input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--claude-border-strong);border-radius:6px;background:var(--claude-control);cursor:pointer;appearance:none;-webkit-appearance:none;overflow:hidden}
+html body input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+html body input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
+html body input[type=range]{accent-color:var(--claude-accent);accent-color:var(--claude-accent)}
+html body input[type=checkbox],html body input[type=radio]{accent-color:var(--claude-accent)}
+html body option{background:var(--claude-surface);color:var(--claude-text)}
+
+/* generic button */
+html body .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--claude-border-strong);background:transparent;color:var(--claude-text);font:500 .82rem/1 var(--font-ui);box-shadow:none!important;transform:none!important;transition:background .12s ease,border-color .12s ease,color .12s ease}
+html body .btn:hover{background:var(--claude-hover);border-color:var(--claude-border-strong);box-shadow:none}
+html body .btn.primary,html body .btn.pri,html body .btn.solid{background:var(--claude-accent);border-color:var(--claude-accent);color:var(--claude-accent-ink);font-weight:600}
+html body .btn.primary:hover,html body .btn.pri:hover,html body .btn.solid:hover{background:var(--claude-accent-hover);border-color:var(--claude-accent-hover)}
+html body .btn.danger{color:var(--claude-danger);border-color:color-mix(in srgb,var(--claude-danger) 42%,var(--claude-border))}
+
+/* switch */
+html body .tog{position:relative!important;width:38px!important;min-width:38px!important;height:22px!important;min-height:22px!important;padding:0!important;border-radius:99px!important;background:var(--claude-control)!important;border:1px solid var(--claude-border-strong)!important;box-shadow:none!important;cursor:pointer;flex:none;transition:background .14s ease,border-color .14s ease!important}
+html body .tog::after{content:''!important;position:absolute!important;top:2px!important;left:2px!important;width:16px!important;height:16px!important;border-radius:50%!important;background:#a7a39e!important;box-shadow:none!important;transition:transform .14s ease,background .14s ease!important}
+html body .tog.on{background:var(--claude-accent)!important;border-color:var(--claude-accent)!important}
+html body .tog.on::after{transform:translateX(16px)!important;background:#fff!important}
+

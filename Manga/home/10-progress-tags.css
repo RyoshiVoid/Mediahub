@@ -1,0 +1,56 @@
+/* ---- reading progress on cards, continue button on series, series name under chapter cards ---- */
+.rbar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);border-radius:0 2px 2px 0;z-index:3}
+.rdb{position:absolute;right:6px;bottom:6px;z-index:2;padding:1px 7px;border-radius:99px;background:rgba(0,0,0,.62);color:#fff;font-size:.66rem;font-weight:600}
+.rcont{position:absolute;right:6px;bottom:8px;z-index:5;max-width:54%;padding:3px 9px;border:0;border-radius:99px;background:var(--accent);color:#000;font-size:.68rem;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcont.done{background:rgba(0,0,0,.62);color:#fff}
+.th:has(.rcont) .stb,.fth:has(.rcont) .stb{max-width:42%}
+.rsub p{-webkit-line-clamp:3}
+.card p small{display:block;margin-top:2px;font-size:.72rem;opacity:.6}
+
+/* ---- reading progress bar under the chapter badge, key caps in the settings hint ---- */
+.chapter-badge::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:var(--rp,0%);background:var(--accent);border-radius:0 3px 3px 0;transition:width .2s}
+kbd.key{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;vertical-align:middle;border-radius:6px;border:1px solid var(--glass-border);border-bottom-width:2px;background:rgba(255,255,255,.08)}
+kbd.key .ic{width:13px;height:13px}
+body.light-mode kbd.key{background:rgba(0,0,0,.05)}
+#rsettings .srow input[type=number]{-moz-appearance:textfield}
+
+/* switches: no text inside (it was clipped by the knob) */
+.srow .tog{width:50px;min-width:50px;height:30px;padding:0;font-size:0}
+
+
+/* tag edit mode: the tags you can tap to edit get a pencil */
+#mtags.editing .chips button[data-t]{border-style:dashed}#mtags.editing .chips button[data-t]:not(.on)::after{content:"✎";opacity:.6;font-size:.72rem}
+#tplan{min-height:1.2em}
+#qmodal{z-index:3500}#qtext{line-height:1.45;margin:4px 0 6px}
+
+/* ---- your own tag types: manager dialog + Type selector ---- */
+#ttype{width:100%;padding:9px 10px;border-radius:12px;border:1px solid var(--hub-line,var(--glass-border));background:var(--hub-soft,rgba(255,255,255,.06));color:inherit;font:inherit}
+#ttype option{background:var(--hub-panel,#161a22);color:var(--hub-txt,#fff)}
+.chips button.kmgr{--k:var(--accent)}
+
+/* type rows: colour / name / delete on top, the automatic rule below */
+.chips button[data-t] em.mk{font-style:normal;opacity:.6;font-size:.7rem}
+
+/* ---- info button on cards + in the reader, and the Info dialog ---- */
+.inf{position:absolute;top:6px;right:44px;width:32px;height:32px;padding:0!important;border-radius:50%!important;background:#000a!important;color:#fff!important;border:0!important;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;cursor:pointer}
+.card:hover .inf,.inf:focus{opacity:1}
+@media(hover:none){.inf{opacity:.85}}
+body.selecting .card .inf{visibility:hidden}
+#rinfo{top:max(10px,env(safe-area-inset-top));left:58px;display:none}
+#reader:not([hidden]) ~ #rinfo{display:flex}
+.ibar{height:6px;border-radius:99px;background:rgba(128,128,128,.25);overflow:hidden;margin:2px 0 6px}.ibar i{display:block;height:100%;background:var(--acc,#14b8a6)}
+
+/* page count, bottom right of a cover (when the card also has a Continue button or a "read" mark, it sits above them) */
+.pgb{position:absolute;right:6px;bottom:6px;z-index:2;padding:1px 7px;border-radius:99px;background:rgba(0,0,0,.62);color:#fff;font-size:.66rem;font-weight:600;pointer-events:none;font-variant-numeric:tabular-nums}
+.th:has(.rcont) .pgb,.th:has(.rdb) .pgb{bottom:34px}
+
+/* bookmarks of a chapter: button next to the info button + the list dialog */
+#rmark{top:max(10px,env(safe-area-inset-top));left:106px;display:none}
+#reader:not([hidden]) ~ #rmark{display:flex}
+#rmark.has{color:#ffd24a}#rmark.has .ic{fill:currentColor}
+#rmark span:not(:empty){position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#ffd24a;color:#000;font-weight:700;font-size:.68rem;line-height:17px;text-align:center}
+#bmlist{display:flex;flex-direction:column;gap:8px}
+#bmlist .bmrow{display:flex;align-items:center;gap:8px;padding:0;border:0}
+#bmlist .bmgo{flex:none;min-width:78px;border-radius:99px;font-weight:700;color:#ffd24a}
+#bmlist .bmnote{flex:1;min-width:0;padding:9px 12px;border-radius:12px;font:inherit;font-size:16px}
+#bmlist .bmdel{flex:none;width:36px;height:36px;padding:0!important;border-radius:50%!important;color:#ff7b7b}

@@ -16,7 +16,7 @@ $bv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
 <script src="Shared/js/binpanel.js?v=<?= $bv ?>"></script>
 <script src="Shared/js/nozoom.js?v=<?= @filemtime(__DIR__.'/Shared/js/nozoom.js') ?>"></script>
 <link rel="stylesheet" href="Shared/css/hub.php?v=<?= $bv ?>">
-<link rel="stylesheet" href="Shared/css/claude.css?v=<?= @filemtime(__DIR__."/Shared/css/claude.css") ?>"><link rel="stylesheet" href="Shared/css/motion.css?v=23"><script src="Shared/js/motion.js?v=23" defer></script><link rel="stylesheet" href="Shared/css/extras.css?v=30"><script src="Shared/js/extras.js?v=30" defer></script>
+<link rel="stylesheet" href="Shared/css/theme.php?v=<?= bundle_mtime(__DIR__.'/Shared/css/theme', 'css') ?>"><link rel="stylesheet" href="Shared/css/motion.php?v=<?= bundle_mtime(__DIR__.'/Shared/css/motion', 'css') ?>"><script src="Shared/js/motion.php?v=<?= bundle_mtime(__DIR__.'/Shared/js/motion', 'js') ?>" defer></script><link rel="stylesheet" href="Shared/css/extras.css?v=30"><script src="Shared/js/extras.js?v=30" defer></script>
 </head>
 <body class="hub binpage">
 <?php readfile(__DIR__.'/Shared/icons.svg'); ?>

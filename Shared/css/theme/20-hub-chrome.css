@@ -1,0 +1,51 @@
+/* ---------- brand + hub chrome ---------- */
+html body .logo{width:22px;height:22px;flex:none;border-radius:0!important;background:var(--claude-accent)!important;box-shadow:none!important;animation:none!important;
+  -webkit-mask:url('../img/mark.svg') center/contain no-repeat;mask:url('../img/mark.svg') center/contain no-repeat}
+html body .brand{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-serif);font-weight:600;font-size:1.16rem;letter-spacing:-.01em;color:var(--claude-text);text-decoration:none;white-space:nowrap}
+html body .brand:hover{color:var(--claude-text);text-decoration:none}
+html body .hubbar .navsep{display:none}
+
+html body .hubbar{position:sticky;top:0;z-index:42;display:flex;align-items:center;gap:4px;min-height:56px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:var(--claude-chrome)!important;border:0;border-bottom:1px solid var(--claude-border);border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--claude-text);transition:none!important}
+html body .hubbar::before,html body .hubbar::after{display:none!important}
+html body .hubbar .grow{flex:1}
+html body .hubbar .ibtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;min-width:34px;padding:0 9px;border:0;border-radius:7px;background:transparent;color:var(--claude-text-2);font:500 .84rem/1 var(--font-ui);text-decoration:none;box-shadow:none!important;transform:none!important;transition:background .12s ease,color .12s ease}
+html body .hubbar .ibtn .ic{width:17px;height:17px;opacity:.9}
+html body .hubbar .ibtn:hover{background:var(--claude-hover);color:var(--claude-text);border:0}
+html body .hubbar .ibtn.back{padding:0 9px}
+html body .hubbar .hubmenu-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;min-width:34px;padding:0 9px;border:0;border-radius:7px;background:transparent;color:var(--claude-text-2);font:500 .84rem/1 var(--font-ui);box-shadow:none!important}
+html body .hubbar .hubmenu-btn:hover{background:var(--claude-hover);color:var(--claude-text)}
+html body .hubbar .hubmenu-btn .ic{width:17px;height:17px}
+
+/* section tabs on the hub pages */
+html body .hubsw{display:flex;align-items:stretch;gap:2px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .hubsw a{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 10px;border-radius:0;border:0;border-bottom:2px solid transparent;background:transparent!important;color:var(--claude-text-2)!important;font:500 .86rem/1 var(--font-ui);text-decoration:none;box-shadow:none!important;transform:none!important;transition:color .12s ease,border-color .12s ease}
+html body .hubsw a .ic{width:16px;height:16px}
+html body .hubsw a:hover{color:var(--claude-text)!important}
+html body .hubsw a.on,html body .hubsw a[aria-current=page]{color:var(--claude-accent)!important;border-bottom-color:var(--claude-accent);font-weight:600}
+html body .hubsw .hubmenu-btn{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent!important;color:var(--claude-text-2)!important;box-shadow:none!important}
+html body .hubsw .hubmenu-btn:hover{color:var(--claude-text)!important}
+
+/* home: Claude-style sidebar on desktop */
+@media (min-width:900px){
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar{position:fixed;inset:0 auto 0 0;width:248px;height:100dvh;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;min-height:0;padding:18px 12px 14px;border-bottom:0;border-right:1px solid var(--claude-border);overflow-y:auto;z-index:50}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar .brand{margin:2px 10px 20px;font-size:1.28rem}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar .grow{display:none}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar .ibtn,
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar .hubmenu-btn{width:100%;height:38px;justify-content:flex-start;gap:10px;padding:0 10px;border-radius:7px;font-size:.87rem;font-weight:500;margin:0}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar .ibtn .lblset{display:inline}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar .navsep{display:block;height:1px;margin:8px 6px 10px;background:var(--claude-border)}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar .hubmenu-btn{margin-top:auto}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar .hubmenu-btn::after{content:'Menu';font:inherit}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubmain{margin-left:248px;max-width:none;padding:clamp(30px,4.5vw,52px) clamp(22px,4vw,56px) 64px}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubmain > .hero,
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubmain > .worlds,
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubmain > .statrow{max-width:960px;margin-left:auto;margin-right:auto}
+}
+@media (max-width:899px){
+  html body .hubbar .lblset{display:none}
+  html body .hubbar .brand{font-size:1.06rem;gap:7px}
+  html body .hubbar .logo{width:19px;height:19px}
+  html body .hubbar .ibtn span:not(.lblset){display:none}
+  html body .hubbar .sidenav{display:none!important}
+}
+

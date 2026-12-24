@@ -12,9 +12,15 @@ $loaders = [
     ['/Shared/js/settings_sec.php', 'Shared/js/settings_sec', 'js', 'text/javascript'],
     ['/Shared/js/dictpage.php', 'Shared/js/dictpage', 'js', 'text/javascript'],
     ['/Shared/js/loadmode.php', 'Shared/js/loadmode', 'js', 'text/javascript'],
+    ['/Shared/css/theme.php', 'Shared/css/theme', 'css', 'text/css'],
+    ['/Shared/css/motion.php', 'Shared/css/motion', 'css', 'text/css'],
+    ['/Shared/js/motion.php', 'Shared/js/motion', 'js', 'text/javascript'],
+    ['/Shared/js/tagtypes.php', 'Shared/js/tagtypes', 'js', 'text/javascript'],
     ['/Video/app.php', 'Video/app', 'js', 'text/javascript'],
     ['/Video/style.php', 'Video/style', 'css', 'text/css'],
+    ['/Video/pplus.php', 'Video/pplus', 'js', 'text/javascript'],
     ['/Manga/script.php', 'Manga/script', 'js', 'text/javascript'],
+    ['/Manga/home.php', 'Manga/home', 'css', 'text/css'],
 ];
 
 foreach ($loaders as [$url, $dir, $ext, $type]) {
@@ -59,5 +65,34 @@ file_put_contents($sb.'/Shared/js/__empty_loader_test.php', "<?php require __DIR
 $r = t_request($srv, '/Shared/js/__empty_loader_test.php', 'GET', null, 'localhost');
 t_same($r['status'], 404, 'loader with no parts answers 404');
 t_contains($r['body'], 'No bundle parts', 'empty loader explains the missing parts');
+
+// The tag-chip look and the question dialog live once in Shared/, and both sections link them.
+foreach (['Manga/imports/manga_header.php' => 'Manga', 'Video/index.php' => 'Video'] as $page => $label) {
+    $html = (string)file_get_contents($sb.'/'.$page);
+    t_contains($html, 'Shared/css/tags-base.css', $label.' loads the shared tag rules');
+    t_contains($html, 'Shared/css/info.css', $label.' loads the shared info rows');
+    t_contains($html, 'Shared/js/ask.js', $label.' loads the shared question dialog');
+}
+$sharedTags = (string)file_get_contents($sb.'/Shared/css/tags-base.css');
+t_contains($sharedTags, ':where(#mtags) .chips button[data-t]', 'shared tag rules cover Manga chips');
+t_contains($sharedTags, '#tags button.on::after', 'shared tag rules cover Video chips');
+$sharedInfo = (string)file_get_contents($sb.'/Shared/css/info.css');
+t_contains($sharedInfo, '.ibody{display:flex;flex-direction:column;max-height:60vh;overflow-y:auto}', 'shared info styles carry the dialog row layout');
+$mangaTags = (string)file_get_contents($sb.'/Manga/home/10-progress-tags.css');
+t_assert(strpos($mangaTags, '.chips button[data-t]{--k:var(--accent);display:inline-flex;align-items:center;gap:7px') === false, 'Manga CSS no longer carries the shared tag-chip rules');
+t_assert(strpos($mangaTags, '.ibody{display:flex') === false, 'Manga CSS no longer carries the shared info-row rules');
+$videoFeatures = (string)file_get_contents($sb.'/Video/style/20-features.css');
+t_assert(strpos($videoFeatures, '#tags button.on::after') === false, 'Video CSS no longer carries the shared tag-chip rules');
+$videoPplus = (string)file_get_contents($sb.'/Video/pplus.css');
+t_assert(strpos($videoPplus, '.ibody{display:flex') === false, 'Video CSS no longer carries the shared info-row rules');
+$sharedAsk = (string)file_get_contents($sb.'/Shared/js/ask.js');
+t_contains($sharedAsk, 'window.HubAsk', 'the shared question dialog is exported');
+foreach (['Manga/script/70-edit.js', 'Video/app/70-tags.js'] as $srcFile) {
+    $js = (string)file_get_contents($sb.'/'.$srcFile);
+    t_contains($js, 'const ask = HubAsk', $srcFile.' uses the shared question dialog');
+    t_assert(strpos($js, 'function ask(') === false, $srcFile.' no longer defines its own question dialog');
+}
+t_contains((string)file_get_contents($sb.'/Manga/script/00-core.js'), 'Hub.toast(m, 3200)', 'Manga uses the shared hub toast');
+t_contains((string)file_get_contents($sb.'/Video/app/00-core.js'), 'Hub.toast(m, 4000)', 'Video uses the shared hub toast');
 
 t_done('asset part loaders');

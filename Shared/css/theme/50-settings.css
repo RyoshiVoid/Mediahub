@@ -1,0 +1,44 @@
+/* ==========================================================================
+   Settings
+   ========================================================================== */
+html body .setwrap{display:grid;grid-template-columns:218px minmax(0,1fr);gap:clamp(20px,4vw,52px);max-width:1000px;margin:0 auto;padding:clamp(22px,3.5vw,40px) clamp(16px,4vw,34px) 80px}
+html body .settabs{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:2px}
+html body .settabs button{display:flex;align-items:center;gap:9px;width:100%;height:35px;padding:0 10px;border:0;border-radius:7px;background:transparent;color:var(--claude-text-2);font:500 .86rem/1 var(--font-ui);text-align:left;box-shadow:none!important;transform:none!important;transition:background .12s ease,color .12s ease}
+html body .settabs button:hover{background:var(--claude-hover);color:var(--claude-text)}
+html body .settabs button.on{background:var(--claude-selected);color:var(--claude-text);font-weight:600;box-shadow:none!important}
+/* section pills inside a settings pane -> plain text tabs with an underline */
+html body .setjump{display:flex;flex-wrap:wrap;align-items:stretch;gap:20px;margin:2px 0 22px;padding:0;border:0;border-bottom:1px solid var(--claude-border);border-radius:0;background:transparent}
+html body .setjump button{position:relative;display:inline-flex;align-items:center;height:38px;padding:0 1px;border:0!important;border-radius:0!important;background:transparent!important;color:var(--claude-text-2)!important;font:500 .84rem/1 var(--font-ui)!important;box-shadow:none!important;transform:none!important;cursor:pointer}
+html body .setjump button:hover{color:var(--claude-text)!important;background:transparent!important}
+html body .setjump button.on{color:var(--claude-accent)!important;font-weight:600!important;box-shadow:inset 0 -2px 0 var(--claude-accent)!important}
+html body .setjump + .setsec{margin-top:4px;padding-top:0;border-top:0}
+html body .pane{animation:none!important}
+html body .pane h2{margin:2px 0 6px;font-family:var(--font-ui);font-size:clamp(1.35rem,2.6vw,1.6rem);font-weight:600;letter-spacing:-.025em;color:var(--claude-text)}
+html body .pane>p.sub{margin:0 0 22px;max-width:660px;font-size:.86rem;line-height:1.58;color:var(--claude-text-2)}
+html body .panel{padding:0 20px;border:1px solid var(--claude-border);border-radius:12px;background:var(--claude-panel-soft)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-image:none!important}
+html body .setrow{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 0;border-bottom:1px solid var(--claude-border)}
+html body .setrow:last-child{border-bottom:0}
+html body .setrow .lab strong{display:block;font-size:.86rem;font-weight:550;line-height:1.3;letter-spacing:0;color:var(--claude-text)}
+html body .setrow .lab small{display:block;margin-top:4px;font-size:.78rem;line-height:1.5;color:var(--claude-text-2)}
+html body .setrow .ctl{gap:8px}
+html body .seg{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--claude-border);border-radius:8px;background:var(--claude-control)}
+html body .seg button{height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--claude-text-2);font:500 .79rem/1 var(--font-ui);box-shadow:none!important}
+html body .seg button:hover{color:var(--claude-text)}
+html body .seg button.on{background:var(--claude-selected);color:var(--claude-text);font-weight:600;box-shadow:none!important}
+html body .swatches{gap:8px}
+html body .swatches button{width:26px;height:26px;border:1px solid var(--claude-border-strong);border-radius:50%;background:var(--c);box-shadow:none!important;transform:none!important;padding:0}
+html body .swatches button:hover{transform:none!important}
+html body .swatches button.on{box-shadow:0 0 0 2px var(--claude-panel-soft),0 0 0 4px var(--c)!important}
+html body .swatches input[type=color]{width:26px!important;height:26px!important;border:1px dashed var(--claude-border-strong)!important;border-radius:50%!important;background:transparent!important}
+html body .hexin{width:84px;height:30px;padding:0 8px;border-radius:6px;font:500 .74rem/1 var(--font-mono);text-transform:uppercase}
+html body .hexin.bad{border-color:var(--claude-danger)}
+html body .val{min-width:3em;font:500 .78rem/1 var(--font-mono);color:var(--claude-text-2)}
+html body body.hub input[type=range]{width:170px}
+html body .kv>div{padding:12px 0;border-bottom:1px solid var(--claude-border)}
+html body .kv>div:nth-child(even){font-weight:550;font-variant-numeric:tabular-nums}
+html body .kv .ok{color:var(--claude-ok)}html body .kv .no{color:var(--claude-danger)}html body .kv .unk{color:var(--claude-warn)}
+html body .shortcuts{padding:14px 0}
+html body .note{margin:14px 2px 0;color:var(--claude-text-2);font-size:.78rem;line-height:1.55}
+html body .tagprev .tp,html body .tagprev button{height:26px;padding:0 8px;border-radius:6px;border:1px solid var(--claude-border);background:transparent;color:var(--claude-text-2);font-size:.74rem}
+html body .tagcol{display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--claude-text-2)}
+

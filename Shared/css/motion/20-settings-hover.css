@@ -1,0 +1,100 @@
+/* ---------- the choices (Settings > Appearance > Animations) ---------- */
+html[data-mspeed=fast]{--m-fast:80ms;--m-surface:100ms;--m-open:170ms}
+html[data-mspeed=relaxed]{--m-fast:180ms;--m-surface:240ms;--m-open:420ms}
+html body .card:not(.sk){animation:none!important}
+html:not(.nofx):not(.m-still) .m-pill.go{transition-duration:var(--m-surface)}
+html:not(.nofx):not(.m-still)[data-mtabs=bounce] .m-pill.go{transition:transform var(--m-open) cubic-bezier(.34,1.56,.64,1),width var(--m-open) cubic-bezier(.34,1.56,.64,1)}
+html[data-mtabs=instant] .m-pill.go{transition:none}
+html[data-mpress=off] body :is(.card,.world,button,.btn,.ibtn,a.chip):active{scale:1!important;transform:none!important}
+html:not(.nofx):not(.m-still)[data-mpress=bounce] body :is(.card,.world,button,.btn,.ibtn,a.chip){transition:scale .45s cubic-bezier(.34,2.4,.64,1)!important}
+html:not(.nofx):not(.m-still)[data-mpress=bounce] body :is(.card,.world,button,.btn,.ibtn,a.chip):active{scale:.9;transition-duration:80ms!important}
+@keyframes m-sheet{from{opacity:0;translate:0 45%}}
+html:not(.nofx):not(.m-still)[data-mdialog=sheet] body :is(.hmodal,.bmodal):not([hidden])>.mbox{animation:m-sheet var(--m-open) var(--m-settle)!important}
+html:not(.nofx):not(.m-still)[data-mdialog=grow] body :is(.hmodal,.bmodal):not([hidden])>.mbox{animation:m-grow var(--m-open) var(--m-settle)!important}
+html:not(.nofx):not(.m-still)[data-mdialog=fade] body :is(.hmodal,.bmodal):not([hidden])>.mbox{animation:m-fade var(--m-open)!important}
+html[data-mdialog=off] body :is(.hmodal,.bmodal,.mbox){animation:none!important}
+html:not(.nofx):not(.m-still)[data-mmenu=fade] body .hubmenu:not([hidden]) .hdrawer{animation:m-fade var(--m-open)!important}
+html[data-mmenu=off] body :is(.hubmenu,.hubmenu .hdrawer){animation:none!important}
+html:not(.nofx):not(.m-still)[data-mopen=up] body :is(#player:not([hidden]),#reader:not([hidden])){animation:m-sheet var(--m-open) var(--m-settle)!important}
+html[data-mopen=off] body :is(#player,#reader,#player>.pcol,#sinfo,#mside,.hub-gate){animation:none!important}
+/* "Always": keep our movement even when the device asks for less */
+html:not(.nofx):not(.m-still) #m-set{animation:m-fade var(--m-surface)}
+html:not(.nofx):not(.m-still) #m-set .m-sheet{animation:m-grow var(--m-open) var(--m-settle)}
+@media (max-width:700px){html:not(.nofx):not(.m-still) #m-set .m-sheet{animation:m-sheet var(--m-open) var(--m-settle)}}
+html.m-theming,html.m-theming *{transition:background-color .4s,color .4s,border-color .4s!important}
+
+/* ---------- resolution badge: solid, readable over any picture ---------- */
+html body .card .res{background:rgba(0,0,0,.82)!important;border:0!important;color:#fff!important;font-weight:700;border-radius:999px;padding:0 9px}
+html body .card .res.r4{background:var(--claude-accent)!important;color:#000!important}
+.m-heart{position:absolute;inset:0;margin:auto;width:64px;height:64px;z-index:5;display:grid;place-items:center;border-radius:999px;background:rgba(0,0,0,.6);color:#ff5c7a;pointer-events:none}
+.m-heart .ic{width:32px;height:32px;fill:currentColor}
+.m-heart.off{color:#fff}.m-heart.off .ic{fill:none}
+/* ---------- the menu looks like the hub's side panel ---------- */
+html body .hubmenu .hdrawer{top:12px!important;bottom:12px!important;right:12px!important;height:auto!important;width:min(250px,calc(100vw - 24px))!important;display:flex;flex-direction:column;background:var(--claude-chrome)!important;border:1px solid var(--claude-border)!important;border-radius:28px!important;padding:16px 12px!important;box-sizing:border-box;overflow:hidden}
+html body .hdrawer .hd-head{display:flex;align-items:center;gap:10px;border:0!important;padding:4px 12px 14px!important;font-size:1.25rem}
+html body .hd-logo{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--claude-accent);color:#000}
+html body .hd-logo .ic{width:12px;height:12px;fill:currentColor}
+html body .hdrawer .hd-body{flex:1;min-height:0;overflow-y:auto;padding:0!important}
+html body .hdrawer :is(.hm-go,.hm-act){height:44px;border:0!important;border-radius:999px!important;padding:0 16px!important;gap:12px}
+html body .hdrawer .hm-go.on{background:var(--claude-accent-soft)!important;color:var(--claude-accent)!important}
+html body .hd-sep{display:block;height:1px;margin:10px 6px;background:var(--claude-border)}
+html body .hdrawer .hm-go em{display:none}
+html body .hdrawer .hd-x{display:flex!important;align-items:center;justify-content:flex-start;gap:12px;width:100%!important;height:44px!important;flex:none;padding:0 16px;margin-top:6px;border:0;border-radius:999px!important;background:transparent;color:var(--claude-text-2);cursor:pointer;font:600 .9rem var(--font-ui)}
+html body .hdrawer .au-quick{margin-top:0}
+@media (min-width:900px){
+html.hub-tucked body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage)>.hubbar{inset:auto 12px 12px auto!important;width:auto!important;padding:6px!important}
+html.hub-tucked body.hub>.hubbar>:not(.hubmenu-btn){display:none!important}
+html.hub-tucked body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage)>.hubmain{margin-right:0!important}
+html body.hub>.hubbar>.au-quick{position:static!important;opacity:1;justify-content:center;padding:8px}
+}
+/* ---------- hover: easy to see, and the icon moves ---------- */
+@media (hover:hover){
+html body :is(.hubbar .ibtn,.hubbar .hubmenu-btn,.hdrawer .hm-go,.hdrawer .hm-act,.hdrawer .hd-x,header.glass button,header.glass a,.mhead button,.mhead a,#views button,#mviews button,.cmenu button):hover{background:color-mix(in srgb,var(--claude-accent) 24%,transparent)!important;color:var(--claude-text)!important}
+html body :is(.hubbar .ibtn,.hubbar .hubmenu-btn,.hdrawer .hm-go,.hdrawer .hm-act,.hdrawer .hd-x,.cmenu button):hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--claude-accent) 55%,transparent)!important}
+html body .world:hover{border-color:var(--claude-accent)!important;background:color-mix(in srgb,var(--claude-accent) 7%,var(--claude-surface))!important}
+html body .world:hover .warrow{background:var(--claude-accent)!important;color:#000!important}
+html:not(.nofx):not(.m-still) body .world{transition:border-color .25s,background-color .25s,translate .3s var(--m-settle),scale .28s var(--m-settle)!important}
+html:not(.nofx):not(.m-still) body .world:hover{translate:0 -6px}
+html:not(.nofx):not(.m-still) body .world :is(.warrow,.wicon){transition:translate .3s var(--m-settle),rotate .3s var(--m-settle),background-color .25s}
+html:not(.nofx):not(.m-still) body .world:hover .warrow{translate:5px 0}
+html:not(.nofx):not(.m-still) body :is(.hubbar .ibtn,.hubbar .hubmenu-btn,.hdrawer .hm-go,.hdrawer .hm-act,.cmenu button){transition:background-color .2s,color .2s,box-shadow .2s!important}
+html:not(.nofx):not(.m-still) body :is(button,a) .ic>*{transform:translateY(var(--iy)) rotate(var(--ir)) scale(var(--is));transition:--ir .45s var(--m-settle),--is .3s cubic-bezier(.34,1.8,.64,1),--iy .3s var(--m-settle)}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic>*{--is:1.22}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-settings"])>*{--ir:120deg}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-layout-grid"])>*{--ir:90deg}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-refresh-cw"])>*{--ir:360deg}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-shuffle"])>*{--ir:180deg}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-trash-2"])>*{animation:m-wiggle .5s}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-film"])>*{--ir:-14deg}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-book-open"])>*{animation:m-page .55s}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-user"])>*{--iy:-3px}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-heart"])>*{animation:m-beat .6s}
+html:not(.nofx):not(.m-still) body :is(button,a):hover>.ic:has(use[href="#i-pencil"])>*{--ir:-20deg}
+html:not(.nofx):not(.m-still) body :is(.hubmenu-btn,.hd-x):hover>.ic>*{--ir:180deg}
+}
+@keyframes m-wiggle{25%{--ir:-18deg}50%{--ir:14deg}75%{--ir:-8deg}}
+@keyframes m-page{50%{--is:.7}}
+@keyframes m-beat{30%,70%{--is:1.4}50%{--is:1}}
+html:not(.nofx):not(.m-still) body .cmenu.show{animation:m-grow var(--m-surface) var(--m-settle)}
+html body .hdrawer .hm-act em{display:none}
+html body .hdrawer .hm-act>span{white-space:nowrap}
+html body .cmenu button{justify-content:flex-start!important;text-align:left}
+
+html body .ic{overflow:visible}
+html body .ic>*{transform-box:view-box;transform-origin:50% 50%}
+/* hover and tap highlights keep the button's round shape */
+html body :is(a,button,.world){-webkit-tap-highlight-color:transparent}
+html body :is(.hubbar a,.hubbar button,header.glass a,header.glass button,.mhead a,.mhead button,#views button,#mviews button,.hdrawer a,.hdrawer button,.cmenu button){border-radius:999px!important}
+html body .hubmenu :is(.hdrawer,.hd-body){overflow-x:hidden!important}
+html body .hdrawer :is(.hm-go,.hm-act){max-width:100%;box-sizing:border-box}
+html body .hdrawer .hd-row{flex-wrap:wrap;min-width:0}
+@media (hover:hover){html:not(.nofx):not(.m-still) body .hdrawer :is(.hm-go,.hm-act):hover{translate:0}}
+html body :is(.hub-first,.hubsw-me){display:inline-grid!important;place-items:center;flex:none;min-width:36px;height:36px;padding:0!important;color:var(--claude-text-2)}
+html body .hubsw-me img{width:26px;height:26px;border-radius:999px;object-fit:cover}
+/* somebody else's profile */
+.m-prof{width:min(640px,calc(100vw - 24px));height:min(80vh,700px);padding:0;border:1px solid var(--claude-border);border-radius:28px;background:var(--claude-bg);overflow:hidden}
+.m-prof::backdrop{background:rgba(0,0,0,.6)}
+.m-prof iframe{width:100%;height:100%;border:0}
+.m-prof button{position:absolute;right:12px;top:12px;width:40px;height:40px;border:0;border-radius:999px;background:var(--claude-hover);color:var(--claude-text);font-size:1.4rem;cursor:pointer}
+html.m-page :is(.hubbar,.pf-side,.au-quick){display:none!important}
+html.m-page .pf-grid{display:block}

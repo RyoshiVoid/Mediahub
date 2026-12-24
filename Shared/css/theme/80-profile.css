@@ -1,0 +1,36 @@
+/* ==========================================================================
+   Profile
+   ========================================================================== */
+html body .pfwrap{max-width:920px;margin:0 auto;padding:clamp(22px,3.5vw,40px) clamp(16px,4vw,30px) 70px}
+html body .pf-grid{grid-template-columns:minmax(0,1fr) 210px;gap:clamp(18px,3vw,34px)}
+html body .pf-head{gap:14px;margin-bottom:12px;align-items:center}
+html body .pf-head h1{margin:0;font-size:clamp(1.35rem,2.6vw,1.65rem);font-weight:600;letter-spacing:-.025em}
+html body .pf-sub{margin:2px 0;font-size:.8rem;line-height:1.55;color:var(--claude-text-2);opacity:1}
+html body .pf-av{width:36px;height:36px;border:1px solid var(--claude-border-strong);border-radius:50%;background:var(--claude-selected);color:var(--claude-text);font:600 .86rem/1 var(--font-ui)}
+html body .pf-av.big{width:64px;height:64px;font:600 1.35rem/1 var(--font-ui)}
+html body .pf-av img{border-radius:50%}
+html body .pf-tools{gap:7px;margin:10px 0 14px}
+html body .pf-btn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 12px;border:1px solid var(--claude-border-strong);border-radius:8px;background:transparent;color:var(--claude-text);font:500 .8rem/1 var(--font-ui);text-decoration:none;box-shadow:none!important}
+html body .pf-btn:hover{background:var(--claude-hover);text-decoration:none}
+html body .pf-btn.primary{background:var(--claude-accent);border-color:var(--claude-accent);color:var(--claude-accent-ink);font-weight:600}
+html body .pf-btn.primary:hover{background:var(--claude-accent-hover)}
+html body .pf-in{height:34px;padding:0 10px;border-radius:8px;background:var(--claude-control);border:1px solid var(--claude-border);color:var(--claude-text);font:400 .82rem/1 var(--font-ui);min-width:150px}
+html body .pf-stats{gap:9px;margin:12px 0 18px}
+html body .pf-stats div{min-width:100px;padding:11px 13px;border:0;border-radius:9px;background:var(--claude-tile);color:var(--claude-text);--claude-text-2:#d7d3cd}
+html body.light-mode .pf-stats div,html[data-theme="light"] body .pf-stats div{--claude-text-2:#4b4843}
+html body .pf-stats b{font:600 1.25rem/1.15 var(--font-ui);letter-spacing:-.02em}
+html body .pf-stats span{font-size:.72rem;color:var(--claude-text-2);opacity:1;margin-top:2px}
+html body .pfwrap textarea{width:100%;min-height:84px;border-radius:8px;background:var(--claude-control);border:1px solid var(--claude-border);color:var(--claude-text);font:400 .84rem/1.55 var(--font-ui)}
+html body .pf-bio{font-size:.88rem;line-height:1.65;color:var(--claude-text)}
+html body .pf-msg{padding:0;min-height:1.2em;color:var(--claude-danger);font-size:.78rem}
+html body .pf-rc{padding:10px 0;border-top:1px solid var(--claude-border);color:var(--claude-text)}
+html body .pf-rc p{margin:4px 0;font-size:.86rem;line-height:1.6}
+html body .pf-rc a{color:var(--claude-link);text-decoration:none}
+html body .pf-side{background:transparent;border:0;padding:0}
+html body .pf-side h3{margin:2px 0 8px;font:500 .7rem/1.3 var(--font-mono);letter-spacing:.02em;text-transform:none;color:var(--claude-muted)}
+html body .pf-person{gap:9px;padding:7px 9px;border:0;border-radius:7px;color:var(--claude-text-2);font:500 .82rem/1.3 var(--font-ui);text-decoration:none}
+html body .pf-person:hover,html body .pf-person.cur{background:var(--claude-selected);color:var(--claude-text)}
+html body .pf-person small{font:400 .64rem/1.3 var(--font-mono);color:var(--claude-muted);opacity:1}
+html body .pf-side h3,html body .pfwrap h3{font-family:var(--font-ui);font-size:.9rem;font-weight:600;letter-spacing:-.005em;color:var(--claude-text)}
+html body .pf-side h3{font-family:var(--font-mono);font-size:.68rem;font-weight:500;letter-spacing:.02em;color:var(--claude-muted)}
+

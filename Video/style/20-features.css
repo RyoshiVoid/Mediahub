@@ -47,25 +47,6 @@ body.tedit #tags button:not(.kt),body.tedit #facets button,body.tedit #sug butto
 .danger.solid{background:#dc2626;border-color:#dc2626;color:#fff}
 #rendel{margin-right:auto}
 
-/* ---- tag look: glassy pills, a coloured marker per kind (blue folder / violet category / pink character / # own tag),
-        tinted + "x" when selected, count badge, fade on the scrolling edge ---- */
-/* (the kind colours --k-folder / --k-cat / --k-char / --k-own come from Shared/css/hub.php + Settings) */
-:where(#tags button,#facets button,#sug button,#vtags span,#etags span,#facets b){--k:var(--k-x)}
-#tags button,#facets button,#sug button,#vtags span,#etags span{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);transition:transform .15s,background .15s,border-color .15s,box-shadow .15s}
-#tags button::before,#facets button::before,#sug button::before,#vtags span::before,#etags span::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:var(--k);box-shadow:0 0 8px var(--k)}
-#tags button.k-tag::before,#sug button.k-tag::before,#vtags span.k-tag::before,#etags span.k-tag::before{content:'#';width:auto;height:auto;border-radius:0;background:none;box-shadow:none;color:var(--k);font-weight:700;font-size:.85em;line-height:1;margin-right:-3px}
-#tags .kt::before{opacity:.55}
-#tags i,#facets i,#sug i{margin:0;opacity:1;font-style:normal;font-size:.7rem;line-height:1;padding:3px 7px;border-radius:99px;background:var(--soft);color:inherit}
-@media(hover:hover){#tags button:hover,#facets button:hover,#sug button:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--k) 65%,transparent);background:color-mix(in srgb,var(--k) 13%,var(--soft))}}
-#tags button.on,#facets button.on,#sug button.on{background:color-mix(in srgb,var(--k) 24%,transparent);border-color:var(--k);color:var(--txt);box-shadow:0 4px 16px -4px color-mix(in srgb,var(--k) 60%,transparent)}
-#tags button.on::after,#facets button.on::after,#sug button.on::after{content:'×';opacity:.7;font-size:1.05rem;line-height:1;margin-left:-1px}
-#tags button.kt.on{opacity:1;border-style:solid;background:color-mix(in srgb,var(--k) 20%,transparent);color:var(--txt)}
-#tags button.kt.on::after{content:none}
-#facets b{display:inline-flex;align-items:center;gap:6px}#facets b::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--k)}
-#tags .chips,#facets .frow{padding-right:30px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
-#vtags span,#etags span{padding:4px 5px 4px 10px;font-size:.85rem}
-#vtags u,#etags u{display:inline-grid;place-items:center;width:18px;height:18px;padding:0;border-radius:50%;text-decoration:none;opacity:.6;font-size:.95rem;line-height:1;cursor:pointer;transition:background .15s,opacity .15s}
-#vtags u:hover,#etags u:hover{background:rgba(248,113,113,.28);color:#fecaca;opacity:1}
 /* suggestions panel: readable even over busy content */
 #sug{background:rgba(16,18,26,.95);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line)}
 :root[data-theme=light] #sug{background:rgba(255,255,255,.97)}

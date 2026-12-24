@@ -1,0 +1,57 @@
+/* ==========================================================================
+   Dictionary
+   ========================================================================== */
+html body .dpwrap{max-width:960px;margin:0 auto;padding:clamp(22px,3.5vw,40px) clamp(16px,4vw,30px) 80px}
+html body .dpwrap .sub{margin:0 0 12px;font-size:.84rem;line-height:1.58;color:var(--claude-text-2);opacity:1}
+html body .dphero{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;margin:0 0 20px;padding:20px 22px;border:1px solid var(--claude-border);border-radius:12px;background:var(--claude-panel-soft);background-image:none!important;box-shadow:none!important;animation:none!important;overflow:visible}
+html body .dpheroTxt{flex:1 1 380px;min-width:0}
+html body .dphero h1{margin:0 0 7px;font-family:var(--font-ui);font-size:clamp(1.4rem,2.8vw,1.7rem);font-weight:600;letter-spacing:-.025em;color:var(--claude-text)}
+html body .dproleNote{display:inline-block;margin:4px 0 0;padding:6px 10px;border:1px solid var(--claude-border);border-radius:7px;background:var(--claude-control);color:var(--claude-text-2);font-size:.78rem;line-height:1.5}
+html body .dpstats{display:flex;gap:8px;align-items:stretch;flex:0 1 auto}
+html body .dpstats>div{min-width:78px;padding:10px 12px;border:0;border-radius:9px;background:var(--claude-tile);display:flex;flex-direction:column;justify-content:center;text-align:center;--claude-text-2:#d7d3cd}
+html body .dpstats b{font:600 1.35rem/1.1 var(--font-ui);color:var(--claude-text);letter-spacing:-.02em}
+html body .dpstats span{margin-top:2px;font-size:.7rem;color:var(--claude-text-2);opacity:1}
+html body.light-mode .dpstats>div,html[data-theme="light"] body .dpstats>div{--claude-text-2:#4b4843}
+html body .dptabs{position:relative;display:flex;gap:2px;align-items:stretch;padding:0;margin:0 0 18px;border:0;border-bottom:1px solid var(--claude-border);border-radius:0;background:transparent;overflow-x:auto;scrollbar-width:none}
+html body .dptabs::-webkit-scrollbar{display:none}
+html body .dpwrap .dptabs button{position:relative;z-index:1;display:inline-flex;align-items:center;flex:0 0 auto;height:40px;padding:0 12px;margin:0;border:0!important;border-radius:0!important;background:transparent!important;color:var(--claude-text-2);font:500 .85rem/1 var(--font-ui);box-shadow:none!important;transform:none!important;opacity:1;white-space:nowrap}
+html body .dpwrap .dptabs button:hover{color:var(--claude-text);background:transparent!important}
+html body .dpwrap .dptabs button.on{color:var(--claude-accent);font-weight:600;box-shadow:inset 0 -2px 0 var(--claude-accent)!important}
+html body .dptabs .ink{display:none!important}
+html body .dpbadge{display:inline-block;min-width:0;margin-left:6px;padding:1px 5px;border-radius:5px;background:var(--claude-accent-soft);color:var(--claude-accent);font:600 .65rem/1.4 var(--font-mono);text-align:center;opacity:1}
+html body .dppanel{animation:none!important}
+html body .dpbox{margin:0 0 18px;padding:16px 18px;border:1px solid var(--claude-border);border-radius:10px;background:var(--claude-panel-soft);box-shadow:none}
+html body .dpbox h2{margin:0 0 5px;font-size:.98rem;font-weight:600;letter-spacing:-.01em;color:var(--claude-text)}
+html body .dpbox p.sub{margin:0 0 10px}
+html body .dprow{gap:8px}
+html body .dpwrap input,html body .dpwrap select,html body .dpwrap textarea{font-size:.84rem}
+html body .dpwrap input[type=text],html body .dpwrap input[type=search],html body .dpwrap select{height:36px}
+html body .dpwrap textarea{min-height:170px;font-family:var(--font-mono);font-size:.8rem;line-height:1.55;border-radius:8px}
+html body .dpwrap button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 13px;border:1px solid var(--claude-border-strong);border-radius:8px;background:transparent;color:var(--claude-text);font:500 .81rem/1.2 var(--font-ui);box-shadow:none!important;transform:none!important}
+html body .dpwrap button:hover{background:var(--claude-hover);border-color:var(--claude-border-strong);box-shadow:none!important}
+html body .dpwrap button.pri{background:var(--claude-accent);border-color:var(--claude-accent);color:var(--claude-accent-ink);font-weight:600}
+html body .dpwrap button.pri:hover{background:var(--claude-accent-hover);box-shadow:none!important}
+html body .dpwrap button.dng{color:var(--claude-danger)}
+html body .dpbadge,html body .dpk,html body .dpf label,html body .dpn{font-size:.76rem;color:var(--claude-text-2)}
+html body .dpf label{display:block;margin:0 0 5px;font-weight:500;color:var(--claude-text-2)}
+html body .dpk{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--claude-border)}
+html body .dpe{position:relative;padding:12px 14px;border:1px solid var(--claude-border);border-radius:9px;background:var(--claude-panel-soft);box-shadow:none!important;animation:none!important;transition:border-color .12s ease}
+html body .dpe::before{display:none!important}
+html body .dpe:hover{border-color:var(--claude-border-strong);box-shadow:none!important;transform:none!important}
+html body .dph b{font-size:.9rem;font-weight:550;color:var(--claude-text)}
+html body .dpt{display:inline-block;padding:1px 6px;border-radius:4px;background:var(--claude-selected);color:var(--claude-text-2);font:500 .63rem/1.5 var(--font-mono);letter-spacing:0;text-transform:none}
+html body .dpc{padding:7px 0;border-bottom:1px dashed var(--claude-border);color:var(--claude-text-2);font-size:.78rem}
+html body .dpc:hover{background:var(--claude-hover);border-radius:5px}
+html body .dpempty{padding:18px;border:1px dashed var(--claude-border);border-radius:10px;color:var(--claude-text-2);font-size:.82rem;text-align:center}
+html body .dpbars{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+html body .dpk .chip,html body .dpwrap .chip{height:26px;padding:0 8px;border:1px solid var(--claude-border);border-radius:6px;background:transparent;color:var(--claude-text-2);font:500 .72rem/1 var(--font-ui)}
+html body .dpigbox{border:1px solid var(--claude-border);border-radius:9px;background:var(--claude-control)}
+html body .dpmod{width:min(560px,100%);max-height:88vh;overflow-y:auto;padding:20px;border:1px solid var(--claude-border-strong);border-radius:12px;background:var(--claude-surface);color:var(--claude-text);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+html body .dpmod h2{margin:0 0 6px;font-size:1.05rem;font-weight:600;color:var(--claude-text)}
+html body .dpmod label{font-size:.78rem;color:var(--claude-text-2)}
+html body .dpmod .mrow{margin-top:14px}
+html body .dpmask{position:fixed;inset:0;z-index:3200;display:grid;place-items:start center;padding:8vh 16px 16px;background:var(--claude-scrim)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .dpt{font-family:var(--font-mono)}
+html body .dpsug{gap:8px}
+html body .dpsug .dpn{color:var(--claude-text-2)}
+

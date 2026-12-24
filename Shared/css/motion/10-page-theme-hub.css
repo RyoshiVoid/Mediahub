@@ -1,0 +1,57 @@
+/* one page colour behind Video, Manga and the hub */
+html:root.hubjs.hubjs[data-theme][data-theme]{background:var(--claude-bg)!important}
+
+/* ---------- fonts and the theme / font pickers ---------- */
+@font-face{font-family:'Nunito';src:url('../fonts/nunito-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Nunito';src:url('../fonts/nunito-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Nunito';src:url('../fonts/nunito-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Nunito';src:url('../fonts/nunito-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Poppins';src:url('../fonts/poppins-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Poppins';src:url('../fonts/poppins-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Poppins';src:url('../fonts/poppins-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Poppins';src:url('../fonts/poppins-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Lexend';src:url('../fonts/lexend-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Lexend';src:url('../fonts/lexend-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Lexend';src:url('../fonts/lexend-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Lexend';src:url('../fonts/lexend-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Atkinson';src:url('../fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Atkinson';src:url('../fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+html body .m-themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;width:100%}
+html body .m-themes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:9px 6px;border:1px solid var(--claude-border-strong);border-radius:16px;background:var(--claude-control);color:var(--claude-text);font-size:.85rem;cursor:pointer}
+html body .m-themes i{width:100%;height:30px;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:radial-gradient(circle at 80% 50%,var(--c) 0 7px,transparent 8px),linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
+html body .m-themes button.on{border-color:var(--claude-accent);box-shadow:0 0 0 2px var(--claude-accent)!important}
+/* ---------- hub: bigger Video and Manga, the whole card opens it ---------- */
+html body .world{padding:24px;border-radius:26px;cursor:pointer}
+html body .wmain{position:static;gap:16px}
+html body .wmain::after{content:'';position:absolute;inset:0;z-index:3}
+html body .world :is(.wcards a,.wcards button){position:relative;z-index:4}
+html body .wicon{width:52px;height:52px;border-radius:18px}
+html body .wicon .ic{width:25px;height:25px}
+html body .wtitle{font-size:1.45rem}
+html body .wtitle small{font-size:.86rem}
+html body .warrow{width:44px;height:44px;border-radius:999px;background:var(--claude-tile)}
+html body .warrow .ic{width:20px;height:20px}
+html body .wdesc{font-size:.92rem}
+html body .wcards .dcard{border-radius:18px}
+/* ---------- hub on a computer: menu on the right, rounded like the Video / Manga bar ---------- */
+@media (min-width:900px){
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar{inset:12px 12px 12px auto;height:auto;width:230px;border:1px solid var(--claude-border)!important;border-radius:28px!important;padding:16px 12px}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar .ibtn,html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar .hubmenu-btn{height:44px;border-radius:999px!important;padding:0 16px}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubbar .ibtn.here{background:var(--claude-accent-soft);color:var(--claude-accent)}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubmain{margin:0 254px 0 0}
+  html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubmain > .hero,html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubmain > .worlds,html body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage) > .hubmain > .statrow{max-width:1240px}
+}
+@media (max-width:899px){html body .hubbar .here{display:none!important}}
+/* ---------- phones: menu within reach, bigger buttons, readable small print ---------- */
+@media (max-width:760px),(pointer:coarse){
+  html body .hdrawer .hd-head{padding-top:calc(max(env(safe-area-inset-top,0px),24px) + 16px)}
+  html body .hdrawer .hd-x{width:46px;height:46px;border-radius:999px;background:var(--claude-hover)}
+  html body .hdrawer .hd-x .ic{width:22px;height:22px}
+  html body .hdrawer :is(.hm-go,.hm-act){height:48px;border-radius:999px;font-size:.95rem}
+  html body .hdrawer .hd-seg button{height:38px;padding:0 12px;font-size:.85rem}
+  html body .hdrawer .hd-seg{border-radius:999px}html body .hdrawer .hd-seg button{border-radius:999px}
+  html body .hdrawer :is(.hm-go,.hm-act) em{display:none}
+  html body .hdrawer :is(.hd-lbl,.hd-t small){font-size:.78rem}
+  html body .hubbar :is(.ibtn,.hubmenu-btn),html body .mhead .hubmenu-btn,html body header.glass .hubmenu-btn{min-width:44px;height:44px;border-radius:999px!important}
+}
+

@@ -1,5 +1,5 @@
 /* Swipe sideways on the picture to skip / rewind (phones and tablets). Drag a finger left / right: a label shows where you would land, the video jumps when you lift the finger.
-   Up / down swipes (volume, brightness) stay in pplus.js. Same switch: Picture and sound > "Swipe on the picture" (vp_gest). It ignores buttons, the seek bar and panels, and the 22 px at the screen's left / right edge (the phone's own back gesture). */
+   Up / down swipes (volume, brightness) stay in the pplus bundle. Same switch: Picture and sound > "Swipe on the picture" (vp_gest). It ignores buttons, the seek bar and panels, and the 22 px at the screen's left / right edge (the phone's own back gesture). */
 (function () {
   'use strict';
   var D = document, vw = D.getElementById('vw'), v = D.getElementById('v'); if (!vw || !v) return;
@@ -17,7 +17,7 @@
     if (!s) return; var t = e.touches[0], dx = t.clientX - s.x, dy = t.clientY - s.y;
     if (!s.mode) {
       if (Math.abs(dx) > 18 && Math.abs(dx) > Math.abs(dy) * 1.6) s.mode = 'seek';   // clearly sideways: ours
-      else if (Math.abs(dy) > 18) { s = null; return; }   // mostly up / down: volume / brightness (pplus.js)
+      else if (Math.abs(dy) > 18) { s = null; return; }   // mostly up / down: volume / brightness (the pplus bundle)
       else return;
     }
     e.preventDefault();

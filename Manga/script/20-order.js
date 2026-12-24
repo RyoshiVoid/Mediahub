@@ -34,7 +34,7 @@
         }
         for (const m of name.matchAll(/\{([^{}]*)\}/g)) for (const t of splitList(m[1])) if (/\p{L}/u.test(t)) add('tag', slug(t));
         const autos = TT.types.filter(ty => ty.rule && ty.rule !== 'rest');
-        for (const ty of autos) { r[ty.id] = []; for (const t of TagTypesUI.evalRule(ty, name, autos)) add(ty.id, t); }   // your own types: signs, words, years, first letter, patterns (Shared/js/tagtypes.js)
+        for (const ty of autos) { r[ty.id] = []; for (const t of TagTypesUI.evalRule(ty, name, autos)) add(ty.id, t); }   // your own types: signs, words, years, first letter, patterns (Shared/js/tagtypes.php)
         if (!r.cat.length) r.cat.push('general');
         const rest = stripSigns(name).replace(/\s+/g, ' ').trim().replace(CH_TAIL, '').replace(NUM_TAIL, '').trim();
         if (/\p{L}/u.test(rest)) { add('character', slug(rest)); for (const ty of TT.types) if (ty.rule === 'rest') r[ty.id] = [slug(rest)]; }

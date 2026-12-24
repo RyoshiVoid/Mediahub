@@ -1,0 +1,38 @@
+/* ==========================================================================
+   Comments — quiet conversation rows, flat composer, orange send
+   ========================================================================== */
+html body .hc{margin:24px 0 12px;max-width:760px}
+html body .hc-h{margin:0 0 10px;font-size:.88rem;font-weight:600;color:var(--claude-text)}
+html body .hc-h small{margin-left:6px;font:400 .68rem/1.3 var(--font-mono);color:var(--claude-muted);opacity:1;font-weight:400}
+html body .hc textarea{width:100%;min-height:58px;padding:10px 12px;border:1px solid var(--claude-border);border-radius:10px;background:var(--claude-control)!important;color:var(--claude-text);font:400 .86rem/1.55 var(--font-ui);box-shadow:none;resize:vertical}
+html body .hc textarea:focus{border-color:var(--claude-accent);box-shadow:0 0 0 3px var(--claude-accent-soft);outline:none}
+html body .hc-row{gap:8px;margin:7px 0 14px}
+html body .hc-st{gap:4px;font:400 .72rem/1 var(--font-mono);color:var(--claude-muted);opacity:1}
+html body .hc-st b{font-weight:600;color:var(--claude-text-2)}
+html body .hc-btn{height:32px;padding:0 12px;border:1px solid var(--claude-border-strong);border-radius:7px;background:transparent;color:var(--claude-text);font:500 .78rem/1 var(--font-ui);box-shadow:none!important}
+html body .hc-btn:hover{background:var(--claude-hover)}
+html body .hc-btn.primary{background:var(--claude-accent);border-color:var(--claude-accent);color:var(--claude-accent-ink);font-weight:600}
+html body .hc-btn.primary:hover{background:var(--claude-accent-hover)}
+html body .hc-btn:disabled{opacity:.45}
+html body .hc-c{gap:11px;padding:12px 0;border:0;border-top:1px solid var(--claude-border);border-radius:0;background:transparent;box-shadow:none}
+html body .hc-c:first-of-type{border-top:1px solid var(--claude-border)}
+html body .hc-c.re{padding:8px 0;border-top:0}
+html body .hc-av{width:28px;height:28px;border:1px solid var(--claude-border-strong);border-radius:50%;background:var(--claude-selected);color:var(--claude-text-2);font:600 .64rem/1 var(--font-ui)}
+html body .hc-av img{border-radius:50%}
+html body .hc-re{margin:6px 0 0 39px;padding:0 0 0 12px;border-left:2px solid var(--claude-border)}
+html body .hc-re .hc-av{width:24px;height:24px;font-size:.58rem}
+html body .hc-meta{gap:7px;align-items:baseline}
+html body .hc-who{font-size:.82rem;font-weight:600;color:var(--claude-text);text-decoration:none}
+html body .hc-who:hover{text-decoration:underline}
+html body .hc-ago{font:400 .66rem/1.3 var(--font-mono);color:var(--claude-muted);opacity:1}
+html body .hc-tag{padding:1px 5px;border-radius:4px;background:var(--claude-selected);color:var(--claude-text-2);font:500 .62rem/1.4 var(--font-mono)}
+html body .hc-body{margin:4px 0 5px;font-size:.87rem;line-height:1.62;color:var(--claude-text);white-space:pre-wrap;overflow-wrap:anywhere}
+html body .hc-body a,html body .pf-bio a,html body .dnote a{color:var(--claude-link);text-decoration:underline;text-underline-offset:2px}
+html body .hc-acts{gap:11px;align-items:center;font-size:.78rem}
+html body .hc-link,html body .hc-time{padding:0;border:0;background:none;color:var(--claude-muted);opacity:1;font:400 .72rem/1.4 var(--font-ui);text-decoration:none}
+html body .hc-link:hover,html body .hc-time:hover{color:var(--claude-text);text-decoration:underline}
+html body .hc-time{font-family:var(--font-mono);font-size:.65rem;color:var(--claude-muted)}
+html body .hc-link.danger:hover{color:var(--claude-danger)}
+html body .hc-note,html body .hc-msg{font-size:.76rem;line-height:1.5;color:var(--claude-text-2);opacity:1}
+html body .hc-msg{color:var(--claude-danger)}
+

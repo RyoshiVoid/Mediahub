@@ -1,5 +1,6 @@
 /* ---------- tags + rename for the open video ---------- */
 const slug = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+const ask = HubAsk;   // shared question dialog (Shared/js/ask.js)
 /* folder tags ("system" tags) come from the folder names: shown with a folder mark and no ×, exactly like the name tags in Manga */
 const dictWhy = (x, t) => x.dict && x.dict[t] ? x.dict[t] : '';   // tags of the name dictionary: removable, with the reason
 const tagChip = (x, t) => (x.sys || []).includes(t)
@@ -136,16 +137,3 @@ $('#tdel').onclick = async () => {
   if (!d || d.error) { $('#terr').textContent = '⚠ ' + (d?.error || 'Something went wrong'); return; }
   S.tags.delete(tag); dropTagCache(); closeTagEdit(); toast('Deleted the tag “' + tag + '”'); renderTags(); load(true, order.length || PER);
 };
-
-/* our own question dialog (the same one Manga uses): resolves true / false */
-function ask({title, name, text, yes, red}) {
-  return new Promise(res => {
-    const m = $('#qmodal'), y = $('#qyes'), n = $('#qno'), back = document.activeElement;
-    $('#qtitle').textContent = title; $('#qname').textContent = name || ''; $('#qtext').textContent = text || ''; y.textContent = yes; y.classList.toggle('red', !!red);
-    const end = v => { m.hidden = true; y.onclick = n.onclick = m.onclick = null; m.removeEventListener('keydown', key, true); back?.focus?.(); res(v); };
-    const key = e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); end(false); } };
-    y.onclick = () => end(true); n.onclick = () => end(false); m.onclick = e => { if (e.target === m) end(false); };
-    m.addEventListener('keydown', key, true); m.hidden = false; setTimeout(() => n.focus(), 30);
-  });
-}
-

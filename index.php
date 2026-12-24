@@ -21,7 +21,7 @@ $hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
 <link rel="stylesheet" href="Shared/css/hbg.css?v=<?= @filemtime(__DIR__.'/Shared/css/hbg.css') ?>"><script src="Shared/js/hbg.js?v=<?= @filemtime(__DIR__.'/Shared/js/hbg.js') ?>" defer></script>
 <link rel="stylesheet" href="Shared/css/fx.css?v=<?= @filemtime(__DIR__."/Shared/css/fx.css") ?>"><script src="Shared/js/fx.js?v=<?= @filemtime(__DIR__."/Shared/js/fx.js") ?>" defer></script>
 <link rel="stylesheet" href="Shared/css/dash.css?v=<?= @filemtime(__DIR__."/Shared/css/dash.css") ?>">
-<link rel="stylesheet" href="Shared/css/claude.css?v=<?= @filemtime(__DIR__."/Shared/css/claude.css") ?>"><link rel="stylesheet" href="Shared/css/motion.css?v=23"><script src="Shared/js/motion.js?v=23" defer></script><link rel="stylesheet" href="Shared/css/extras.css?v=30"><script src="Shared/js/extras.js?v=30" defer></script>
+<link rel="stylesheet" href="Shared/css/theme.php?v=<?= bundle_mtime(__DIR__.'/Shared/css/theme', 'css') ?>"><link rel="stylesheet" href="Shared/css/motion.php?v=<?= bundle_mtime(__DIR__.'/Shared/css/motion', 'css') ?>"><script src="Shared/js/motion.php?v=<?= bundle_mtime(__DIR__.'/Shared/js/motion', 'js') ?>" defer></script><link rel="stylesheet" href="Shared/css/extras.css?v=30"><script src="Shared/js/extras.js?v=30" defer></script>
 </head>
 <body class="hub">
 <?php readfile(__DIR__.'/Shared/icons.svg'); ?>

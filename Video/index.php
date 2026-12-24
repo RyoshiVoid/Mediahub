@@ -1,5 +1,5 @@
 <?php require_once __DIR__.'/../Shared/authlib.php'; au_gate_page(); ?>
-<?php $v = max(@filemtime(__DIR__.'/../Shared/js/tagtypes.js'), bundle_mtime(__DIR__.'/app', 'js'), bundle_mtime(__DIR__.'/style', 'css'), bundle_mtime(__DIR__.'/../Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/../Shared/js/hub', 'js')); ?>
+<?php $v = max(bundle_mtime(__DIR__.'/../Shared/js/tagtypes', 'js'), bundle_mtime(__DIR__.'/app', 'js'), bundle_mtime(__DIR__.'/style', 'css'), bundle_mtime(__DIR__.'/../Shared/css/hub', 'css'), bundle_mtime(__DIR__.'/../Shared/js/hub', 'js')); ?>
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8">
@@ -11,9 +11,10 @@
 <title>Videos</title>
 <?php au_head(); ?>
 <script src="../Shared/js/hub.php?v=<?= $v ?>"></script><script src="../Shared/js/binpanel.js?v=<?= filemtime(__DIR__ . "/../Shared/js/binpanel.js") ?>"></script>
+<script src="../Shared/js/ask.js?v=<?= @filemtime(__DIR__.'/../Shared/js/ask.js') ?>"></script>
 <script>var r=document.documentElement;r.classList.add('fx');try{r.dataset.theme=localStorage.vt||'dark';if(localStorage.hubfx==='0')r.classList.add('nofx')}catch(e){r.dataset.theme='dark'}</script>
 <script src="../Shared/js/nozoom.js?v=<?= @filemtime(__DIR__.'/../Shared/js/nozoom.js') ?>"></script>
-<script src="../Shared/js/tagtypes.js?v=<?= @filemtime(__DIR__."/../Shared/js/tagtypes.js") ?>"></script>
+<script src="../Shared/js/tagtypes.php?v=<?= bundle_mtime(__DIR__.'/../Shared/js/tagtypes', 'js') ?>"></script>
 <link rel="stylesheet" href="../Shared/css/perf.css?v=<?= @filemtime(__DIR__."/../Shared/css/perf.css") ?>">
 <script src="../Shared/js/cardcull.js?v=<?= @filemtime(__DIR__."/../Shared/js/cardcull.js") ?>"></script>
 <link rel="stylesheet" href="../Shared/css/keysheet.css?v=<?= @filemtime(__DIR__."/../Shared/css/keysheet.css") ?>">
@@ -25,9 +26,11 @@
 <script src="../Shared/js/collections.js?v=<?= @filemtime(__DIR__."/../Shared/js/collections.js") ?>"></script>
 <script src="../Shared/js/sync.js?v=<?= @filemtime(__DIR__."/../Shared/js/sync.js") ?>"></script>
 <link rel="stylesheet" href="style.php?v=<?= $v ?>">
+<link rel="stylesheet" href="../Shared/css/tags-base.css?v=<?= @filemtime(__DIR__.'/../Shared/css/tags-base.css') ?>">
+<link rel="stylesheet" href="../Shared/css/info.css?v=<?= @filemtime(__DIR__.'/../Shared/css/info.css') ?>">
 <link rel="stylesheet" href="../Shared/css/hub.php?v=<?= $v ?>"><link rel="stylesheet" href="../Shared/css/hbg.css?v=<?= @filemtime(__DIR__.'/../Shared/css/hbg.css') ?>"><script src="../Shared/js/hbg.js?v=<?= @filemtime(__DIR__.'/../Shared/js/hbg.js') ?>" defer></script><link rel="stylesheet" href="../Shared/css/tagtypes.css?v=<?= @filemtime(__DIR__."/../Shared/css/tagtypes.css") ?>"><link rel="stylesheet" href="../Shared/css/tags.css?v=<?= @filemtime(__DIR__."/../Shared/css/tags.css") ?>">
 <link rel="stylesheet" href="../Shared/css/fx.css?v=<?= @filemtime(__DIR__."/../Shared/css/fx.css") ?>"><script src="../Shared/js/fx.js?v=<?= @filemtime(__DIR__."/../Shared/js/fx.js") ?>" defer></script>
-<link rel="stylesheet" href="../Shared/css/claude.css?v=<?= @filemtime(__DIR__."/../Shared/css/claude.css") ?>"><link rel="stylesheet" href="../Shared/css/motion.css?v=23"><script src="../Shared/js/motion.js?v=23" defer></script><link rel="stylesheet" href="../Shared/css/extras.css?v=30"><script src="../Shared/js/extras.js?v=30" defer></script>
+<link rel="stylesheet" href="../Shared/css/theme.php?v=<?= bundle_mtime(__DIR__.'/../Shared/css/theme', 'css') ?>"><link rel="stylesheet" href="../Shared/css/motion.php?v=<?= bundle_mtime(__DIR__.'/../Shared/css/motion', 'css') ?>"><script src="../Shared/js/motion.php?v=<?= bundle_mtime(__DIR__.'/../Shared/js/motion', 'js') ?>" defer></script><link rel="stylesheet" href="../Shared/css/extras.css?v=30"><script src="../Shared/js/extras.js?v=30" defer></script>
 </head><body>
 <?php readfile(__DIR__.'/../Shared/icons.svg'); ?>
 <header class="glass">
@@ -190,7 +193,7 @@
 </div></div><div id="toast" hidden></div>
 <link rel="stylesheet" href="../Shared/css/comments.css?v=<?= @filemtime(__DIR__."/../Shared/css/comments.css") ?>"><script src="../Shared/js/comments.js?v=<?= @filemtime(__DIR__."/../Shared/js/comments.js") ?>"></script>
 <script src="app.php?v=<?= $v ?>"></script>
-<link rel="stylesheet" href="pplus.css?v=<?= @filemtime(__DIR__.'/pplus.css') ?>"><script src="pplus.js?v=<?= @filemtime(__DIR__.'/pplus.js') ?>"></script><script src="swipe.js?v=<?= @filemtime(__DIR__.'/swipe.js') ?>"></script><script src="cardx.js?v=<?= @filemtime(__DIR__.'/cardx.js') ?>"></script>
+<link rel="stylesheet" href="pplus.css?v=<?= @filemtime(__DIR__.'/pplus.css') ?>"><script src="pplus.php?v=<?= bundle_mtime(__DIR__.'/pplus', 'js') ?>"></script><script src="swipe.js?v=<?= @filemtime(__DIR__.'/swipe.js') ?>"></script><script src="cardx.js?v=<?= @filemtime(__DIR__.'/cardx.js') ?>"></script>
 <link rel="stylesheet" href="segments.css?v=<?= @filemtime(__DIR__.'/segments.css') ?>"><script src="segments.js?v=<?= @filemtime(__DIR__.'/segments.js') ?>"></script>
 <script src="stamps.js?v=<?= @filemtime(__DIR__.'/stamps.js') ?>"></script>
 <script src="menu.js?v=<?= @filemtime(__DIR__.'/menu.js') ?>"></script>

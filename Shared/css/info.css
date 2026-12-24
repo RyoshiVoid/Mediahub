@@ -1,0 +1,6 @@
+/* Info dialog rows, shared by the Manga and Video Info panels. These rules used to be copied into
+   Manga/home/10-progress-tags.css and Video/pplus.css. */
+.ibody{display:flex;flex-direction:column;max-height:60vh;overflow-y:auto}
+.irow{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.22)}.irow:last-child{border-bottom:0}
+.irow span{opacity:.65;flex:none}.irow b{font-weight:600;text-align:right;word-break:break-word}
+.ihead{margin:18px 0 4px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;opacity:.55}

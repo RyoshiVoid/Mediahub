@@ -195,17 +195,25 @@ html body .card .res.r4{background:var(--claude-accent)!important;color:#000!imp
 .m-heart .ic{width:32px;height:32px;fill:currentColor}
 .m-heart.off{color:#fff}.m-heart.off .ic{fill:none}
 /* ---------- the menu looks like the hub's side panel ---------- */
-html body .hubmenu .hdrawer{top:12px!important;bottom:12px!important;right:12px!important;height:auto!important;width:min(250px,calc(100vw - 24px))!important;display:flex;flex-direction:column;background:var(--claude-chrome)!important;border:1px solid var(--claude-border)!important;border-radius:28px!important;padding:16px 12px!important;box-sizing:border-box;overflow:hidden}
+html body .hubmenu .hdrawer{top:12px!important;bottom:12px!important;right:12px!important;height:auto!important;width:min(320px,calc(100vw - 24px))!important;display:flex;flex-direction:column;background:var(--claude-chrome)!important;border:1px solid var(--claude-border)!important;border-radius:28px!important;padding:16px 12px!important;box-sizing:border-box;overflow:hidden;overscroll-behavior:contain;touch-action:pan-y}
 html body .hdrawer .hd-head{display:flex;align-items:center;gap:10px;border:0!important;padding:4px 12px 14px!important;font-size:1.25rem}
+html body .hubmenu .hdrawer .hd-head{padding-top:max(4px,calc(env(safe-area-inset-top,0px) - 8px))!important}
 html body .hd-logo{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--claude-accent);color:#000}
 html body .hd-logo .ic{width:12px;height:12px;fill:currentColor}
 html body .hdrawer .hd-body{flex:1;min-height:0;overflow-y:auto;padding:0!important}
+html body .hubmenu .hdrawer .hd-body{flex:1 1 auto;min-height:0;overflow-y:auto!important;overflow-x:hidden!important;padding:2px 2px 8px 0!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--claude-accent) transparent}
+html body .hubmenu .hdrawer .hd-body::-webkit-scrollbar{width:6px;height:6px}
+html body .hubmenu .hdrawer .hd-body::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--claude-accent) 55%,transparent);border-radius:999px}
 html body .hdrawer :is(.hm-go,.hm-act){height:44px;border:0!important;border-radius:999px!important;padding:0 16px!important;gap:12px}
 html body .hdrawer .hm-go.on{background:var(--claude-accent-soft)!important;color:var(--claude-accent)!important}
 html body .hd-sep{display:block;height:1px;margin:10px 6px;background:var(--claude-border)}
 html body .hdrawer .hm-go em{display:none}
 html body .hdrawer .hd-x{display:flex!important;align-items:center;justify-content:flex-start;gap:12px;width:100%!important;height:44px!important;flex:none;padding:0 16px;margin-top:6px;border:0;border-radius:999px!important;background:transparent;color:var(--claude-text-2);cursor:pointer;font:600 .9rem var(--font-ui)}
 html body .hdrawer .au-quick{margin-top:0}
+@media (max-width:520px){
+  html body .hubmenu .hdrawer{top:8px!important;bottom:max(8px,env(safe-area-inset-bottom,0px))!important;right:8px!important;left:8px!important;width:auto!important;border-radius:24px!important;padding:12px 10px!important}
+  html body .hubmenu .hdrawer .hd-head{padding:max(4px,calc(env(safe-area-inset-top,0px) - 12px)) 10px 10px!important}
+}
 @media (min-width:900px){
 html.hub-tucked body.hub:not(.settings):not(.dictpage):not(.profilepage):not(.binpage)>.hubbar{inset:auto 12px 12px auto!important;width:auto!important;padding:6px!important}
 html.hub-tucked body.hub>.hubbar>:not(.hubmenu-btn){display:none!important}
@@ -291,7 +299,8 @@ html body .m-form-btns .btn{border-radius:999px}
 html:not(.nofx):not(.m-still) body dialog.m-form[open]{animation:m-grow var(--m-open) var(--m-settle)}
 /* menu: rows keep their own height, so a wrapped theme switch cannot slide under the next row */
 html body .hubmenu .hdrawer .hd-body>*{flex-shrink:0}
-html body .hubmenu .hdrawer .hd-row{height:auto!important;min-height:46px;row-gap:8px}
+html body .hubmenu .hdrawer .hd-row{height:auto!important;min-height:46px;row-gap:8px;flex-wrap:wrap}
+html body .hubmenu .hdrawer .hd-row .hd-seg{margin-left:auto}
 /* dynamic island: pops out of a small dot, shrinks back into it */
 html:not(.nofx):not(.m-still) body .isl{scale:.3;transform-origin:50% 0;transition:scale .26s cubic-bezier(.5,0,.75,0),opacity .2s ease .06s,transform .26s,width 0s .28s!important}
 html:not(.nofx):not(.m-still) body .isl.on{scale:1;transition:scale .46s cubic-bezier(.34,1.56,.64,1),opacity .16s ease,transform .3s var(--m-settle),width .4s cubic-bezier(.34,1.3,.64,1)!important}
@@ -347,7 +356,7 @@ html[data-vt=next]{--vt:70px}html[data-vt=back]{--vt:-70px}
 html:not(.nofx):not(.m-still) body #pset:not([hidden]){animation:m-grow var(--m-open) var(--m-settle)!important}
 html body :is(.hmodal,.bmodal)>.mbox{border-radius:28px!important}
 html body :is(#pset,#bar,.cmenu,.sortmenu){border-radius:24px!important}
-html body #stage,html body #stage video{border-radius:20px!important}
+html body #stage,html body #stage video,html body #vposter{border-radius:20px!important}
 html body :is(.hmodal,.bmodal,#pset) :is(button,select,input:not([type=checkbox]):not([type=radio]):not([type=range])){border-radius:999px!important}
 /* tags that stand out from the background */
 html body :is(#tags button,#facets button,#mtags .chips button,.chips button,a.chip,.statrow .chip,.chips button.kt){background:color-mix(in srgb,var(--claude-text) 13%,var(--claude-bg))!important;border:1px solid color-mix(in srgb,var(--claude-text) 28%,transparent)!important;color:var(--claude-text)!important;border-radius:999px!important}

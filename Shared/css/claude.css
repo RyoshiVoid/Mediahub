@@ -916,6 +916,8 @@ html body .mem-badge,html body .role-badge{border-radius:4px;background:var(--cl
   html body .wcards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:760px){
+  html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
+  html body #stage.fs{max-width:100%;max-height:100dvh;overflow:hidden;overscroll-behavior:contain}
   html body header .hubsw,html body header #surprise{display:none!important}
   html body .setwrap{grid-template-columns:1fr;gap:18px;padding-top:20px}
   html body .settabs{position:static;flex-direction:row;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 4px}

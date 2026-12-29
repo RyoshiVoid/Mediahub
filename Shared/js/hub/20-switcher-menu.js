@@ -48,12 +48,13 @@
   function closeMenu(keepFocus) {
     if (!menu || menu.hidden) return;
     menu.hidden = true; H.classList.remove('hm-on'); menuBtn && menuBtn.setAttribute('aria-expanded', 'false');
-    if (!keepFocus && menuBack && menuBack.focus) menuBack.focus();
+    if (!keepFocus && menuBack && menuBack.focus) { try { menuBack.focus({preventScroll: true}); } catch (x) { menuBack.focus(); } }
   }
   function openMenu() {
     if (!menu) return;
     menuBack = D.activeElement; paintMenu(); menu.hidden = false; H.classList.add('hm-on'); menuBtn && menuBtn.setAttribute('aria-expanded', 'true');
-    setTimeout(function () { var f = menu.querySelector('.hm-go.on') || menu.querySelector('.hm-go'); f && f.focus(); }, 40);
+    var body = menu.querySelector('.hd-body'); if (body) body.scrollTop = 0;
+    setTimeout(function () { var f = menu.querySelector('.hm-go.on') || menu.querySelector('.hm-go'); if (f) { try { f.focus({preventScroll: true}); } catch (x) { f.focus(); } } }, 40);
   }
   function buildDrawer() {
     var head = D.querySelector('header.glass, .mhead, .hubbar'); if (!head || D.getElementById('hubmenu')) return;

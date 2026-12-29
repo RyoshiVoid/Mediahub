@@ -1,7 +1,14 @@
 /* ---------- opening videos (every click is a history step, so Back returns to the previous video) ---------- */
 let openTok = 0, pushed = 0, vstack = [], ctx = 'list';   // vstack = the videos you watched before this one (the Back button, mouse button 4); ctx = where this video was opened from: 'list' (the search / folder list), 'rel' (Related), 'eps' (Episodes)
 const stopNextCd = () => { if (window.VIsland && VIsland.cancelCountdown) VIsland.cancelCountdown(); };
-v.addEventListener('playing', stopNextCd);   // pushed = history steps made by opening videos from the list
+const vposter = document.getElementById('vposter');
+function showPoster(url) {
+  if (!vposter) return;
+  vposter._tbusy = 0;
+  if (url) { vposter.src = url; vposter.hidden = false; }
+  else { vposter.removeAttribute('src'); vposter.hidden = true; }
+}
+v.addEventListener('playing', () => { stopNextCd(); if (vposter) vposter.hidden = true; });   // pushed = history steps made by opening videos from the list
 async function fullOf(id) {   // a card of the list is the slim version of a video; whoever needs the play address and the rest asks for the full one here
   const x = V[id]; if (x && !x.slim) return x;
   try { const d = await (await fetch('api.php?a=video&id=' + id)).json(); if (d?.video) V[id] = d.video; } catch (e) {}
@@ -18,7 +25,7 @@ async function openPlayer(id, mode = 'push', autoplay = false, startAt = 0) {
   }
   if (mode !== 'back' && cur && cur.id !== id) { vstack.push(cur.id); if (vstack.length > 60) vstack.shift(); }   // remember where we came from
   cur = V[id]; seenId = 0; posId = 0; pendSeek = startAt || 0; lastSave = 0; $('#player').hidden = false; document.body.classList.add('lock');
-  v.pause(); v.src = srcOf(cur); v.defaultPlaybackRate = v.playbackRate = spd;
+  v.pause(); v.src = srcOf(cur); v.defaultPlaybackRate = v.playbackRate = spd; showPoster(cur.thumb);
   resetUI();   // the previous video's time, seek position and play/pause icon must not survive the switch
   if (autoplay) v.play().catch(() => {});   // opening a video does not start it
   $('#title').textContent = cur.name; $('#vinfo').textContent = vinfoText(cur); $('#dl').href = cur.play + (cur.play.includes('?') ? '&dl=1' : ''); $('#dl').download = cur.file; $('#newtag').value = ''; stage.classList.remove('hide');
@@ -31,7 +38,7 @@ async function openPlayer(id, mode = 'push', autoplay = false, startAt = 0) {
 function closePlayer() {
   openTok++; pushed = 0; vstack = []; ctx = 'list'; stopNextCd();   // cancel an open that is still loading
   clearTimeout(qPoll); qPoll = 0;
-  savePos(); exitFS(); v.pause(); v.removeAttribute('src'); v.load(); hideTip(true); sprReset(); pendSeek = 0; resetUI(); clearTimeout(hideT); stage.classList.remove('hide');
+  savePos(); exitFS(); v.pause(); v.removeAttribute('src'); v.load(); showPoster(''); hideTip(true); sprReset(); pendSeek = 0; resetUI(); clearTimeout(hideT); stage.classList.remove('hide');
   psetOpen(false); setLock(false, true); $('#player').hidden = true; document.body.classList.remove('lock');
   window.HubComments && HubComments.unmount($('#vcomments')); $('#rel').innerHTML = ''; $('#eps').hidden = true; $('#player').classList.remove('haseps'); EPS = []; REL = []; cur = null;   // free the related cards too
   if (MS) { MS.metadata = null; MS.playbackState = 'none'; }
@@ -75,4 +82,3 @@ async function related(id) {
   d.videos.forEach(x => V[x.id] = x); REL = d.videos.map(x => x.id);
   $('#rel').innerHTML = d.videos.map((x, i) => card(x, x.shared + ' shared tag' + (x.shared > 1 ? 's' : ''), i)).join('') || '<p style="opacity:.5">Nothing related yet</p>';
 }
-

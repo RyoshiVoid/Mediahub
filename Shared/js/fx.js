@@ -126,22 +126,16 @@
   /* ---------- 6. Manga reader: double-tap / double-click zooms the page column around the tapped point ---------- */
   function mangaZoom() {
     var rd = $('reader'), cv2 = $('mangaCanvas'); if (!rd || !cv2) return;
-    var z = 1, ZOOM = 2.4, lastTap = 0, lx = 0, ly = 0, downX = 0, downY = 0, moved = false, stamp = 0;
+    var z = 1, ZOOM = 2.4, ptype = '';
     function set(nz, px, py) {
       var rect = rd.getBoundingClientRect(), ox = px - rect.left + rd.scrollLeft, oy = py - rect.top + rd.scrollTop, k = nz / z;
       z = nz; cv2.style.width = z > 1 ? (z * 100) + '%' : ''; rd.classList.toggle('fxz', z > 1);
       rd.scrollLeft = ox * k - (px - rect.left); rd.scrollTop = oy * k - (py - rect.top);
       if (!off('zoom') && rd.animate) rd.animate([{opacity: .72}, {opacity: 1}], {duration: 200, easing: 'ease-out'});
     }
-    var toggle = function (x, y, touch) { if (rd.hidden) return; if (touch) stamp = Date.now(); set(z > 1 ? 1 : ZOOM, x, y); };
-    rd.addEventListener('pointerdown', function (e) { downX = e.clientX; downY = e.clientY; moved = false; }, {passive: true});
-    rd.addEventListener('pointermove', function (e) { if (Math.abs(e.clientX - downX) > 12 || Math.abs(e.clientY - downY) > 12) moved = true; }, {passive: true});
-    rd.addEventListener('pointerup', function (e) {
-      if (e.pointerType === 'mouse' || moved || e.target.closest('button,a,input')) return;
-      var now = Date.now();
-      if (now - lastTap < 320 && Math.abs(e.clientX - lx) < 36 && Math.abs(e.clientY - ly) < 36) { lastTap = 0; toggle(e.clientX, e.clientY, true); } else { lastTap = now; lx = e.clientX; ly = e.clientY; }
-    }, {passive: true});
-    rd.addEventListener('dblclick', function (e) { if (Date.now() - stamp < 500 || e.target.closest('button,a,input')) return; e.preventDefault(); toggle(e.clientX, e.clientY); });
+    var toggle = function (x, y) { if (rd.hidden) return; set(z > 1 ? 1 : ZOOM, x, y); };
+    rd.addEventListener('pointerdown', function (e) { ptype = e.pointerType || ''; }, {passive: true});
+    rd.addEventListener('dblclick', function (e) { if (ptype !== 'mouse' || e.target.closest('button,a,input')) return; e.preventDefault(); toggle(e.clientX, e.clientY); });
     document.addEventListener('keydown', function (e) {   // Esc leaves the zoom first (the next Esc closes the reader); Z toggles it
       if (rd.hidden) return;
       if (e.key === 'Escape' && z > 1 && !document.querySelector('.hmodal:not([hidden])')) { e.stopImmediatePropagation(); e.preventDefault(); set(1, innerWidth / 2, innerHeight / 2); }

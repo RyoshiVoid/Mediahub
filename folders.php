@@ -38,7 +38,7 @@ $embed = !empty($_GET['embed']);
 if (isset($_GET['size'])) { header('Content-Type: application/json'); header('Cache-Control: no-store'); $p = realpath((string)$_GET['size']); echo json_encode($p && is_dir($p) ? fd_size($p) : ['error' => 'not found']); exit; }
 header('Cache-Control: no-store');
 ?>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Library folders</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script src="Shared/js/nozoom.js?v=<?= (int)@filemtime(__DIR__.'/Shared/js/nozoom.js') ?>"></script><title>Library folders</title>
 <style>
 :root{--bg:#f6f6f8;--card:#fff;--ink:#1b1c22;--dim:#6b6e7a;--line:#e2e3e9;--a:#6c63d9;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#141416;--card:#1f1f23;--ink:#ececf1;--dim:#9a9ca8;--line:#313138;--a:#a49cf5}}

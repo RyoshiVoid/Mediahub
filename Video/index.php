@@ -52,7 +52,7 @@
 
 <section id="player" hidden><div class="pcol">
   <div id="stage">
-    <div id="vw"><video id="v" playsinline webkit-playsinline preload="metadata"></video><div id="flash"></div></div>
+    <div id="vw"><video id="v" playsinline webkit-playsinline preload="metadata"></video><img id="vposter" alt="" aria-hidden="true" draggable="false" hidden><div id="flash"></div></div>
     <div id="ui">
       <button id="close" class="glass" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button><button id="backtop" class="glass" aria-label="Back to the previous page" title="Back (the previous page)"><svg class="ic"><use href="#i-arrow-left"/></svg></button>
       <div id="bar" class="glass">

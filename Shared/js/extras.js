@@ -53,37 +53,53 @@
   /* ---------- swipe to close ---------- */
   // handle: where the finger starts; el: what moves; axis 'x' or 'y'; both: either direction counts
   function swipe(handle, el, axis, both, done) {
-    var from = null, d = 0;
-    handle.addEventListener('touchstart', function (e) { from = e.touches[0]; d = 0; }, {passive: true});
+    var from = null, d = 0, lock = 0;
+    function reset() { from = null; d = 0; lock = 0; el.style.translate = ''; }
+    function start(e) {
+      if (!e.touches || e.touches.length !== 1) { reset(); return; }
+      from = e.touches[0]; d = 0; lock = 0; el.style.translate = '';
+    }
+    handle.addEventListener('touchstart', start, {passive: true});
     handle.addEventListener('touchmove', function (e) {
       if (!from) return;
+      if (e.touches.length !== 1) { reset(); return; }
       var t = e.touches[0], dx = t.clientX - from.clientX, dy = t.clientY - from.clientY;
+      if (!lock) {
+        var main = Math.abs(axis === 'x' ? dx : dy), cross = Math.abs(axis === 'x' ? dy : dx);
+        if (Math.max(main, cross) < 12) return;   // a tap or a tiny drift: do not move anything yet
+        if (main < cross * 1.25) { lock = -1; return; }   // mostly the other way: leave it to scrolling
+        if (axis === 'x' ? dx < 0 : dy < 0) { if (!both) { lock = -1; return; } }
+        lock = 1;
+      }
+      if (lock !== 1) return;
       d = axis === 'x' ? dx : dy;
-      if (Math.abs(axis === 'x' ? dy : dx) > Math.abs(d)) d = 0;
       if (!both && d < 0) d = 0;
       el.style.translate = axis === 'x' ? d + 'px 0' : '0 ' + d + 'px';
     }, {passive: true});
     function end() {
-      if (!from) return; from = null;
-      var go = Math.abs(d) > 90;
-      if (!still()) el.animate([{translate: el.style.translate || '0 0'}, {translate: go ? (axis === 'x' ? '100% 0' : '0 ' + (d < 0 ? '-' : '') + '100%') : '0 0'}], {duration: ms(180), easing: EASE});
+      if (!from) return;
+      var was = lock === 1, dir = d, go = was && Math.abs(dir) > 90, tr = el.style.translate;
+      reset();
+      if (!was) return;
+      if (!still()) el.animate([{translate: tr || '0 0'}, {translate: go ? (axis === 'x' ? (dir < 0 ? '-100% 0' : '100% 0') : '0 ' + (dir < 0 ? '-' : '') + '100%') : '0 0'}], {duration: ms(180), easing: EASE});
       if (go) setTimeout(function () { el.style.translate = ''; done(); }, still() ? 0 : ms(150));
-      else el.style.translate = '';
     }
-    handle.addEventListener('touchend', end); handle.addEventListener('touchcancel', end);
+    function cancel() { if (from) reset(); }
+    handle.addEventListener('touchend', end); handle.addEventListener('touchcancel', cancel);
+    return start;
   }
   // the menu goes out to the right, dialogs go down (only when they are not scrolled)
   var wired = new WeakSet();
   addEventListener('touchstart', function (e) {
     if (!e.target.closest) return;
     var dr = e.target.closest('.hdrawer'), mb = e.target.closest('.mbox');
-    if (dr && !wired.has(dr)) { wired.add(dr); swipe(dr, dr, 'x', false, function () { H.closeMenu(); }); dr.dispatchEvent(new TouchEvent('touchstart', {touches: e.touches})); }
+    if (dr && !wired.has(dr)) { wired.add(dr); swipe(dr, dr, 'x', false, function () { H.closeMenu(); })(e); }
     if (mb && !wired.has(mb) && mb.scrollTop <= 0 && !e.target.closest('input,textarea,select,[type=range]')) {
       wired.add(mb);
       swipe(mb.firstElementChild || mb, mb, 'y', false, function () {
         var x = mb.querySelector('[data-close],.mclose,.x,.hd-x') || Array.prototype.filter.call(mb.querySelectorAll('button'), function (b) { return /^(cancel|close|done|✕|×)$/i.test(b.textContent.trim()); })[0];
         if (x) x.click(); else if (mb.parentNode) mb.parentNode.click();
-      });
+      })(e);
     }
   }, {passive: true, capture: true});
 

@@ -338,8 +338,8 @@ html body #seek::-moz-range-progress{height:5px;border-radius:999px;background:v
 html body #seek::-moz-range-thumb{width:13px;height:13px}
 /* no blank between Video and Manga */
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:m-vt-old .22s ease-in both}
-::view-transition-new(root){animation:m-vt-new .34s cubic-bezier(.22,1,.36,1) both}
+::view-transition-old(root){animation:m-vt-old .3s ease-in both}
+::view-transition-new(root){animation:m-vt-new .55s cubic-bezier(.22,1,.36,1) both}
 html[data-vt=next]{--vt:70px}html[data-vt=back]{--vt:-70px}
 @keyframes m-vt-old{to{opacity:0;translate:calc(var(--vt,0px) * -1) 0}}
 @keyframes m-vt-new{from{opacity:0;translate:var(--vt,0px) 0}}
@@ -403,5 +403,6 @@ html.embed body .dpmask{background:var(--claude-bg,var(--bg,#141416))!important;
 html body :is(#vibody,#ibody){padding-right:16px!important;scrollbar-gutter:stable}
 html body .irow{padding-right:2px}
 /* tags and filtering */
-#grid{transition:opacity .15s}#grid.m-busy{opacity:.45}
+#grid,#mgrid{transition:opacity .25s ease,translate .35s cubic-bezier(.22,1,.36,1)}#grid.m-busy{opacity:.35;translate:0 10px}
+html:is(.nofx,.m-still) :is(#grid,#mgrid){transition:none;translate:none}
 @media (prefers-reduced-motion:no-preference){html:not(.nofx) body #tags .frow[data-kind=selected]{animation:m-rise .2s ease-out}}

@@ -22,6 +22,7 @@ const toggleTag = t => { S.tags.has(t) ? S.tags.delete(t) : S.tags.add(t); rende
   const chip = [...document.querySelectorAll('#tags button[data-t]')].find(b => b.dataset.t === t), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (chip && !calm) chip.animate([{scale: '.8', opacity: .4}, {scale: '1.06'}, {scale: '1', opacity: 1}], {duration: 240, easing: 'ease-out'});
   grid.classList.add('m-busy');   // the old cards dim at once, so the tap is felt before the answer arrives
+  if (window.HubReveal) HubReveal();
   load(true).then(listTop).finally(() => grid.classList.remove('m-busy')); };
 
 /* ---------- library ---------- */
@@ -39,6 +40,7 @@ async function load(reset, limit) {
     return;
   }
   if (sig.aborted) return;
+  if (typeof FB !== 'undefined') FB.paint();   // the count on "All filters" also follows tags picked elsewhere
   if (!d || !Array.isArray(d.videos)) { S.busy = false; if (reset) grid.innerHTML = '<div class="gmsg"><b>The library answered with an error</b>' + esc(d?.error || 'See storage/error.log for details.') + ' <button type="button" data-retry>Try again</button></div>'; return; }   // a PHP error page must not freeze infinite scroll
   if (reset) {
     order.length = 0; grid.innerHTML = '';   // cleared only once new data is here, so the scroll position stays
@@ -74,7 +76,7 @@ function paintCards(rows) {
   return n;
 }
 function probeListSensitive() {   // these list settings depend on length / resolution, which probing fills in
-  if (S.minlen || S.minh || S.cant) return true;
+  if (S.minlen || S.minh || S.cant || S.f.dur || S.f.minh) return true;
   if (S.sort === 'long' || S.sort === 'short' || S.sort === 'res') return true;
   const RES = /^(?:4k|sd|(?:2160|1440|1080|720|480)p?)$/i, qs = S.q.trim().split(/\s+/).filter(Boolean);
   if (qs.some(w => RES.test(w.replace(/^-/, '')) || /^(?:res|dur|len|length):/i.test(w.replace(/^-/, '')))) return true;
@@ -108,7 +110,7 @@ function emptyHTML() {   // what an empty list says depends on why it is empty
   if (S.view === 'resume' && !filt) return '<div class="gmsg"><b>Nothing to continue yet</b>Turn on “Remember position” in a video’s options (or in Settings): videos you stop halfway show up here, on every device that uses this server.</div>';
   if (S.view === 'fav' && !filt) return '<div class="gmsg"><b>No favourites yet</b>Tap the heart on a video to keep it here.</div>';
   if (S.view === 'recent' && !filt) return '<div class="gmsg"><b>Nothing watched yet</b>The last videos you play show up here.</div>';
-  if (filt) return '<div class="gmsg"><b>No video matches</b>' + (S.q.trim() ? 'Nothing is called “' + esc(S.q.trim()) + '”' + (S.tags.size ? ' with these tags' : '') + '. ' : 'No video has all of these tags. ') + '<button type="button" data-clear>Clear search and filters</button></div>';
+  if (filt) return '<div class="gmsg"><b>No video matches</b>' + (S.q.trim() ? 'Nothing is called “' + esc(S.q.trim()) + '”' + (S.tags.size ? ' with these tags' : '') + '. ' : S.tags.size ? 'No video has all of these tags. ' : 'Nothing fits these filters. ') + '<button type="button" data-clear>Clear search and filters</button></div>';
   return '<div class="gmsg"><b>The library is empty</b>Put videos into <code>storage/videos</code>, then use Refresh in the menu.</div>';
 }
 grid.addEventListener('click', e => {

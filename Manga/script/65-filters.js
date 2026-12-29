@@ -9,19 +9,23 @@
     }
     function mmatch(p) {
         const x = IDX[p], days = +MR.days;
-        return [...MF].every(t => t.startsWith('artist:') ? x[1] === t.slice(7) : x[0].includes(t)) && (!days || x[2] >= Date.now() / 1000 - days * 86400) && (!MR.by || x[3] === MR.by);
+        return [...MF].every(t => t.startsWith('artist:') ? x[1] === t.slice(7) : x[0].includes(t)) && (!days || x[2] >= Date.now() / 1000 - days * 86400) && (!MR.by || x[3] === MR.by) && (!MR.ext || x[4] === MR.ext);
     }
     const MFB = FilterBar({
-        after: $('mviews'), only: MF, radio: () => MR, pre: {artist: 'artist:'},
-        tags: {tags: 'Tags', char: 'Characters', artist: 'Artists'},
-        radios: {days: ['Date added', [['', 'Any time'], ['1', 'Last 24 hours'], ['7', 'Last week'], ['30', 'Last month'], ['365', 'Last year']]], by: ['Uploaded by', null]},
+        kind: 'manga', after: $('mviews'), only: () => MF, radio: () => MR,
         options: async () => {
-            await loadIdx();
-            const c = {tags: nul(), char: nul(), artist: nul(), by: nul()}, inc = (k, v) => c[k][v] = (c[k][v] || 0) + 1;
-            for (const p in IDX) { const [tags, artist, , by] = IDX[p]; tags.forEach(t => { const ty = TT.types.find(y => y.id === TT.assign[t]); inc(ty && ty.name === 'Characters' ? 'char' : 'tags', t); }); if (artist) inc('artist', artist); inc('by', by); }
-            return Object.fromEntries(Object.entries(c).map(([k, o]) => [k, Object.entries(o).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))]));
+            await Promise.all([loadIdx(), loadTypes()]);
+            const c = {tags: nul(), artist: nul(), ext: nul(), by: nul()}, inc = (k, v) => c[k][v] = (c[k][v] || 0) + 1;
+            for (const p in IDX) { const [tags, artist, , by, ext] = IDX[p]; inc('ext', ext); tags.forEach(t => inc('tags', t)); if (artist) inc('artist', artist); inc('by', by); }
+            const type = t => (TT.types.find(y => y.id === TT.assign[t]) || {}).name || TT.assign[t] || '';
+            return {tags: Object.entries(c.tags).map(([t, n]) => [t, n, type(t)]), artist: Object.entries(c.artist), ext: Object.entries(c.ext), by: Object.entries(c.by)};
         },
-        changed: () => { if (S.view !== 'lib' || !L.gname) { renderMain(); renderDrawer(); MFB.fade(mgrid); } scrollTo(0, 0); },
+        changed: () => {
+            if (window.HubReveal) HubReveal();   // the new cards rise in like on opening
+            scrollTo(0, 0);
+            if (S.view === 'lib' && L.gname && mfilterOn()) { location.hash = '#b=' + q(L.path); return; }   // picking a filter on a chapter's page goes back to the list
+            renderMain(); renderDrawer();
+        },
     });
     Promise.all([loadIdx(), MFB.ready]).then(() => { if (L.ready) { renderMain(); renderDrawer(); } });
     function renderFiltered() {   // picks under "Only show" list every match below the open folder, however deep

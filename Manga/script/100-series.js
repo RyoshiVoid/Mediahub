@@ -105,7 +105,7 @@
             if (g && L.gal && L.gal[g]) { const s = await getJSON('api/library.php?a=chapter&path=' + q(join(L.path, g))); if (tok !== rTok) return; if (s.kind === 'gallery') { L.gname = g; L.ginfo = s; } }
             sinfoKey = ''; renderMain(); scrollTo(0, 0);
         }
-        r ? await openReader(r, tok) : await Smooth.close(closeReader);
+        r ? await openReader(r, tok) : $('reader').hidden ? closeReader() : await Smooth.close(closeReader);   // the closing animation only when the reader is really open
         if (tok === rTok && !selfNav) store('mlast', location.hash);
     }
     addEventListener('hashchange', e => {

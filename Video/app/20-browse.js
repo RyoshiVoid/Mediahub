@@ -26,7 +26,7 @@ $('#fstat').onclick = e => { const b = e.target.closest('button'); if (!b) retur
 $('#vcant').onclick = () => { S.cant = !S.cant; $('#vcant').classList.toggle('on', S.cant); $('#vcant').setAttribute('aria-pressed', S.cant); scrollTo(0, 0); load(true); };
 $('#vlen').onchange = e => { S.minlen = +e.target.value; scrollTo(0, 0); load(true); };
 $('#vres').onchange = e => { S.minh = +e.target.value; scrollTo(0, 0); load(true); };
-$('#vsort').onchange = e => { S.sort = e.target.value; if (window.Hub) Hub.set({vsort: S.sort}); scrollTo(0, 0); load(true); };   // remembered (Settings > Video shows the same choice)
+$('#vsort').onchange = e => { S.sort = e.target.value; if (window.Hub) Hub.set({vsort: S.sort}); if (window.HubReveal) HubReveal(); scrollTo(0, 0); load(true); };   // remembered (Settings > Video shows the same choice)
 function goHome() {   // clears search + tags and returns to the top of the library
   if (!$('#player').hidden) { closePlayer(); history.replaceState(null, '', location.pathname + location.search); }
   S.q = ''; S.f = {}; S.tags.clear(); S.view = 'all'; S.status = ''; S.cant = false; $('#vcant').classList.remove('on'); paintViews(); $('#q').value = ''; sug.hidden = true; if (typeof FB !== 'undefined') FB.paint(); renderTags(); load(true); scrollTo(0, 0);

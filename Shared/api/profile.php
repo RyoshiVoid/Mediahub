@@ -10,7 +10,7 @@ function pf_uploads($display) {   // videos this person uploaded, without the on
     require_once __DIR__.'/../../Video/lib/db.php'; require_once __DIR__.'/../../Video/lib/hidden.php'; require_once __DIR__.'/../uploaders.php';
     global $db; $um = up_map(); $o = [];
     foreach ($db->query('SELECT v.id,v.path,v.name FROM videos v WHERE '.hidden_sql($db).' ORDER BY v.mtime DESC') as $r)
-        if (up_name($um[$r['path']] ?? null) === $display) { $o[] = ['id' => (int)$r['id'], 'name' => pathinfo($r['name'], PATHINFO_FILENAME)]; if (count($o) >= 200) break; }
+        if (up_name($um[$r['path']] ?? null) === $display) { $o[] = ['id' => (int)$r['id'], 'name' => pathinfo($r['name'], PATHINFO_FILENAME)]; }
     return $o;
 }
 $out = function ($d, $c = 200) { au_json($c, $d); }; $err = function ($m, $c = 400) use ($out) { $out(['error' => $m], $c); };

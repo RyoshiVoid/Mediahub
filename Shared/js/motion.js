@@ -6,6 +6,7 @@
   // Cards are often drawn below the screen, so each one fades in when you can actually see it.
   var seen = new Map(), io = null;   // key -> when it was shown
   function key(c) { var i = c.querySelector('img'); return c.getAttribute('href') || c.getAttribute('data-p') || (i && (i.getAttribute('data-src') || i.getAttribute('src'))) || c.textContent; }
+  window.HubReveal = function () { seen.clear(); };   // call before redrawing a list the person just changed: its cards rise in again
   if (window.IntersectionObserver) io = new IntersectionObserver(function (list) {
     var n = 0;
     list.forEach(function (en) {
@@ -14,11 +15,11 @@
       seen.set(key(c), Date.now());
       var style = R.dataset.mcards || 'rise';
       if (style === 'off') return;
-      var start = {rise: {opacity: 0, translate: '0 16px'}, glide: {opacity: 0, translate: '0 56px'}, fade: {opacity: 0}, grow: {opacity: 0, scale: '.85'}, flip: {opacity: 0, transform: 'perspective(700px) rotateY(70deg)'}}[style];
-      var end = {opacity: 1, translate: '0 0'}; if (style === 'grow') end.scale = '1';
+      var start = {rise: {opacity: 0, translate: '0 34px', scale: '.93'}, glide: {opacity: 0, translate: '0 72px'}, fade: {opacity: 0}, grow: {opacity: 0, scale: '.85'}, flip: {opacity: 0, transform: 'perspective(700px) rotateY(70deg)'}}[style];
+      var end = {opacity: 1, translate: '0 0'}; if (start.scale) end.scale = '1';
       if (style === 'flip') end.transform = 'perspective(700px) rotateY(0deg)';
-      c.animate([start, end], {duration: speed(style === 'glide' ? 300 : 240), delay: speed(Math.min(n++, 10) * (style === 'glide' ? 20 : 18)),
-        easing: style === 'glide' ? 'cubic-bezier(.16,1,.3,1)' : 'ease-out', fill: 'backwards'});
+      c.animate([start, end], {duration: speed(style === 'glide' ? 820 : 700), delay: speed(Math.min(n++, 12) * (style === 'glide' ? 70 : 60)),
+        easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards'});
     });
   }, {rootMargin: '0px 0px -20px 0px'});
   function watch(c) {
@@ -48,7 +49,7 @@
     var i = e.target;
     if (off() || i.tagName !== 'IMG' || !i.closest('#reader,.th,.fth') || shown.has(i.src)) return;
     shown.add(i.src);
-    i.animate([{opacity: 0}, {opacity: 1}], {duration: 250, easing: 'ease-out'});
+    i.animate([{opacity: 0}, {opacity: 1}], {duration: 450, easing: 'ease-out'});
   }, true);
 })();
 

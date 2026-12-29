@@ -1,7 +1,13 @@
-@keyframes sm-in{from{opacity:0;scale:.9}}
-@keyframes sm-out{to{opacity:0;scale:.94}}
-html:not(.nofx):not(.m-still):not([data-mopen=off]):not([data-mopen=up]) body :is(#player,#reader):not([hidden]){animation:sm-in .34s cubic-bezier(.2,.8,.2,1)!important;transform-origin:var(--ox,50%) var(--oy,50%)}
+@keyframes sm-in{from{opacity:0;scale:.84;translate:0 32px}}
+@keyframes sm-out{to{opacity:0;scale:.9;translate:0 28px}}
+html:not(.nofx):not(.m-still):not([data-mopen=off]):not([data-mopen=up]) body :is(#player,#reader):not([hidden]){animation:sm-in .48s cubic-bezier(.22,1,.36,1)!important;transform-origin:var(--ox,50%) var(--oy,50%)}
 html:not([data-mopen=up]) body #player:not([hidden])>.pcol{animation:none!important}
-html.sm-closing::view-transition-old(root){animation:sm-out .26s ease-in both;z-index:2;mix-blend-mode:normal;transform-origin:var(--ox,50%) var(--oy,50%)}
+html.sm-closing::view-transition-old(root){animation:sm-out .32s cubic-bezier(.4,0,.6,1) both;z-index:2;mix-blend-mode:normal;transform-origin:var(--ox,50%) var(--oy,50%)}
 html.sm-closing::view-transition-new(root){animation:none;mix-blend-mode:normal}
 @media (prefers-reduced-motion:reduce){body :is(#player,#reader){animation:none!important}}
+/* Cards: the picture eases closer under the mouse. */
+@media (hover:hover){
+  html:not(.nofx):not(.m-still) :is(#grid,#mgrid) .card .th img{transition:scale .5s cubic-bezier(.22,1,.36,1)}
+  html:not(.nofx):not(.m-still) :is(#grid,#mgrid) .card:hover .th img{scale:1.07}
+}
+@media (prefers-reduced-motion:reduce){:is(#grid,#mgrid){transition:none!important;translate:none!important}:is(#grid,#mgrid) .card .th img{transition:none!important;scale:none!important}}

@@ -345,12 +345,13 @@ if ($a === 'hidden') {
     echo json_encode(['hidden' => hidden_tags()], JSON_UNESCAPED_UNICODE); exit;
 }
 if ($a === 'filteropts') {   // everything the filter panel offers. Hidden tags stay listed so they can be unticked.
-    $o = ['tags' => [], 'cat' => [], 'char' => [], 'artist' => [], 'by' => [], 'ext' => []];
-    foreach ($db->query("SELECT t.tag, COUNT(DISTINCT t.video_id) c, MIN(".kind_sql().") k FROM tags t JOIN videos v ON v.id=t.video_id LEFT JOIN tagkind tk ON tk.tag=t.tag GROUP BY t.tag ORDER BY c DESC, t.tag LIMIT 2000") as $r)
-        $o[(int)$r['k'] === 1 ? 'cat' : ((int)$r['k'] === 2 ? 'char' : 'tags')][] = [$r['tag'], (int)$r['c']];
+    $o = ['tags' => [], 'artist' => [], 'by' => [], 'ext' => []];
+    $names = array_column(vtypes(), 'name', 'id');   // franchise, category ... are tag types; folder levels give the built-in category / character kinds
+    foreach ($db->query("SELECT t.tag, COUNT(DISTINCT t.video_id) c, MIN(".kind_sql().") k, MIN(tk.kind) tk FROM tags t JOIN videos v ON v.id=t.video_id LEFT JOIN tagkind tk ON tk.tag=t.tag GROUP BY t.tag ORDER BY c DESC, t.tag LIMIT 2000") as $r)
+        $o['tags'][] = [(string)$r['tag'], (int)$r['c'], (string)($names[(string)$r['tk']] ?? ([1 => 'cat', 2 => 'char'][(int)$r['k']] ?? ''))];
     foreach (vart_counts($db) as $n => $c) $o['artist'][] = [(string)$n, $c];
     $um = up_map(); $by = []; $ext = [];
-    foreach ($db->query('SELECT path FROM videos') as $r) { $u = $um[$r['path']] ?? up_owner(); $by[$u] = ($by[$u] ?? 0) + 1; $e = strtolower(pathinfo($r['path'], PATHINFO_EXTENSION)); $ext[$e] = ($ext[$e] ?? 0) + 1; }
+    foreach ($db->query('SELECT path FROM videos') as $r) { $u = up_name($um[$r['path']] ?? null); $by[$u] = ($by[$u] ?? 0) + 1; $e = strtolower(pathinfo($r['path'], PATHINFO_EXTENSION)); $ext[$e] = ($ext[$e] ?? 0) + 1; }
     arsort($by); arsort($ext);
     foreach ($by as $n => $c) $o['by'][] = [(string)$n, $c];
     foreach ($ext as $n => $c) $o['ext'][] = [(string)$n, $c];
@@ -823,8 +824,8 @@ $days = max(0, (int)($_GET['days'] ?? 0)); if ($days) $w[] = 'v.mtime>='.(time()
 $ext = (string)($_GET['ext'] ?? ''); if (preg_match('/^[a-z0-9]{1,5}$/', $ext)) $w[] = "v.path LIKE '%.$ext'";
 if (($by = (string)($_GET['by'] ?? '')) !== '') {
     $um = up_map();
-    if ($by === up_owner()) { $others = array_keys(array_filter($um, fn($u) => $u !== $by)); if ($others) { $w[] = 'v.path NOT IN(SELECT value FROM json_each(?))'; $p[] = json_encode($others, JSON_UNESCAPED_UNICODE); } }
-    else { $w[] = 'v.path IN(SELECT value FROM json_each(?))'; $p[] = json_encode(array_keys(array_filter($um, fn($u) => $u === $by)), JSON_UNESCAPED_UNICODE); }
+    if ($by === up_owner()) { $others = array_keys(array_filter($um, fn($u) => up_name($u) !== $by)); if ($others) { $w[] = 'v.path NOT IN(SELECT value FROM json_each(?))'; $p[] = json_encode($others, JSON_UNESCAPED_UNICODE); } }
+    else { $w[] = 'v.path IN(SELECT value FROM json_each(?))'; $p[] = json_encode(array_keys(array_filter($um, fn($u) => up_name($u) === $by)), JSON_UNESCAPED_UNICODE); }
 }
 $hid = hidden_sql($db); if ($hid !== '1') $w[] = $hid;
 $SORTS = ['long' => 'v.dur DESC, v.id', 'short' => '(v.dur IS NULL OR v.dur<=0), v.dur, v.id', 'res' => 'v.h DESC, v.id', 'name' => 'v.name COLLATE NOCASE, v.id', 'name-desc' => 'v.name COLLATE NOCASE DESC, v.id', 'new' => 'v.id DESC', 'old' => 'v.id', 'size' => 'v.size DESC, v.id', 'folder' => 'v.sk'];

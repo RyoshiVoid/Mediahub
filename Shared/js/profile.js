@@ -19,8 +19,33 @@
   function ago(ts) { var d = Math.max(0, Date.now() / 1000 - ts); if (d < 3600) return Math.max(1, Math.floor(d / 60)) + ' min ago'; if (d < 86400) return Math.floor(d / 3600) + ' h ago'; return date(ts); }
   var uid = new URLSearchParams(location.search).get('u') || '';
   var st = document.createElement('style');
-  st.textContent = '.pf-ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;animation:pfin .35s ease-out}.pf-ups a{color:inherit;text-decoration:none;min-width:0;transition:translate .2s}.pf-ups a:hover{translate:0 -3px}.pf-ups img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}.pf-ups span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85em}@keyframes pfin{from{opacity:0;translate:0 10px}}@media (prefers-reduced-motion:reduce){.pf-ups,.pf-ups a{animation:none;transition:none}}';
+  st.textContent = '.pf-ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:max-content;align-content:start;gap:10px;max-height:320px;overflow-y:auto;overflow-x:hidden;padding:4px;scroll-behavior:smooth;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.pf-ups a{color:inherit;text-decoration:none;min-width:0;transition:translate .2s}.pf-ups a:hover{translate:0 -3px}.pf-ups img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}.pf-ups span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85em}@media (prefers-reduced-motion:reduce){.pf-ups{scroll-behavior:auto}.pf-ups a{transition:none}}';
   document.head.appendChild(st);
+  function uploadBox(ups) {   // two rows are on screen; more cards are made as you scroll, and each rises in when it comes into view
+    var box = h('div', {class: 'pf-ups', tabindex: '0', role: 'region', 'aria-label': 'Uploaded videos'}), made = 0, R = document.documentElement;
+    var still = !window.IntersectionObserver || !box.animate || R.classList.contains('nofx') || R.classList.contains('m-still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var io = window.IntersectionObserver && new IntersectionObserver(function (list) {
+      var n = 0;
+      list.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var c = en.target; io.unobserve(c); c.style.opacity = '';
+        if (!still) c.animate([{opacity: 0, translate: '0 34px', scale: '.92'}, {opacity: 1, translate: '0 0', scale: '1'}], {duration: 700, delay: Math.min(n++, 12) * 60, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards'});
+        if (+c.dataset.i >= made - 8 && made < ups.length) more();
+      });
+    }, {root: box});
+    function more() {
+      ups.slice(made, made + 40).forEach(function (v) {
+        var c = h('a', {href: 'Video/#v' + v.id, 'data-i': String(made++)}, [h('img', {loading: 'lazy', alt: '', src: 'Video/thumb.php?id=' + v.id}), h('span', {}, v.name)]);
+        box.appendChild(c);
+        if (io) { if (!still) c.style.opacity = '0'; io.observe(c); }
+      });
+    }
+    more(); if (!io) while (made < ups.length) more();
+    if (window.ResizeObserver) new ResizeObserver(function () {   // exactly two rows, whatever the card width is
+      var c = box.firstElementChild; if (c && c.offsetHeight) box.style.maxHeight = (c.offsetHeight * 2 + 18) + 'px';   // 10 gap + 4 + 4 padding
+    }).observe(box.firstElementChild);
+    return box;
+  }
   function load() {
     Promise.all([get('?u=' + encodeURIComponent(uid)), get('?a=people')]).then(function (r) {
       var d = r[0], pe = r[1];
@@ -67,9 +92,9 @@
     } else if (p.bio) { main.appendChild(h('h3', {}, 'About')); main.appendChild(h('p', {class: 'pf-bio'}, p.bio)); }
     main.appendChild(msg);
     var ups = p.uploads || [];
-    main.appendChild(h('h3', {}, 'Uploaded videos' + (ups.length ? ' (' + ups.length + (ups.length >= 200 ? '+' : '') + ')' : '')));
+    main.appendChild(h('h3', {}, 'Uploaded videos' + (ups.length ? ' (' + ups.length.toLocaleString() + ')' : '')));
     if (!ups.length) main.appendChild(h('p', {class: 'pf-sub'}, 'Nothing yet.'));
-    else main.appendChild(h('div', {class: 'pf-ups'}, ups.map(function (v) { return h('a', {href: 'Video/#v' + v.id}, [h('img', {loading: 'lazy', alt: '', src: 'Video/thumb.php?id=' + v.id}), h('span', {}, v.name)]); })));
+    else main.appendChild(uploadBox(ups));
     main.appendChild(h('h3', {}, 'Recent comments'));
     if (!p.recent.length) main.appendChild(h('p', {class: 'pf-sub'}, 'Nothing yet.'));
     p.recent.forEach(function (c) {

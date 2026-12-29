@@ -63,7 +63,7 @@
     }
     function renderMain() {
         paintViews();
-        if (S.view === 'lib' && mfilterOn()) { $('crumbs').hidden = false; renderFiltered(); return; }
+        if (S.view === 'lib' && mfilterOn() && !L.gname) { $('crumbs').hidden = false; renderFiltered(); return; }
         if (S.view === 'lib' && L.gname && L.ginfo) {   // a chapter's card lies over the library, which stays drawn behind it
             applyFilter(); mainLazy.set(view.map(n => ({n, p: join(L.path, n), vs: L.vs && L.vs[n]})), emptyMsg());
             const tot = L.ginfo.pages, cap = L.pgAll ? tot : Math.min(tot, 10);
@@ -84,7 +84,7 @@
         if (S.view !== 'lib') await loadState();
         renderMain(); scrollTo(0, 0);
     };
-    $('msort').onchange = e => { S.sort = e.target.value; if (window.Hub) Hub.set({msort: S.sort}); renderMain(); scrollTo(0, 0); };
+    $('msort').onchange = e => { S.sort = e.target.value; if (window.Hub) Hub.set({msort: S.sort}); if (window.HubReveal) HubReveal(); renderMain(); scrollTo(0, 0); };
     mgrid.addEventListener('click', e => { if (e.target.closest('[data-clear]')) { e.preventDefault(); e.stopPropagation(); S.q = ''; S.tags.clear(); S.status = ''; $('msearch').value = ''; renderMain(); } });
     $('mfstat').onclick = e => { const b = e.target.closest('button'); if (b) { S.status = b.dataset.s; renderMain(); } };
     function renderDrawer() { const t = fold($('chapterSearch').value.trim()); drawLazy.set(t ? L.dirs.filter(n => fold(n).includes(t)) : L.dirs); }

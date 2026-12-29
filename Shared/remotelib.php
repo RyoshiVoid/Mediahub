@@ -4,6 +4,7 @@
 //   off  = nobody          auto = only visitors outside your own network (default)          all = everybody, also you
 // A device can override "off/auto" with the cookie hub_ds=1 (always saver) / hub_ds=0 (always full quality). "all" cannot be overridden.
 require_once __DIR__.'/authlib.php';
+require_once __DIR__.'/imglib.php';
 const RM_PROFILES = ['balanced' => [1100, 62], 'saver' => [900, 50], 'ultra' => [700, 38]];   // [max width px, quality]  (double-page spreads get 1.6x the width)
 
 function rm_file() { return au_dir().'/remote.json'; }   // server-wide: the space the small copies may use ("cache"), and the defaults before somebody chose
@@ -43,7 +44,7 @@ function rm_active() {
     if ($c['mode'] === 'off' || $ck === '0') return false;
     return !au_is_lan(rm_client_ip());
 }
-function rm_status() { $c = rm_get(); $w = rm_wq(); return $c + ['active' => rm_active(), 'lan' => au_is_lan(rm_client_ip()), 'ip' => rm_client_ip(), 'webp' => function_exists('imagewebp'), 'gd' => function_exists('imagecreatefromstring'), 'wq' => $w, 'profiles' => RM_PROFILES]; }
+function rm_status() { $c = rm_get(); $w = rm_wq(); $cb = img_cwebp_bin() !== ''; return $c + ['active' => rm_active(), 'lan' => au_is_lan(rm_client_ip()), 'ip' => rm_client_ip(), 'webp' => $cb || function_exists('imagewebp'), 'gd' => function_exists('imagecreatefromstring'), 'cwebp' => $cb, 'wq' => $w, 'profiles' => RM_PROFILES]; }
 
 function rm_dir() { $d = au_dir().'/mvar'; if (!is_dir($d)) @mkdir($d, 0777, true); return $d; }
 function rm_files() {   // the small copies (scandir: GLOB_BRACE does not exist on every system)
@@ -69,26 +70,16 @@ function rm_prune() {   // oldest first, until the cache is under the limit
 }
 function rm_find($base) { foreach (['webp', 'jpg'] as $e) { $f = "$base.$e"; if (is_file($f) && filesize($f) > 0) return $f; } return null; }
 
-/* cwebp (from the WebP tools, libwebp) does decode + resize + lossy WebP encode in one C pass, about twice as fast as GD in PHP.
-   Used when it is installed; otherwise the GD code in rm_variant() does the same job. Set MEDIAHUB_CWEBP to a path to choose one,
-   or to "0" (or an invalid path) to turn this fast path off. */
-function rm_cwebp_bin() {
-    $env = getenv('MEDIAHUB_CWEBP');
-    if ($env !== false) { $env = trim($env); return ($env !== '' && $env !== '0' && is_file($env) && is_executable($env)) ? $env : ''; }
-    $win = DIRECTORY_SEPARATOR === '\\';
-    $names = $win ? ['cwebp.exe', 'cwebp.bat', 'cwebp.cmd'] : ['cwebp'];
-    $dirs = array_merge(explode(PATH_SEPARATOR, (string)getenv('PATH')), $win ? [] : ['/usr/bin', '/usr/local/bin', '/opt/homebrew/bin', '/opt/local/bin']);
-    foreach (array_filter($dirs) as $d) foreach ($names as $n) { $f = rtrim($d, '/\\').DIRECTORY_SEPARATOR.$n; if (is_file($f) && is_executable($f)) return $f; }
-    return '';
-}
+function rm_cwebp_bin() { return img_cwebp_bin(); }   // kept for callers/tests; cwebp detection lives in Shared/imglib.php
 
-/* Returns the path of the small copy (made now if needed), or null = "send the original instead" (gif, tiny, unreadable, no GD, copy not smaller).
+/* Returns the path of the small copy (made now if needed), or null = "send the original instead" (gif, tiny, unreadable, no image tool, copy not smaller).
    $key identifies the source picture + its version; $load() returns the original bytes (only called when the copy does not exist yet). */
 function rm_variant($key, $load, $o = []) {   // $o: w, q (default = the chosen profile), min (originals smaller than this many bytes are left alone), spread (double pages get a wider copy)
     [$tw, $q] = rm_wq(); $tw = (int)($o['w'] ?? $tw); $q = (int)($o['q'] ?? $q); $min = (int)($o['min'] ?? 120000); $spread = $o['spread'] ?? true;
     $base = rm_dir().'/'.md5($key.'|'.$tw.'|'.$q);
     if ($f = rm_find($base)) return $f;
-    if (is_file("$base.skip") || !function_exists('imagecreatefromstring')) return null;
+    $cb = rm_cwebp_bin(); $gd = function_exists('imagecreatefromstring');
+    if (is_file("$base.skip") || ($cb === '' && !$gd)) return null;
     $slot = @fopen(rm_dir().'/.slot'.(crc32($key) & 1), 'c'); if ($slot) flock($slot, LOCK_EX);   // at most 2 conversions at once: a few friends opening a chapter must not freeze your PC
     $res = null;
     try {
@@ -101,20 +92,17 @@ function rm_variant($key, $load, $o = []) {   // $o: w, q (default = the chosen 
         if ($sw <= $w && $osz < $min) { @touch("$base.skip"); return null; }   // already small
         @ini_set('memory_limit', '768M'); @set_time_limit(60);
         $nh = $sw > $w ? max(1, (int)round($sh * $w / $sw)) : $sh;
-        $webp = function_exists('imagewebp') && $nh <= 16000;   // WebP cannot be taller than 16383 px (long webtoon strips fall back to JPEG)
-        $ext = $webp ? 'webp' : 'jpg'; $tmp = "$base.".getmypid().'.tmp';
-        $ok = false;
-        if ($webp && function_exists('exec') && in_array($type, [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
-            $cb = rm_cwebp_bin(); $src = "$base.".getmypid().'.src';
-            if ($cb !== '' && @file_put_contents($src, $data) === strlen($data)) {
-                $cmd = escapeshellarg($cb).' -quiet -mt -q '.$q.' -m 4'.($sw > $w ? ' -resize '.$w.' 0' : '').' '.escapeshellarg($src).' -o '.escapeshellarg($tmp).(DIRECTORY_SEPARATOR === '\\' ? ' 2>NUL' : ' 2>/dev/null');
-                $out = []; $rc = 1; @exec($cmd, $out, $rc);
-                $ok = $rc === 0 && is_file($tmp) && filesize($tmp) > 0;
-            }
+        $webpLimit = $nh <= 16000;   // WebP cannot be taller than 16383 px (long webtoon strips fall back to JPEG)
+        $tmp = "$base.".getmypid().'.tmp'; $ok = false; $ext = '';
+        if ($webpLimit && img_cwebp_type($type) && function_exists('exec') && $cb !== '') {   // native cwebp first; no GD needed
+            $src = "$base.".getmypid().'.src';
+            if (@file_put_contents($src, $data) === strlen($data) && img_cwebp_run($src, $tmp, $q, null, $sw > $w ? [$w, 0] : null)) { $ok = true; $ext = 'webp'; }
             @unlink($src);
-            if (!$ok) @unlink($tmp);   // cwebp could not do it: the GD code below takes over
+            if (!$ok) @unlink($tmp);
         }
-        if (!$ok) {
+        if (!$ok && $gd) {   // GD fallback (or long strips / formats cwebp does not read)
+            $webp = function_exists('imagewebp') && $webpLimit;
+            $ext = $webp ? 'webp' : 'jpg';
             $im = @imagecreatefromstring($data); if (!$im) { unset($data); return null; }
             if (!imageistruecolor($im)) imagepalettetotruecolor($im);
             if ($sw > $w) {   // imagecopyresampled (imagescale() fails with some GD builds, even on XAMPP)
@@ -127,7 +115,7 @@ function rm_variant($key, $load, $o = []) {   // $o: w, q (default = the chosen 
             imagedestroy($im);
         }
         unset($data);
-        if (!$ok || !is_file($tmp) || filesize($tmp) === 0) { @unlink($tmp); return null; }
+        if (!$ok || $ext === '' || !is_file($tmp) || filesize($tmp) === 0) { @unlink($tmp); return null; }
         if (filesize($tmp) >= $osz * 0.95) { @unlink($tmp); @touch("$base.skip"); return null; }   // not worth it
         $osz2 = filesize($tmp); if (!@rename($tmp, "$base.$ext")) { @copy($tmp, "$base.$ext"); @unlink($tmp); }
         rm_stat_add($osz, $osz2);

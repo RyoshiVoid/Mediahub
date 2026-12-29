@@ -5,5 +5,5 @@ require_once __DIR__.'/../authlib.php'; au_gate_plain();
 require_once __DIR__.'/../sociallib.php';
 $f = acct_on() ? soc_avatar_file((int)($_GET['u'] ?? 0)) : '';
 if ($f === '' || !is_file($f)) { http_response_code(404); exit; }
-header('Content-Type: image/jpeg'); header('Content-Length: '.filesize($f)); header('Cache-Control: private, max-age=2592000, immutable'); header('X-Content-Type-Options: nosniff');
+header('Content-Type: '.soc_avatar_mime($f)); header('Content-Length: '.filesize($f)); header('Cache-Control: private, max-age=2592000, immutable'); header('X-Content-Type-Options: nosniff');
 readfile($f);

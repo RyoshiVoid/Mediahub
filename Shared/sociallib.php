@@ -1,7 +1,8 @@
 <?php
-// COMMENTS + PROFILES (needs accounts: a comment belongs to an account). storage/social.db, avatars in storage/avatars/<account id>.jpg
+// COMMENTS + PROFILES (needs accounts: a comment belongs to an account). storage/social.db, avatars in storage/avatars/<account id>.webp (older ones may be .jpg)
 // Threads:  video:<video id>   mseries:<manga series node id>   mchapter:<manga chapter node id>    (ids, not paths: they survive renames and moves)
 require_once __DIR__.'/acctlib.php';
+require_once __DIR__.'/imglib.php';
 
 require_once __DIR__.'/dbdir.php';
 function soc_db() {
@@ -37,18 +38,39 @@ function soc_user_map($ids) {   // id => [display, role, name, avatar version]
     return $o;
 }
 function soc_avatar_dir() { return db_path('avatars', sess_root()); }
-function soc_avatar_file($uid) { return soc_avatar_dir().'/'.(int)$uid.'.jpg'; }
-function soc_can_avatar() { return function_exists('imagecreatefromstring') && function_exists('imagejpeg'); }
-function soc_save_avatar($tmp, $uid) {   // any picture -> 192x192 square JPEG. '' = ok, else the reason
-    if (!soc_can_avatar()) return 'This server has no image library (PHP GD), so pictures cannot be used';
+function soc_avatar_base($uid) { return soc_avatar_dir().'/'.(int)$uid; }
+function soc_avatar_file($uid) {   // existing picture: new WebP first, then older JPEG; returns the .jpg path when there is none yet (callers check is_file)
+    $b = soc_avatar_base($uid); foreach (['webp', 'jpg'] as $e) { $f = "$b.$e"; if (is_file($f)) return $f; } return "$b.jpg";
+}
+function soc_avatar_mime($f) { return strtolower(pathinfo($f, PATHINFO_EXTENSION)) === 'webp' ? 'image/webp' : 'image/jpeg'; }
+function soc_can_avatar() { return (img_cwebp_bin() !== '' && function_exists('exec')) || (function_exists('imagecreatefromstring') && function_exists('imagejpeg')); }
+function soc_save_avatar($tmp, $uid) {   // any picture -> 192x192 square (WebP via cwebp, else JPEG via GD). '' = ok, else the reason
     $info = @getimagesize($tmp); if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_WEBP], true)) return 'Use a JPG, PNG, GIF or WEBP picture';
     if ($info[0] * $info[1] > 40000000) return 'That picture is too big';
+    $cb = img_cwebp_bin(); $canCw = $cb !== '' && function_exists('exec');
+    $gd = function_exists('imagecreatefromstring') && function_exists('imagejpeg'); $typeOk = img_cwebp_type($info[2]);
+    if (!$gd && !$canCw) return 'This server has no image tools (cwebp or PHP GD), so pictures cannot be used';
+    if (!$gd && !$typeOk) return 'Use a JPG, PNG or WEBP picture';
+    $w = $info[0]; $h = $info[1]; $s = min($w, $h); $sx = (int)(($w - $s) / 2); $sy = (int)(($h - $s) / 2);
+    @mkdir(soc_avatar_dir(), 0777, true); $base = soc_avatar_base($uid);
+    if ($typeOk && $canCw) {   // 1. native cwebp, output WebP
+        $f = $base.'.webp'; $t = $f.'.'.getmypid().'.tmp';
+        if (img_cwebp_run($tmp, $t, 85, [$sx, $sy, $s, $s], [192, 192])) {
+            if (@rename($t, $f) || (@copy($t, $f) && @unlink($t))) {
+                @unlink($base.'.jpg');
+                soc_db()->prepare('INSERT INTO profiles(uid,avatar) VALUES(?,1) ON CONFLICT(uid) DO UPDATE SET avatar=avatar+1')->execute([$uid]); return '';
+            }
+        }
+        @unlink($t);
+    }
+    if (!$gd) return 'Could not save the picture (is storage/ writable?)';
     $im = @imagecreatefromstring((string)file_get_contents($tmp)); if (!$im) return 'That picture could not be read';
-    $w = imagesx($im); $h = imagesy($im); $s = min($w, $h); $out = imagecreatetruecolor(192, 192);
-    imagecopyresampled($out, $im, 0, 0, (int)(($w - $s) / 2), (int)(($h - $s) / 2), 192, 192, $s, $s);
-    @mkdir(soc_avatar_dir(), 0777, true); $f = soc_avatar_file($uid); $t = $f.'.'.getmypid().'.tmp';
+    $out = imagecreatetruecolor(192, 192);
+    imagecopyresampled($out, $im, 0, 0, $sx, $sy, 192, 192, $s, $s);
+    $f = $base.'.jpg'; $t = $f.'.'.getmypid().'.tmp';
     $ok = imagejpeg($out, $t, 85) && (@rename($t, $f) || (@copy($t, $f) && @unlink($t)));
-    if (!$ok) return 'Could not save the picture (is storage/ writable?)';
+    if (!$ok) { @unlink($t); return 'Could not save the picture (is storage/ writable?)'; }
+    @unlink($base.'.webp');
     soc_db()->prepare('INSERT INTO profiles(uid,avatar) VALUES(?,1) ON CONFLICT(uid) DO UPDATE SET avatar=avatar+1')->execute([$uid]); return '';
 }
 function soc_stats($u) {   // numbers about one account (its own favourites are read from its own session files)

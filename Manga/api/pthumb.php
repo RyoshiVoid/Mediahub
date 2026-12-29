@@ -11,15 +11,18 @@ if (is_file($dir)) { $z = zipImages($dir); if (isset($z[$i])) $src = 'ZIP|'.$dir
 else { $n = 0; foreach (natList($dir) as $f) if (is_file("$dir/$f") && in_array(strtolower(pathinfo($f, PATHINFO_EXTENSION)), array_merge(IMG, ['pdf']), true)) { if ($n++ === $i) { if (strtolower(pathinfo($f, PATHINFO_EXTENSION)) !== 'pdf') $src = "$dir/$f"; break; } } }
 if (!$src) pt_none();
 $cd = sroot().'/mthumbs/p'; @mkdir($cd, 0777, true); $out = $cd.'/'.md5($rel.'|'.(int)@filemtime($dir)).'_'.$i.'.jpg';
-if (!is_file($out)) {
+$file = mthumb_find($out);
+if ($file === null) {
     $slot = mthumb_slot(sroot().'/mthumbs'); $orig = null;   // same bounded pool as cover.php, so covers + page thumbs never decode more than mthumb_jobs() pictures together
     if ($slot) {
         try {
-            if (!is_file($out) && !makeThumb($src, $out, 200)) $orig = $src;   // GD missing / format unsupported: send the original
+            if (mthumb_find($out) === null && !makeThumb($src, $out, 200)) $orig = $src;   // no cwebp/GD / format unsupported: send the original
         } finally { mthumb_unlock($slot); }
-    } elseif (!is_file($out)) {
+    } elseif (mthumb_find($out) === null) {
         $orig = $src;
     }
     if ($orig !== null) mthumb_orig($orig);
+    $file = mthumb_find($out);
 }
-header('Content-Type: image/jpeg'); header('Cache-Control: public,max-age=86400'); readfile($out);
+if ($file === null) pt_none();
+header('Content-Type: '.mthumb_mime($file)); header('Cache-Control: public,max-age=86400'); readfile($file);

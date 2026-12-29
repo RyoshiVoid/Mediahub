@@ -38,7 +38,7 @@ function msort_remap_many(array $pairs) {   // old path => new path, for MANY mo
         if (!empty($d['favs']) && is_array($d['favs'])) { $nf = []; foreach ($d['favs'] as $p => $v) $nf[$mv($p)] = $v; $d['favs'] = $nf; }
         if (!empty($d['recent']) && is_array($d['recent'])) $d['recent'] = array_map($mv, $d['recent']);
         if ($d !== $c) matomic($f, json_encode($d, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)); }
-    $cd = sroot().'/mthumbs/'; foreach ($pairs as $old => $new) if (is_file($cd.md5($old).'.jpg')) @rename($cd.md5($old).'.jpg', $cd.md5($new).'.jpg');
+    $cd = sroot().'/mthumbs/'; foreach ($pairs as $old => $new) foreach (['.jpg', '.webp'] as $e) if (is_file($cd.md5($old).$e)) @rename($cd.md5($old).$e, $cd.md5($new).$e);
     $db = mdb(); $db->beginTransaction();
     try {   // the folder itself, and everything below it (a range on the unique path index: "old/" .. "old0"), no LIKE scan per move
         $ex = $db->prepare('UPDATE nodes SET path = ? WHERE path = ?'); $ch = $db->prepare('UPDATE nodes SET path = ? || substr(path, ?) WHERE path >= ? AND path < ?');

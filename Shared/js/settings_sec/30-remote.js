@@ -22,7 +22,7 @@
       var kv = el('div', {class: 'kv'}); function kvr(a, b) { kv.appendChild(el('div', {}, a)); kv.appendChild(el('div', {}, b)); }
       kvr('This device now', (rem.active ? 'Smaller files: ON' : 'Original files: data saver OFF') + ' (' + why() + ')');
       kvr('The server sees you as', rem.ip + (rem.lan ? ' - inside your own network' : ' - outside your own network'));
-      kvr('Picture tools on the server', !rem.gd ? 'GD is missing: the data saver cannot work (turn on the gd extension in php.ini)' : rem.webp ? 'GD with WebP: ready' : 'GD without WebP: pictures are saved as JPEG instead (a bit larger)');
+      kvr('Picture tools on the server', rem.cwebp ? 'cwebp (WebP tools): ready' : rem.gd ? (rem.webp ? 'GD with WebP: ready' : 'GD without WebP: pictures are saved as JPEG instead (a bit larger)') : 'cwebp and GD are missing: the data saver cannot work (install cwebp or enable gd in php.ini)');
       kvr('Manga pages are made', rem.wq[0] + ' px wide, quality ' + rem.wq[1] + (rem.thumbs ? ', plus small covers and video thumbnails' : ', covers and video thumbnails stay as they are'));
       box.appendChild(kv);
       box.appendChild(row('Who gets the smaller files', 'Automatic = only people outside your own network (your friends), so you keep the original quality. Behind a Cloudflare tunnel or a local proxy the visitor address is read from CF-Connecting-IP / X-Forwarded-For.',
@@ -48,4 +48,3 @@
     stat();
     return [box, el('p', {class: 'note', html: 'Only pictures are converted. Videos are not (a normal video needs far more than 50-100 KB/s); for video use the <b>Loading</b> section below.'})];
   }});
-

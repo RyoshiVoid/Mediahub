@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/authlib.php'; au_gate_json(); require_once __DIR__.'/sessions.php';
+require_once __DIR__.'/imglib.php';
 // Read-only status for the hub + settings page (JSON). Cheap by default; ?full=1 also measures folder sizes and tests ffmpeg.
 // POST a=markers  deletes only the "failed" marker files (thumbs/*.fail, mthumbs/*.none) so those covers/thumbnails are tried again.
 error_reporting(0); ini_set('display_errors', '0');
@@ -14,8 +15,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['a'] ?? '') === 'ma
 
 $out = ['php' => PHP_VERSION, 'os' => PHP_OS_FAMILY, 'time' => time(), 'full' => $full];
 $mods = function_exists('apache_get_modules') ? apache_get_modules() : null;   // speed: is PHP's code cache on, does Apache compress and cache?
-$out['perf'] = ['opcache' => function_exists('opcache_get_status') ? (bool)(@opcache_get_status(false)['opcache_enabled'] ?? false) : false, 'server' => (string)($_SERVER['SERVER_SOFTWARE'] ?? ''), 'deflate' => $mods === null ? null : in_array('mod_deflate', $mods, true), 'expires' => $mods === null ? null : in_array('mod_expires', $mods, true), 'webp' => function_exists('imagewebp')];
-$out['ext'] = ['sqlite' => pdo_sqlite_ready(), 'gd' => function_exists('imagecreatetruecolor'), 'zip' => class_exists('ZipArchive'), 'mbstring' => extension_loaded('mbstring')];
+$cb = img_cwebp_bin() !== '';
+$out['perf'] = ['opcache' => function_exists('opcache_get_status') ? (bool)(@opcache_get_status(false)['opcache_enabled'] ?? false) : false, 'server' => (string)($_SERVER['SERVER_SOFTWARE'] ?? ''), 'deflate' => $mods === null ? null : in_array('mod_deflate', $mods, true), 'expires' => $mods === null ? null : in_array('mod_expires', $mods, true), 'webp' => $cb || function_exists('imagewebp')];
+$out['ext'] = ['sqlite' => pdo_sqlite_ready(), 'gd' => function_exists('imagecreatetruecolor'), 'cwebp' => $cb, 'zip' => class_exists('ZipArchive'), 'mbstring' => extension_loaded('mbstring')];
 
 // ffmpeg (path comes from Video/config.php). Cheap mode only checks that a full path exists; null = "not known"
 $cfg = @include $root.'/Video/config.php'; $ff = is_array($cfg) && !empty($cfg['ffmpeg']) ? $cfg['ffmpeg'] : 'ffmpeg';

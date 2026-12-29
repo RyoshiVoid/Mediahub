@@ -22,7 +22,7 @@ if ($new !== $old) {
     $done = false;
     for ($i = 0; $i < 12 && !$done; $i++) { $done = @rename($dir, dirname($dir).DIRECTORY_SEPARATOR.$name); if (!$done) { clearstatcache(); usleep(300000); } }
     if (!$done) $fail('Windows says the folder is still in use. Close the reader or any open pictures from it and try again.');
-    $cd = sroot().'/mthumbs/'; if (is_file($cd.md5($old).'.jpg')) rename($cd.md5($old).'.jpg', $cd.md5($new).'.jpg');
+    $cd = sroot().'/mthumbs/'; foreach (['.jpg', '.webp'] as $e) if (is_file($cd.md5($old).$e)) @rename($cd.md5($old).$e, $cd.md5($new).$e);
 }
 $m = mtags_load(); $m2 = [];
 foreach ($m as $p => $t) $m2[($p === $old || strpos($p, "$old/") === 0) ? $new.substr($p, strlen($old)) : $p] = $t;   // tags follow the rename

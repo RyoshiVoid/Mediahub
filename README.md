@@ -17,11 +17,11 @@ Mediahub is a self-hosted **Video + Manga library** that runs on your own comput
 
 - **PHP 8.0 or newer**, 64-bit. The repository uses functions introduced in PHP 8.0.
   - Required: `pdo_sqlite` / SQLite support and `mbstring`.
-  - Recommended: `gd` (manga thumbnails; without it the original image is served), `zip` (CBZ/ZIP manga), `openssl`, `curl`, `fileinfo` and OPcache.
+  - Optional: `gd` (fallback for image thumbnails, account avatars and data-saver copies when cwebp is not installed; without either, manga covers use the original pictures and avatar uploads are refused), `zip` (CBZ/ZIP manga) and OPcache (recommended for speed).
 - **ffmpeg + ffprobe** for video thumbnails, probing metadata, previews and conversions. They are optional if you only want basic playback, but videos without them have less metadata/thumbnail support.
-- Optional: **cwebp** (from the WebP tools) makes the data-saver manga copies about twice as fast; without it PHP GD does the same work.
+- Recommended: **cwebp** (from the WebP tools, package `webp`) makes data-saver manga copies, cover/page thumbnails and account avatars about twice as fast as GD and outputs WebP. `run.sh` and `start.bat` check for a working `cwebp` in `bin/` and on `PATH` first; if none is found they offer to download the official libwebp build into `bin/` (Linux x86-64/aarch64 and Windows x64). Without it PHP GD does the same work (JPEG for thumbnails/avatars) and stays enabled in the bundled PHP as the fallback. Set `MEDIAHUB_CWEBP` to a path to choose a specific cwebp binary, or `0` to turn it off (the launchers then do not download one).
 - A modern browser.
-- For the included Linux launcher: `curl`, `tar` and `xz` on first run if it needs to download the bundled PHP/ffmpeg (Linux x86-64 only).
+- For the included Linux launcher: `curl`, `tar` and `xz` on first run if it needs to download the bundled PHP/ffmpeg (Linux x86-64 only), and `curl`, `tar` + `gzip` for cwebp on Linux x86-64/aarch64.
 
 ## Run it
 
@@ -29,15 +29,16 @@ Mediahub is a self-hosted **Video + Manga library** that runs on your own comput
 
 ```sh
 chmod +x run.sh
-./run.sh            # http://localhost:8080
-./run.sh 9000       # another port
+./run.sh            # asks for a port (default 8080), then whether to ask every run or remember it
+./run.sh 9000       # port 9000 without asking
+./run.sh --change-port   # ask again and update the remembered port
 ```
 
-On Linux x86-64, `run.sh` downloads PHP 8.3 and ffmpeg into `bin/` once (later starts use the local copies). Elsewhere it uses your system `php`, `ffmpeg` and `ffprobe`. The server listens on all interfaces so a phone on the same network can reach it; the printed LAN address is the one to open on the phone.
+On Linux x86-64, `run.sh` downloads PHP 8.3 and ffmpeg into `bin/` once (later starts use the local copies). Elsewhere it uses your system `php`, `ffmpeg` and `ffprobe`. On Linux x86-64/aarch64 it also uses your system `cwebp` if it is installed, otherwise it offers to download the official static `cwebp` into `bin/` (which takes priority for image work). The remembered port is saved in `bin/.run-port` (ignored by git and blocked from the web); run `./run.sh --change-port` (or `--reset-port`) to change it instead of deleting the file. A port argument or `PORT=9000` overrides it for that run only. If the chosen port is already in use, the launcher reports it and offers the next free port. The server listens on all interfaces so a phone on the same network can reach it; the printed LAN address is the one to open on the phone.
 
 ### Windows
 
-Use `start.bat` (optionally `start.bat 9000`). It sets up the bundled PHP and ffmpeg the same way. If the hub is already behind Apache/XAMPP, point that web server at the project folder instead of using the launcher.
+Use `start.bat` (optionally `start.bat 9000`). It asks for the port on first run, remembers the choice in `bin\.run-port`, and offers the next free port when the chosen one is already in use. Run `start.bat --change-port` to choose again. It sets up the bundled PHP and ffmpeg the same way, and checks for `cwebp` (in `bin\`, on `PATH` or set in `MEDIAHUB_CWEBP`); if missing, it offers to download `cwebp.exe` into `bin\`. If the hub is already behind Apache/XAMPP, point that web server at the project folder instead of using the launcher.
 
 ### Existing web server
 
@@ -137,13 +138,14 @@ MEDIAHUB_TEST_KEEP=1 php tests/run.php   # keep the temporary copies for inspect
 ```
 
 - Each test file creates a fresh temporary copy of the application, seeds its own files and databases, and starts PHP's built-in server on a free loopback port. The real `storage/`, `database/` and media files are never touched.
-- It requires the PHP CLI with SQLite support; ffmpeg and extra PHP libraries are not needed for these test files (the conversion helper tests use small fake ffmpeg/ffprobe scripts on POSIX systems; the image variant tests use GD and cwebp only when installed).
+- It requires the PHP CLI with SQLite support; ffmpeg and extra PHP libraries are not needed for these test files (the conversion helper tests use small fake ffmpeg/ffprobe scripts on POSIX systems; the image tests need GD to create fixtures and test the cwebp path when it is installed).
 - Coverage:
   - `test_permissions.php` — owner-by-localhost rules, forwarding headers, account cookies, owner-only backup/invite endpoints, member/guest role gates, `trust_proxy` and guest-access settings.
   - `test_backup.php` — export envelope, path-based mapping, restore after rebuilding the video database, tag/favorite merging, safety copies, retention and invalid-backup rejection.
   - `test_delete_restore.php` — video + subtitle and manga deletion to the recycle bin, metadata saved in the bin index, restore to the original paths, and state restoration.
   - `test_scan_missing_drive.php` — empty drive folders, a removed library root, an empty scan, a dangling drive symlink, and normal removal of a missing file.
   - `test_mediatool.php` — conversion naming rules, ffmpeg command building (copy, convert, resize, enhance, HDR, hardware encoders, VAAPI), size estimates, probe parsing, job execution, progress files, cancel and GPU→CPU fallback, scan/batch/hw/plan CLI.
+  - `test_image_tools.php` — manga cover/page thumbnails, ZIP sources, avatars, legacy JPEG cache files, WebP output via cwebp and the GD fallback.
   - `test_image_variants.php` — data-saver image copies: cwebp override/disable, a broken cwebp falling back to GD, resize/aspect/size/skip/cache/stats, and the real cwebp path when it is installed.
 - Tests stop their servers and remove their temporary folders at exit, including when a run fails.
 

@@ -1,6 +1,7 @@
 <?php
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED); ini_set('display_errors', '0'); ini_set('log_errors', '1'); ini_set('error_log', __DIR__.'/../../storage/error.log');   // never printed into images / JSON, logged to storage/error.log instead
 require_once __DIR__.'/../../Shared/sessions.php';
+require_once __DIR__.'/../../Shared/imglib.php';
 // Shared helpers: safe paths, one-level folder listing (cached), cover thumbnails
 const IMG = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif'];
 const TRASH = '( for delete )';   // folder the editor moves "deleted" folders into; the site never reads it, you can delete it yourself later
@@ -72,23 +73,48 @@ function listing($rel) {
     matomic($cache, json_encode(['m' => $m, 'v' => 2, 'd' => $d], JSON_INVALID_UTF8_SUBSTITUTE));
     return $d;
 }
-function makeThumb($src, $out, $w = 320) {   // 3:4 cover crop; returns false if GD can't do it
-    if (!function_exists('imagecreatetruecolor')) return false;
-    $fn = ['jpg' => 'imagecreatefromjpeg', 'jpeg' => 'imagecreatefromjpeg', 'png' => 'imagecreatefrompng', 'gif' => 'imagecreatefromgif',
-           'webp' => 'imagecreatefromwebp', 'avif' => 'imagecreatefromavif'][strtolower(pathinfo($src, PATHINFO_EXTENSION))] ?? null;
-    if (strncmp($src, 'ZIP|', 4) === 0) { $zd = zipData($src); $im = $zd === null ? false : @imagecreatefromstring($zd); }   // picture inside an archive
+function mthumb_find($out) {   // cached cover/thumb: prefer new WebP cache, still serve older JPEG cache files
+    $webp = preg_replace('/\.jpe?g$/i', '.webp', $out);
+    if ($webp !== $out && is_file($webp) && filesize($webp) > 0) return $webp;
+    return (is_file($out) && filesize($out) > 0) ? $out : null;
+}
+function mthumb_mime($f) { return strtolower(pathinfo($f, PATHINFO_EXTENSION)) === 'webp' ? 'image/webp' : 'image/jpeg'; }
+function makeThumb($src, $out, $w = 320) {   // 3:4 cover crop; returns the written path (WebP via cwebp, else JPEG via GD) or false
+    $zip = strncmp($src, 'ZIP|', 4) === 0;
+    $data = $zip ? zipData($src) : null;
+    if ($zip && !is_string($data)) return false;
+    $inf = $zip ? @getimagesizefromstring($data) : @getimagesize($src);
+    if (!$inf || $inf[0] < 1 || $inf[1] < 1) return false;
+    [$sw, $sh, $type] = $inf;
+    $th = (int)round($w * 4 / 3); $cw = $sw; $ch = $sh; $x = 0;   // same crop as before: 3:4, wide pictures centred, tall ones from the top
+    if ($sw * 4 > $sh * 3) { $cw = (int)($sh * 3 / 4); $x = (int)(($sw - $cw) / 2); } else { $ch = (int)($sw * 4 / 3); }
+    if ($cw < 1 || $ch < 1) return false;
+    $base = preg_replace('/\.[A-Za-z0-9]+$/', '', $out); $webpOut = $base.'.webp'; $jpgOut = $base.'.jpg';
+    // 1. cwebp: crops + resizes + encodes in one native pass (JPEG/PNG/WebP sources), writes WebP
+    if (img_cwebp_type($type) && img_cwebp_bin() !== '' && function_exists('exec')) {
+        $srcPath = $src; $tmpSrc = '';
+        if ($zip) { $tmpSrc = $base.'.'.getmypid().'.src'; if (@file_put_contents($tmpSrc, $data) === strlen($data)) $srcPath = $tmpSrc; else $srcPath = ''; }
+        $tmp = $base.'.'.getmypid().'.tmp';
+        $ok = $srcPath !== '' && img_cwebp_run($srcPath, $tmp, 72, [$x, 0, $cw, $ch], [$w, $th]);
+        if ($tmpSrc !== '') @unlink($tmpSrc);
+        if ($ok && @rename($tmp, $webpOut)) { @unlink($jpgOut); return $webpOut; }
+        @unlink($tmp);
+    }
+    // 2. GD fallback (old JPEG cache format; also handles GIF/AVIF when GD can read them)
+    if (!function_exists('imagecreatetruecolor') || !function_exists('imagejpeg')) return false;
+    $fn = [IMAGETYPE_JPEG => 'imagecreatefromjpeg', IMAGETYPE_PNG => 'imagecreatefrompng', IMAGETYPE_GIF => 'imagecreatefromgif', IMAGETYPE_WEBP => 'imagecreatefromwebp'][$type] ?? null;
+    if ($fn === null && defined('IMAGETYPE_AVIF') && $type === IMAGETYPE_AVIF) $fn = 'imagecreatefromavif';   // PHP 8.1+ only
+    if ($zip) $im = @imagecreatefromstring($data);   // also works for uploads whose temporary file has no extension
     else $im = ($fn && function_exists($fn)) ? @$fn($src) : false;
     if (!$im) return false;
-    $sw = imagesx($im); $sh = imagesy($im); $cw = $sw; $ch = $sh; $x = 0;
-    if ($sw * 4 > $sh * 3) { $cw = (int)($sh * 3 / 4); $x = (int)(($sw - $cw) / 2); } else { $ch = (int)($sw * 4 / 3); }
-    $th = (int)round($w * 4 / 3); $dst = imagecreatetruecolor($w, $th);
+    $dst = imagecreatetruecolor($w, $th);
     imagecopyresampled($dst, $im, 0, 0, $x, 0, $w, $th, $cw, $ch);
-    $tmp = $out.'.'.getmypid().'.tmp';   // own temp name: two requests for the same cover no longer write into one file
+    $tmp = $jpgOut.'.'.getmypid().'.tmp';   // own temp name: two requests for the same cover no longer write into one file
     imagejpeg($dst, $tmp, 72); unset($im, $dst);   // free the decoded picture right away
-    if (is_file($tmp) && @rename($tmp, $out)) return true;
-    @unlink($tmp); return is_file($out);
+    if (is_file($tmp) && @rename($tmp, $jpgOut)) { @unlink($webpOut); return $jpgOut; }
+    @unlink($tmp); return is_file($jpgOut) ? $jpgOut : false;
 }
-function mthumb_orig($src) {   // GD missing or format unsupported: send the original picture bytes
+function mthumb_orig($src) {   // no cwebp/GD or format unsupported: send the original picture bytes
     $mt = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'avif' => 'image/avif', 'gif' => 'image/gif'][strtolower(pathinfo($src, PATHINFO_EXTENSION))] ?? 'application/octet-stream';
     header("Content-Type: $mt"); header('Cache-Control: public,max-age=86400'); if (strncmp($src, 'ZIP|', 4) === 0) echo (string)zipData($src); else readfile($src); exit;
 }

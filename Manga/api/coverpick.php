@@ -36,6 +36,7 @@ if ($a === 'pick') {
 }
 $cd = sroot() . '/mthumbs'; @mkdir($cd, 0777, true);
 $out = $cd . '/' . md5($rel) . '.jpg';
-if (!makeThumb($src, $out)) $fail('That picture could not be turned into a cover (GD missing, or a format GD cannot read)');
+$made = makeThumb($src, $out);
+if (!$made) $fail('That picture could not be turned into a cover (no cwebp/GD, or an image format they cannot read)');
 @unlink("$out.none");   // the "this folder has no picture" marker must not keep hiding the new cover
-echo json_encode(['ok' => 1, 'm' => (int)filemtime($out)]);
+echo json_encode(['ok' => 1, 'm' => (int)filemtime($made)]);

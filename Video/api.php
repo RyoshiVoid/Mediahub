@@ -363,8 +363,11 @@ if ($a === 'thumb' && $POST) {   // a frame picked in the edit dialog becomes th
     $data = file_get_contents($f['tmp_name']);
     $inf = @getimagesizefromstring($data);
     if (!$inf || $inf[2] !== IMAGETYPE_JPEG || $inf[0] > 4000 || $inf[1] > 4000) { echo json_encode(['error' => 'That is not a JPEG image (max 4000 px)']); exit; }
-    if (function_exists('imagecreatefromstring') && ($im = @imagecreatefromstring($data))) { ob_start(); imagejpeg($im, null, 85); $re = ob_get_clean(); imagedestroy($im); if ($re !== '' && $re !== false) $data = $re; }   // re-encoded: anything hidden inside the file is dropped
     $dir = dirname(__DIR__).'/storage/thumbs/'; @mkdir($dir, 0777, true); $h = md5($rel); $out = $dir.$h.'.jpg';
+    $rt = $out.'.re.'.getmypid().'.tmp.jpg'; $ff = $cfg['ffmpeg'] ?? 'ffmpeg'; $o = []; $rc = 1;
+    if (function_exists('exec')) @exec(sprintf('"%s" -v error -y -i %s -frames:v 1 -q:v 2 %s', $ff, escapeshellarg($f['tmp_name']), escapeshellarg($rt)), $o, $rc);   // re-encoded with ffmpeg: anything hidden inside the file is dropped
+    if ($rc === 0 && is_file($rt) && filesize($rt) > 0) { $re = @file_get_contents($rt); if (is_string($re) && $re !== '') $data = $re; }
+    @unlink($rt);
     file_put_contents("$out.tmp", $data, LOCK_EX);
     if (!@rename("$out.tmp", $out)) { @copy("$out.tmp", $out); @unlink("$out.tmp"); }
     @unlink("$out.fail"); clearstatcache();

@@ -104,7 +104,7 @@ $hv = max(bundle_mtime(__DIR__.'/Shared/css/hub', 'css'), bundle_mtime(__DIR__.'
     if (s.bin) { var bn = (s.bin.videos || 0) + (s.bin.manga || 0) + (s.bin.trash || 0); if (bn) chips.push('<a class="chip" href="bin.php" data-nav>Recycle bin <b>' + num(bn) + '</b></a>'); }
     var dot = function (v) { return '<i class="' + (v === true ? 'ok' : v === false ? 'no' : 'unk') + '"></i>'; };
     if (s.ffmpeg !== undefined) chips.push('<span class="chip">' + dot(s.ffmpeg) + 'ffmpeg</span>');
-    if (s.ext) chips.push('<span class="chip">' + dot(s.ext.gd) + 'Covers (GD)</span><span class="chip">' + dot(s.ext.zip) + 'ZIP</span>');
+    if (s.ext) chips.push('<span class="chip">' + dot(s.ext.cwebp || s.ext.gd) + (s.ext.cwebp ? 'Covers (cwebp)' : s.ext.gd ? 'Covers (GD)' : 'Covers') + '</span><span class="chip">' + dot(s.ext.zip) + 'ZIP</span>');
     $('chips').innerHTML = chips.join('');   // (nothing scrolls on this page any more)
   }).catch(function () {});
   /* dashboard: watch time, most watched, what the library is made of, manga activity */

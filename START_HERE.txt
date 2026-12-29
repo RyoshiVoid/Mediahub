@@ -1,7 +1,7 @@
 1. Copy these files over your project (same folders) and delete the files listed in DELETE_THESE.txt.
 2. Stop the old server and start the hub WITHOUT sudo:
        chmod +x run.sh
-       ./run.sh            (port 8080)  ->  http://localhost:8080          (Windows: double-click start.bat)
+       ./run.sh            (asks for the port, default 8080)  ->  http://localhost:<port>   (Windows: double-click start.bat, asks too)
    If you used sudo before, once:   sudo chown -R "$USER":"$USER" storage
 3. WHO IS WHO (Settings > Security & Privacy > Accounts). There is no PIN and no address list any more.
    - The computer the hub runs on (localhost) is always the OWNER, nothing to sign in.  Your current data stays yours.

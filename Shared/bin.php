@@ -196,8 +196,8 @@ function rb_forget($sec, $origs) {   // erased for good: drop saved tags / favor
     $lk = mlock(); $st = st_load(); $m = mtags_load(); $cs = sroot().'/mthumbs/'; $chg = false; $mchg = false;
     foreach ($origs as $o) {
         foreach (array_keys($st['trash'] ?? []) as $p) if (bi_under((string)$p, $o)) { unset($st['trash'][$p]); $chg = true; }
-        foreach (array_keys($m) as $p) if (bi_under((string)$p, $o) && !safeDir((string)$p)) { unset($m[$p]); $mchg = true; @unlink($cs.md5((string)$p).'.jpg'); }
-        if (!safeDir($o)) { @unlink($cs.md5($o).'.jpg'); @unlink($cs.md5($o).'.jpg.none'); }
+        foreach (array_keys($m) as $p) if (bi_under((string)$p, $o) && !safeDir((string)$p)) { unset($m[$p]); $mchg = true; @unlink($cs.md5((string)$p).'.jpg'); @unlink($cs.md5((string)$p).'.webp'); }
+        if (!safeDir($o)) { @unlink($cs.md5($o).'.jpg'); @unlink($cs.md5($o).'.webp'); @unlink($cs.md5($o).'.jpg.none'); }
     }
     if ($chg) st_save($st); if ($mchg) mtags_save($m);   // ($lk stays held until the request ends: it is the one the POST took first)
 }

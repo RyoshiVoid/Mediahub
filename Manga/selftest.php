@@ -6,7 +6,7 @@ header('Content-Type: text/plain; charset=utf-8');
 require __DIR__.'/lib/fs.php';
 $n = 0; $bad = 0;
 function t($name, $ok, $extra = '') { global $n, $bad; $n++; if (!$ok) $bad++; echo ($ok ? 'OK    ' : 'FAIL  ').$name.($extra !== '' ? '  ['.$extra.']' : '')."\n"; }
-echo 'PHP '.PHP_VERSION.' / GD '.(function_exists('imagecreatetruecolor') ? 'yes' : 'NO')."\n\n";
+echo 'PHP '.PHP_VERSION.' / cwebp '.(img_cwebp_bin() !== '' ? 'yes' : 'no').' / GD '.(function_exists('imagecreatetruecolor') ? 'yes' : 'NO')."\n\n";
 t('storage/manga found', (bool)mroot(), (string)mroot());
 t('storage folder found', is_dir(sroot()), sroot());
 t('storage folder is writable', is_writable(sroot()));

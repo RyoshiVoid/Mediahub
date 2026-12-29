@@ -37,5 +37,5 @@ if ($a === 'avatar') {
     if ($f['size'] > 8 * 1024 * 1024) $err('At most 8 MB');
     if ($e = soc_save_avatar($f['tmp_name'], (int)$me['id'])) $err($e); $out(['ok' => 1]);
 }
-if ($a === 'avatar_remove') { @unlink(soc_avatar_file($me['id'])); $sdb->prepare('INSERT INTO profiles(uid,avatar) VALUES(?,0) ON CONFLICT(uid) DO UPDATE SET avatar=0')->execute([$me['id']]); $out(['ok' => 1]); }
+if ($a === 'avatar_remove') { foreach (['webp', 'jpg'] as $e) @unlink(soc_avatar_base($me['id']).'.'.$e); $sdb->prepare('INSERT INTO profiles(uid,avatar) VALUES(?,0) ON CONFLICT(uid) DO UPDATE SET avatar=0')->execute([$me['id']]); $out(['ok' => 1]); }
 $err('Unknown action');

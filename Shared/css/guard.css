@@ -61,21 +61,11 @@ header.glass #surprise .ic,.mhead #surprise .ic{width:19px;height:19px}
 /* ---- no little scrollbars in the tag / filter rows (they scroll by dragging or the wheel) ---- */
 #tags .chips,#facets .frow,#mtags .chips,#mtags *{scrollbar-width:none!important}
 #tags .chips::-webkit-scrollbar,#facets .frow::-webkit-scrollbar,#mtags *::-webkit-scrollbar,#tags::-webkit-scrollbar,#mtags::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
-/* ---- the whole toolbar + tag section (#stk) as a header that hides while you scroll down (Shared/js/stickytags.js) ---- */
-html:not(.sticky-tags-off) #stk{position:sticky;top:var(--sth,56px);z-index:40;max-height:min(52vh,420px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;transition:transform .18s var(--hub-ease),box-shadow .15s,background-color .15s,border-radius .15s}
-html:not(.sticky-tags-off) #stk::-webkit-scrollbar{display:none}
-html:not(.sticky-tags-off) #stk.stuck{background:color-mix(in srgb,var(--hub-card,#12141f) 92%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 10px 22px -16px rgba(0,0,0,.8);border-radius:0 0 16px 16px}
-html:not(.sticky-tags-off) #stk.tg-hide{transform:translateY(calc(-100% - var(--sth,56px)));pointer-events:none}
+/* ---- the whole toolbar + tag section (#stk): full size and fixed under the header (Shared/js/stickytags.js) ---- */
+#stk{position:sticky;top:var(--sth,56px);z-index:40;max-height:min(52vh,420px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;transition:box-shadow .15s,background-color .15s,border-radius .15s}
+#stk::-webkit-scrollbar{display:none}
+#stk.stuck{background:color-mix(in srgb,var(--hub-card,#12141f) 92%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 10px 22px -16px rgba(0,0,0,.8);border-radius:0 0 16px 16px}
 html.nofx #stk,html.an-ui-off #stk{transition:none!important}
-/* the toolbar comes back as one slim row (when it returns while you scroll up through a long list); the arrow opens the rest */
-html:not(.sticky-tags-off) #stk.tg-mini:not(.tg-open){max-height:58px;overflow:hidden}
-#stk .tg-more{display:grid;place-items:center;position:absolute;right:8px;top:10px;z-index:4;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:inherit;font-size:1.25rem;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transform:scale(.8);transition:opacity .15s,transform .18s var(--hub-ease)}
-#stk.tg-mini .tg-more{opacity:1;pointer-events:auto;transform:none}
-#stk.tg-mini.tg-open .tg-more{transform:rotate(180deg)}
-/* the arrow has a place of its own at the right end of the first row: it never sits on top of a button or a dropdown */
-#stk > :first-child{transition:margin-right .18s var(--hub-ease)}
-#stk.tg-mini > :first-child{margin-right:50px}
-html.nofx #stk .tg-more,html.nofx #stk > :first-child{transition:none}
 
 /* sign-in page: the guest button */
 .au-or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;opacity:.55;font-size:.8rem}.au-or::before,.au-or::after{content:"";flex:1;height:1px;background:currentColor;opacity:.35}

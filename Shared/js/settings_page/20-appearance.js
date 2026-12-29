@@ -78,7 +78,6 @@
       row('Text size', 'Makes text bigger or smaller on this device.', seg([[90, 'Small'], [100, 'Normal'], [112, 'Large'], [125, 'Huge']], FS.get, function (v) { FS.set(+v); })),
       grp('Cards'),
       row('Card size', 'How big the thumbnails and covers are in the lists.', seg([['compact', 'Compact'], ['normal', 'Normal'], ['large', 'Large']], DE.get, DE.set)),
-      row('Toolbar follows you', 'The toolbar in Video and Manga hides while you scroll down and returns when you scroll up.', toggle(hubKey('stickyTags').get, hubKey('stickyTags').set)),
       row('Spacing', 'The gap between cards.', seg([['tight', 'Tight'], ['normal', 'Normal'], ['airy', 'Airy']], GA.get, GA.set)),
       row('Titles under cards', 'How much of the name shows under a card.', seg([[0, 'Hidden'], [1, '1 line'], [2, '2 lines'], [3, '3 lines']], TI.get, function (v) { TI.set(+v); })),
       grp('Tags'),

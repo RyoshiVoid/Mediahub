@@ -23,7 +23,7 @@
   panes.forEach(function (p) { byId[p.id] = p; });
   var GROUPS = [
     {id: 'appearance', icon: 'palette', title: 'Appearance', sub: 'Theme, colour and the size of things, plus motion and speed.',
-      parts: [['appearance', 'Look'], ['animations', 'Animations'], ['speed', 'Speed'], ['panels', 'Toolbar']]},
+      parts: [['appearance', 'Look'], ['animations', 'Animations'], ['speed', 'Speed']]},
     {id: 'browsing', icon: 'film', title: 'Video & Manga', sub: 'How you move around, and the player and reader defaults.',
       parts: [['navigation', 'Moving around'], ['video', 'Video player'], ['conv', 'Conversion & copies'], ['manga', 'Manga reader']]},
     {id: 'slow', icon: 'upload', title: 'Connection', sub: 'Smaller files and lighter loading for a slow line.',

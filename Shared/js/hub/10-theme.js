@@ -83,7 +83,6 @@
     H.classList.toggle('nocounts', !cfg.tagCounts);
     H.classList.toggle('noblur', +cfg.blur === 0);
     [['anBg', 'bg'], ['anRing', 'ring'], ['anCardHl', 'cardhl'], ['anMq', 'mq'], ['anPage', 'page'], ['anZoom', 'zoom'], ['anSkel', 'skel'], ['anUi', 'ui'], ['anCards', 'cards']].forEach(function (p) { H.classList.toggle('an-' + p[1] + '-off', !cfg[p[0]]); });
-    H.classList.toggle('sticky-tags-off', !cfg.stickyTags);
     H.classList.remove('bg-moving');   // nothing moves behind the page any more
     ['full', 'smooth', 'eco'].forEach(function (q) { H.classList.toggle('bgq-' + q, cfg.bgq === q); });
   }

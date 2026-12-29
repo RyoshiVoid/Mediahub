@@ -40,7 +40,15 @@
         }
         return {ops, bad};
     }
-    const ask = HubAsk;   // shared question dialog (Shared/js/ask.js)
+    function ask({title, name, text, yes, red}) {   // our own question dialog (same style as the Video section): resolves true / false
+        return new Promise(res => {
+            $('qtitle').textContent = title; $('qname').textContent = name || ''; $('qtext').textContent = text || ''; const y = $('qyes'); y.textContent = yes; y.classList.toggle('red', !!red);
+            $('qmodal').hidden = false; $('qno').focus();
+            const done = v => { $('qmodal').hidden = true; y.onclick = $('qno').onclick = null; document.removeEventListener('keydown', key, true); res(v); };
+            const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); done(false); } };
+            document.addEventListener('keydown', key, true); y.onclick = () => done(true); $('qno').onclick = () => done(false);
+        });
+    }
     let TE = null;
     const teTo = () => $('tname').value.trim();
     function tagPlanPaint() {

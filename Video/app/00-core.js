@@ -15,7 +15,7 @@ const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform ==
 if (iOS) document.documentElement.classList.add('ios');
 const get = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } };
 const store = (k, val) => { try { localStorage.setItem(k, val); } catch (e) {} };
-let cur = null, rem = get('vrem', '0') === '1', posId = 0, seenId = 0, pendSeek = 0, rep = +get('vrep', 0), shuf = get('vshuf', '0') === '1', si = +get('vspd', 0) % SP.length, auto = get('vauto', '1') === '1', wide = get('vwide', '0') === '1';
+let cur = null, rem = get('vrem', '0') === '1', posId = 0, seenId = 0, pendSeek = 0, toastT, rep = +get('vrep', 0), shuf = get('vshuf', '0') === '1', si = +get('vspd', 0) % SP.length, auto = get('vauto', '1') === '1', wide = get('vwide', '0') === '1';
 let lc = 0, dragging = false, hideT, lt = 0, ls = 0, tt, moved = 0, rev = null, pending = false, lastSave = 0, lastUI = 0, ctl = null, vt, flT, sugT, lpT, lpX = 0, lpY = 0, lpFired = false;
 
 let fOn = {}; try { fOn = JSON.parse(get('vfon', '{}')) || {}; } catch (e) {}   // which tag rows (Categories / Characters) are switched on
@@ -55,7 +55,10 @@ function canPlay(ext, vc, ac) {
   const mimes = ext === 'mkv' ? ['video/x-matroska', 'video/webm'] : [CMIME[ext] || 'video/' + ext];   // (Chrome plays mkv through its webm path and answers only there)
   let r = 0;
   if (CT.canPlayType) {
-    if (!mimes.some(m => CT.canPlayType(m))) r = 0;   // the container itself is not supported (avi, wmv, flv, ts, mkv on iPhone ...)
+    const knows = (list, as) => !list || list.some(x => CT.canPlayType(as + '; codecs="' + x + '"'));
+    // mkv (not on iPhone): browsers give unreliable answers about the container, so only the codecs are judged. A real failure is still caught when playing.
+    if (ext === 'mkv' && !iOS) r = !vc || (CV[vc] && (!ac || CA[ac]) && (knows(CV[vc], 'video/mp4') || knows(CV[vc], 'video/webm'))) ? 1 : 0;
+    else if (!mimes.some(m => CT.canPlayType(m))) r = 0;   // the container itself is not supported (avi, wmv, flv, ts, mkv on iPhone ...)
     else if (!vc) r = 1;   // not read by ffprobe yet: only the container is known
     else if (!CV[vc] || (ac && !CA[ac])) r = 0;   // a codec no browser plays (mpeg2, vc1, wmv3, dts, truehd ...)
     else for (const m of mimes) for (const v of CV[vc]) for (const a of ac ? CA[ac] : [null]) { const t = CT.canPlayType(m + '; codecs="' + (a ? v + ', ' + a : v) + '"'); if (t === 'probably') r = 2; else if (t && r < 1) r = 1; }
@@ -79,7 +82,7 @@ function setLock(on, quiet) {
   if (on) { psetOpen(false); if (typeof volg !== 'undefined') volg.classList.remove('open'); showLockHint(); toast('Locked: hold the lock button (top right) for a second to unlock'); }
   else { $('#lockov').classList.remove('hint'); if (!quiet) { toast('Unlocked'); poke(); } }
 }
-const toast = m => Hub.toast(m, 4000);   // one toast implementation, in Shared/js/hub
+const toast = m => { if (window.VIsland) { VIsland.notify(m); return; } const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4000); };
 
 {
   /* Every ffmpeg slot busy: thumb.php answers at once with a 4x4 dark placeholder (no PHP worker waits). Ask again with backoff until a slot is free. */

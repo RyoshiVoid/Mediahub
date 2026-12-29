@@ -22,7 +22,7 @@ async function openPlayer(id, mode = 'push', autoplay = false, startAt = 0) {
   resetUI();   // the previous video's time, seek position and play/pause icon must not survive the switch
   if (autoplay) v.play().catch(() => {});   // opening a video does not start it
   $('#title').textContent = cur.name; $('#vinfo').textContent = vinfoText(cur); $('#dl').href = cur.play; $('#dl').download = cur.file; $('#newtag').value = ''; stage.classList.remove('hide');
-  $('#warn').textContent = cantPlay(cur) ? '⚠ ' + whyNot(cur) + '.' : '';
+  $('#warn').textContent = '';   // no guessing before the player has tried
   if (window.convAfterOpen) convAfterOpen();   // Video/conv.js: offers to make a copy that plays here, and resumes a conversion that is already running
   clearTimeout(qPoll); qPoll = 0; paintQ(); $('#player').scrollTop = 0; drawTags(); paintHeart(); related(id); episodes(id); loadSubs(id); updateSession();
   window.HubComments && HubComments.mount($('#vcomments'), {scope: 'video', target: id, time: () => v.currentTime || 0, seek: t => { v.currentTime = t; v.play().catch(() => {}); $('#stage').scrollIntoView({behavior: 'smooth', block: 'center'}); }});   // comments (Shared/js/comments.js, needs accounts)

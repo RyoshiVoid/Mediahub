@@ -12,10 +12,11 @@ function mdict_db() {
                 CREATE TABLE IF NOT EXISTS dfp(node_id INTEGER PRIMARY KEY, fp INTEGER); CREATE TABLE IF NOT EXISTS dmeta(k TEXT PRIMARY KEY, v TEXT);"); $ok = true; }
     return $db;
 }
-function mdict_sources($path) {   // folder names above + the chapter's own name
+function mdict_sources($path) {   // folder names above + the chapter's own name; nhentai names also give parody / artist / circle
     $parts = explode('/', $path); $name = array_pop($parts); $s = [];
     foreach ($parts as $p) $s[] = ['text' => $p, 'label' => 'folder “'.$p.'”', 'role' => 'folder'];
-    $s[] = ['text' => preg_replace('/\.(cbz|zip)$/i', '', $name), 'label' => 'folder name'];
+    if (preg_match('/^\[\d{3,7}\]/', $name)) { $x = nh_parse($name); foreach ([['parody', 'parody in the name'], ['artist', 'artist in the name'], ['circle', 'circle in the name']] as [$k, $l]) if (!empty($x[$k])) $s[] = ['text' => $x[$k], 'label' => $l]; $s[] = ['text' => $x['title'], 'label' => 'title']; }
+    else $s[] = ['text' => preg_replace('/\.(cbz|zip)$/i', '', $name), 'label' => 'folder name'];
     return $s;
 }
 function mdict_prepare($rel = '') {   // make sure the ids exist for what is on disk, then bring the dictionary tags up to date
@@ -23,15 +24,13 @@ function mdict_prepare($rel = '') {   // make sure the ids exist for what is on 
     return mdict_sync();
 }
 function mdict_sync($force = false) {
-    $db = mdict_db(); dict_drop_auto(); $dd = dict_db(); $n = (int)$dd->query('SELECT COUNT(*) FROM entries')->fetchColumn();
+    $db = mdict_db(); $dd = dict_db(); $n = (int)$dd->query('SELECT COUNT(*) FROM entries')->fetchColumn();
     $m = $db->query("SELECT k,v FROM dmeta")->fetchAll(PDO::FETCH_KEY_PAIR);
-    $cnt = $db->query("SELECT COUNT(*), IFNULL(MAX(seen),0) FROM nodes WHERE kind IN ('series','chapter')")->fetch(PDO::FETCH_NUM); $sig = 'r1|'.dict_rev().'|'.$cnt[0].'|'.$cnt[1];
+    $cnt = $db->query("SELECT COUNT(*), IFNULL(MAX(seen),0) FROM nodes WHERE kind IN ('series','chapter')")->fetch(PDO::FETCH_NUM); $sig = 'nh6|'.dict_rev().'|'.$cnt[0].'|'.$cnt[1];
     if (!$force && ($m['sig'] ?? '') === $sig) return false;
-    $all = $force || ($m['rev'] ?? '') !== dict_rev().'|r1'; $fp = $all ? [] : $db->query('SELECT node_id,fp FROM dfp')->fetchAll(PDO::FETCH_KEY_PAIR);
+    $all = $force || ($m['rev'] ?? '') !== dict_rev().'|nh3'; $fp = $all ? [] : $db->query('SELECT node_id,fp FROM dfp')->fetchAll(PDO::FETCH_KEY_PAIR);
     $todo = []; $ids = [];
     foreach ($db->query("SELECT id,path FROM nodes WHERE kind IN ('series','chapter')") as $r) { $ids[(int)$r['id']] = 1; $f = crc32($r['path']); if ($all || !isset($fp[$r['id']]) || (int)$fp[$r['id']] !== $f) $todo[(int)$r['id']] = [$r['path'], $f]; }
-    if (dict_finders_run('manga', array_map(fn($t) => basename($t[0]), $todo))) { $all = true; $sig = 'r1|'.dict_rev().'|'.$cnt[0].'|'.$cnt[1]; $todo = [];
-        foreach ($db->query("SELECT id,path FROM nodes WHERE kind IN ('series','chapter')") as $r) $todo[(int)$r['id']] = [$r['path'], crc32($r['path'])]; }
     $idxE = dict_index('manga'); $excl = dict_excl_map('m:'); $assign = []; $db->beginTransaction();
     $old = $db->prepare('SELECT tag FROM dtags WHERE node_id=?'); $del = $db->prepare('DELETE FROM dtags WHERE node_id=? AND tag=?'); $ins = $db->prepare('INSERT OR REPLACE INTO dtags(node_id,tag,why) VALUES(?,?,?)');
     $da = $db->prepare('DELETE FROM dartist WHERE node_id=?'); $ia = $db->prepare('INSERT INTO dartist(node_id,artist,why) VALUES(?,?,?)'); $fpw = $db->prepare('INSERT OR REPLACE INTO dfp(node_id,fp) VALUES(?,?)');
@@ -49,7 +48,7 @@ function mdict_sync($force = false) {
         $da->execute([$id]); if ($artist) $ia->execute([$id, $artist[0], $artist[1]]); $fpw->execute([$id, $f]);
     }
     $db->exec('DELETE FROM dtags WHERE node_id NOT IN (SELECT id FROM nodes)'); $db->exec('DELETE FROM dartist WHERE node_id NOT IN (SELECT id FROM nodes)'); $db->exec('DELETE FROM dfp WHERE node_id NOT IN (SELECT id FROM nodes)');
-    $st = $db->prepare('INSERT OR REPLACE INTO dmeta(k,v) VALUES(?,?)'); $st->execute(['sig', $sig]); $st->execute(['rev', dict_rev().'|r1']); $db->commit();
+    $st = $db->prepare('INSERT OR REPLACE INTO dmeta(k,v) VALUES(?,?)'); $st->execute(['sig', $sig]); $st->execute(['rev', dict_rev().'|nh3']); $db->commit();
     if ($assign) mdict_assign($assign);
     return true;
 }

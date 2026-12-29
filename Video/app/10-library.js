@@ -1,12 +1,13 @@
 /* ---------- tags (selected ones jump to the front) ---------- */
-const RESRANK = {'4k': 2160, '2160p': 2160, '1440p': 1440, '1080p': 1080, '720p': 720, '480p': 480, sd: 1};
-const byRes = list => { const r = list.filter(t => RESRANK[t.tag]).sort((a, b) => RESRANK[b.tag] - RESRANK[a.tag]); let i = 0; return list.map(t => RESRANK[t.tag] ? r[i++] : t); };
+const resRank = t => { const s = String(t).toLowerCase(); if (s === '4k') return 2161; if (s === 'sd') return 1; const m = /^(\d{3,4})p$/.exec(s); return m ? +m[1] : 0; };
+const byRes = list => { const r = list.filter(t => resRank(t.tag)).sort((a, b) => resRank(b.tag) - resRank(a.tag)); let i = 0; return list.map(t => resRank(t.tag) ? r[i++] : t); };
 function renderTags() {   // same layout as Manga: a row of toggles, then one labelled row per group (selected tags first)
   TAGS.forEach(t => { if (t.ar) TK[t.tag] = 'artist'; else if (t.kd != null) TK[t.tag] = SK[t.kd] || 'x'; else if (t.m != null) TK[t.tag] = t.m === 1 ? 'top' : 'tag'; });   // kd = the effective kind sent by the server
   const chip = (t, c) => `<button class="${S.tags.has(t) ? 'on ' : ''}${kc(t)}${TSEL.has(t) ? ' tsel' : ''}" data-t="${esc(t)}">${esc(t.replace(/^artist:/, ''))}${c != null ? `<i>${c}</i>` : ''}</button>`;
   const pill = (k, label) => `<button class="kt k-${k}${fon(k) ? ' on' : ''}" data-k="${k}">${esc(label)}</button>`;
   const row = (k, label, list) => list.length ? `<div class="chips frow" data-kind="${k}">${label ? `<b class="k-${k}">${esc(label)}</b>` : ''}${byRes(list).map(t => chip(t.tag, t.c)).join('')}</div>` : '';
-  const rest = TAGS.filter(t => !S.tags.has(t.tag)), top = rest.filter(t => TK[t.tag] === 'top'), art = rest.filter(t => t.ar), plain = rest.filter(t => TK[t.tag] !== 'top' && !t.ar);
+  const rest = TAGS.filter(t => !S.tags.has(t.tag));
+  const top = rest.filter(t => TK[t.tag] === 'top'), art = rest.filter(t => t.ar), plain = rest.filter(t => TK[t.tag] !== 'top' && !t.ar);
   $('#tags').innerHTML = `<div class="chips tools">${pill('top', 'Folder')}${pill('tag', 'Tags')}${TAGS.some(t => t.ar) ? pill('artist', 'Artists') : ''}${pill('cat', 'Categories')}${pill('char', 'Characters')}${TT.types.map(t => pill(t.id, t.name)).join('')}${tEdit ? '<button class="kt kmgr on" data-mode="types">⚙ Types</button>' : ''}</div>`
     + row('selected', '', [...S.tags].map(t => ({tag: t, c: TC[t]}))) + (fon('top') ? row('top', 'Folder', top) : '') + (fon('artist') ? row('artist', 'Artist', art) : '') + (fon('tag') ? row('tag', 'Tags', plain) : '');
   $('#taglist').innerHTML = TAGS.map(t => `<option value="${esc(t.tag)}">`).join('');
@@ -17,7 +18,11 @@ const listTop = () => {   // after the list changed (tag on / off): scroll up to
   const hh = (document.querySelector('header.glass')?.offsetHeight || 0) + ($('#stk')?.offsetHeight || 0), y = Math.max(0, grid.getBoundingClientRect().top + scrollY - hh - 8);
   if (scrollY > y) scrollTo(0, y);
 };
-const toggleTag = t => { S.tags.has(t) ? S.tags.delete(t) : S.tags.add(t); renderTags(); document.querySelectorAll('#tags .chips').forEach(c => c.scrollLeft = 0); listTop(); load(true).then(listTop); };
+const toggleTag = t => { S.tags.has(t) ? S.tags.delete(t) : S.tags.add(t); renderTags(); document.querySelectorAll('#tags .chips').forEach(c => c.scrollLeft = 0); listTop();
+  const chip = [...document.querySelectorAll('#tags button[data-t]')].find(b => b.dataset.t === t), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (chip && !calm) chip.animate([{scale: '.8', opacity: .4}, {scale: '1.06'}, {scale: '1', opacity: 1}], {duration: 240, easing: 'ease-out'});
+  grid.classList.add('m-busy');   // the old cards dim at once, so the tap is felt before the answer arrives
+  load(true).then(listTop).finally(() => grid.classList.remove('m-busy')); };
 
 /* ---------- library ---------- */
 async function load(reset, limit) {
@@ -133,5 +138,7 @@ async function scanWatch() {   // the library is also scanned by itself every mi
     }
   } catch (e) {}
 }
-setInterval(scanWatch, 2500);
+(function tick() {   // every 2.5 s only while a scan is running, otherwise every 12 s: far fewer requests
+  Promise.resolve(scanWatch()).finally(() => setTimeout(tick, scanWas ? 2500 : 12000));
+})();
 addEventListener('hub:refresh', e => { e.preventDefault(); rescan(); });

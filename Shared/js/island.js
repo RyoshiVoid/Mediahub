@@ -122,8 +122,9 @@
   }
   function job(id, title, o) { o = o || {}; clearTimeout(jt[id]); JOBS[id] = {title: String(title || ''), sub: o.sub || '', pct: o.pct == null ? null : Math.round(o.pct), t: Date.now(), done: false}; if (D.body) paintLive(); else D.addEventListener('DOMContentLoaded', paintLive); }
   function jobClear(id) { clearTimeout(jt[id]); delete JOBS[id]; if (D.body) paintLive(); }
-  function jobDone(id, text, ms) { clearTimeout(jt[id]); JOBS[id] = {title: String(text || 'Done'), sub: '', pct: 100, t: Date.now(), done: true}; if (D.body) paintLive(); jt[id] = setTimeout(function () { jobClear(id); }, ms || 4500); }
-  live.addEventListener('click', function () { window.dispatchEvent(new CustomEvent('hub:job', {detail: {id: live.dataset.id}})); });
+  function jobDone(id, text, ms) { clearTimeout(jt[id]); JOBS[id] = {title: String(text || 'Done'), sub: '', pct: 100, t: Date.now(), done: true}; if (D.body) paintLive(); jt[id] = setTimeout(function () { jobClear(id); }, ms || (id === 'conv' ? 15000 : 4500)); }
+  live.addEventListener('click', function () {
+    if (live.dataset.id === 'conv' && JOBS.conv && JOBS.conv.done && !/\/Video\//.test(location.pathname)) { var last = 0; try { last = +localStorage.getItem('hub_conv_done') || 0; } catch (e) {} if (last) { location.href = BASE + 'Video/#v' + last; return; } } window.dispatchEvent(new CustomEvent('hub:job', {detail: {id: live.dataset.id}})); });
 
   /* a conversion started on the Video page keeps showing on every other page (conv.js writes hub_conv_job; the Video page itself feeds the capsule from its own polling) */
   var BASE = ((D.currentScript && D.currentScript.src) || '').replace(/Shared\/js\/island\.js.*$/, '');
@@ -133,7 +134,7 @@
     if (window.PMQ && window.PMQ.job) { setTimeout(convWatch, 3000); return; }
     fetch(BASE + 'Video/api.php?a=jobstatus&job=' + encodeURIComponent(j.id), {cache: 'no-store'}).then(function (r) { return r.json(); }).then(function (s) {
       var end = function () { try { localStorage.removeItem('hub_conv_job'); } catch (e) {} };
-      if (s.state === 'done') { end(); jobDone('conv', (j.title || 'Conversion') + ' finished'); return; }
+      if (s.state === 'done') { end(); if (j.vid) try { localStorage.setItem('hub_conv_done', String(j.vid)); } catch (e) {} jobDone('conv', (j.title || 'Conversion') + ' finished'); return; }
       if (s.state === 'error') { end(); jobClear('conv'); notify('Conversion failed' + (s.message ? ': ' + s.message : ''), {kind: 'warn'}); return; }
       if (s.state === 'cancelled' || s.error) { end(); jobClear('conv'); return; }
       job('conv', j.title || 'Converting', {pct: Math.round((s.pct || 0) * 100), sub: s.eta ? 'about ' + Math.max(1, Math.round(s.eta / 60)) + ' min left' : ''}); setTimeout(convWatch, 2000);

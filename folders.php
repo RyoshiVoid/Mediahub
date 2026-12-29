@@ -4,7 +4,7 @@ au_csrf(); au_gate_page(); if (acct_rank() < 3) au_forbidden_page('Only the owne
 $msg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $t = trim((string)($_POST['target'] ?? ''), " \t\""); $name = trim((string)($_POST['name'] ?? '')) ?: basename(str_replace('\\', '/', $t));
-    $msg = isset($_POST['remove']) ? fd_remove((string)$_POST['remove']) : fd_add((string)($_POST['kind'] ?? ''), $name, $t);
+    $k = (string)($_POST['remove'] ?? ''); $msg = isset($_POST['back']) ? fd_relist((string)$_POST['back']) : (isset($_POST['remove']) ? (isset(fd_list()[$k]) ? fd_remove($k) : fd_unlist($k)) : fd_add((string)($_POST['kind'] ?? ''), $name, $t));
     if ($msg === '') $msg = 'Done. Now rescan the library.';
 }
 $dir = realpath((string)($_GET['dir'] ?? '')) ?: (realpath((string)(getenv('HOME') ?: getenv('USERPROFILE'))) ?: realpath('/'));
@@ -57,8 +57,11 @@ input{width:100%}button{cursor:pointer;transition:transform .12s,border-color .1
 <section><h2>In your library</h2>
 <?php if (!fd_all()) echo '<small>No folders yet.</small>'; foreach (fd_all() as $f): ?>
 <form method="post" class="row"><div><b><?= $e($f['name']) ?></b> · <?= $e($f['kind']) ?><small><?= $e($f['path']) ?><?= $f['added'] ? (is_dir($f['path']) ? '' : ' (not found)') : ' · in storage/' ?></small></div>
-<span class="size" data-size="<?= $e($f['path']) ?>">…</span><?php if ($f['added']): ?><button name="remove" value="<?= $e($f['key']) ?>">Remove</button><?php endif; ?></form>
+<span class="size" data-size="<?= $e($f['path']) ?>">…</span><button name="remove" value="<?= $e($f['key']) ?>" onclick="return confirm(<?= $e(json_encode($f['added'] ? 'Stop reading this folder? Its files stay where they are.' : 'Stop reading this folder? It is moved to storage/unlisted, nothing is deleted.')) ?>)">Remove</button></form>
 <?php endforeach; ?></section>
+<?php $off = array_merge(glob(__DIR__.'/storage/unlisted/videos/*', GLOB_ONLYDIR) ?: [], glob(__DIR__.'/storage/unlisted/manga/*', GLOB_ONLYDIR) ?: []); if ($off): ?>
+<section><h2>Removed</h2><?php foreach ($off as $p): $key = basename(dirname($p)).'/'.basename($p); ?><form method="post" class="row"><div><?= $e($key) ?></div><button name="back" value="<?= $e($key) ?>">Add back</button></form><?php endforeach; ?></section>
+<?php endif; ?>
 <section><h2>Add a folder</h2>
 <form method="get"><?php if ($embed) echo '<input type="hidden" name="embed" value="1">'; ?><input name="dir" value="<?= $e($dir) ?>" aria-label="Folder path">
 <div class="bar"><?php if ($here): ?><button type="button" id="pick">Choose with file manager</button><?php endif; ?><button>Open</button><select name="kind" form="add" aria-label="Section"><option value="videos">Videos</option><option value="manga">Manga</option></select>

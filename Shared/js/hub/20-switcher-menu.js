@@ -14,7 +14,7 @@
       var a = D.createElement('a'); a.className = 'hub-first'; a.href = target('hub'); a.title = 'Hub (Alt+0)'; a.setAttribute('aria-label', 'Hub'); a.innerHTML = ico('layout-grid');
       home.style.display = 'none'; home.parentNode.insertBefore(a, home);
     }
-    fetch(BP + 'Shared/api/profile.php?a=people', {credentials: 'same-origin'}).then(function (r) { return r.json(); }).then(function (d) {
+    if (window.HubAU && HubAU.acct && HubAU.acct.real) fetch(BP + 'Shared/api/profile.php?a=people', {credentials: 'same-origin'}).then(function (r) { return r.json(); }).then(function (d) {
       var me = (d.people || []).filter(function (p) { return p.id === d.me; })[0];
       if (me && me.av) w.querySelector('.hubsw-me').innerHTML = '<img alt="" src="' + BP + 'Shared/api/avatar.php?u=' + me.id + '&v=' + me.av + '">';
     }).catch(function () {});
@@ -25,10 +25,10 @@
      Sections add their actions with Hub.menu([{icon, label, hint, run}]). "Refresh" fires a cancelable
      'hub:refresh' event: a section that can refresh in place (Video rescans, Manga re-reads the folder) calls preventDefault. */
   var menuItems = [], menu = null, menuBtn = null, menuBack = null;
-  function toast(m, ms) {
+  function toast(m) {
     if (window.VIsland) { VIsland.notify(m); return; }
     var t = D.getElementById('toast'); if (!t) { t = D.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); D.body.appendChild(t); }
-    t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, ms || 2600);
+    t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2600);
   }
   function paintMenu() {
     if (!menu) return;
@@ -78,7 +78,7 @@
       ['video', 'manga'].map(function (s) { return go(sec === s ? BP + SECT[s].dir : target(s), SECT[s].icon, SECT[s].name, '', sec === s); }).join('') +
       '<span class="hd-sep" aria-hidden="true"></span>' +
       go(BP + 'settings.php#dictionary', 'book-open', 'Dictionary', '', false) +
-      go(BP + 'settings.php#bin', 'trash-2', 'Recycle bin', '', false).replace('class="hm-go', 'data-bin="' + (binSec || '') + '" class="ownonly hm-go') +
+      (sec === 'video' || sec === 'manga' ? '<button type="button" class="hm-go hm-bin ownonly" data-bin="' + binSec + '">' + ico('trash-2') + '<span>Recycle bin</span></button>' : go(BP + 'settings.php#bin', 'trash-2', 'Recycle bin', '', false)) +
       go(BP + 'settings.php#profile', 'user', 'Profile', '', false) +
       go(target('settings'), 'settings', 'Settings', '', sec === 'settings') +
       '</nav>' +
@@ -114,8 +114,7 @@
         if (!ev || dispatchEvent(ev)) location.reload();   // nobody refreshed in place: reload the page
         return;
       }
-      if (t.dataset.bin) { try { sessionStorage.setItem('hub_bin', t.dataset.bin); } catch (x) {} }
-      if (t.classList.contains('hm-bin')) { closeMenu(true); if (window.BinPanel) { e.preventDefault(); window.BinPanel.open(t.dataset.bin); } else location.href = target('bin'); return; }
+      if (t.classList.contains('hm-bin')) { closeMenu(true); e.preventDefault(); if (window.HubSettings) window.HubSettings.open('#bin'); else location.href = target('settings') + '#bin'; return; }
       if (t.dataset.i != null) { var it = menuItems[+t.dataset.i]; closeMenu(true); if (it && it.run) it.run(); return; }
       if (t.classList.contains('hm-go')) closeMenu(true);
     });

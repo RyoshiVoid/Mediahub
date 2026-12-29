@@ -167,18 +167,3 @@
   var main = document.querySelector('.hubmain');
   if (main) { new MutationObserver(count).observe(main, {childList: true, subtree: true}); count(); }
 })();
-
-// A page shown inside a Settings section is as tall as its content, so its dialogs would sit far down the list.
-// While a dialog is open the frame covers the Settings window instead, with only the dialog in it.
-(function () {
-  var f = window.frameElement;
-  if (!f || !f.classList.contains('m-dict')) return;
-  var open = false, host = null;
-  new MutationObserver(function () {
-    var now = !!document.querySelector('.dpmask:not([hidden]), .hmodal:not([hidden])');
-    if (now === open) return; open = now;
-    if (now) { host = f.parentNode; host.style.minHeight = f.offsetHeight + 'px'; }   // the list keeps its place
-    f.classList.toggle('m-dict-over', now); document.documentElement.classList.toggle('dp-over', now);
-    if (!now && host) host.style.minHeight = '';
-  }).observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['hidden']});
-})();

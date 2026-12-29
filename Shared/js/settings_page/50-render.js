@@ -6,6 +6,8 @@
     f.onload = function () {
       var b = f.contentDocument.body, fit = function () { if (b.offsetHeight) f.style.height = Math.ceil(b.getBoundingClientRect().height) + 4 + 'px'; };
       new ResizeObserver(fit).observe(b); fit();
+      var mask = f.contentDocument.getElementById('dpmask');
+      if (mask) new MutationObserver(function () { f.classList.toggle('m-dict-over', !mask.hidden); }).observe(mask, {attributes: true, attributeFilter: ['hidden']});
     };
     return [f];
   }});
@@ -14,7 +16,7 @@
     f.onload = function () { var b = f.contentDocument.body, fit = function () { if (b.offsetHeight) f.style.height = Math.ceil(b.getBoundingClientRect().height) + 4 + 'px'; }; new ResizeObserver(fit).observe(b); fit(); };
     return [f];
   };
-  panes.push({id: 'bin', icon: 'trash-2', title: 'Recycle bin', sub: 'Deleted things, ready to bring back.', raw: true, build: function () { var s = ''; try { s = sessionStorage.getItem('hub_bin') || ''; } catch (e) {} return frame('Recycle bin', 'bin.php?embed=1' + (s ? '#' + s : '')); }});
+  panes.push({id: 'bin', icon: 'trash-2', title: 'Recycle bin', sub: 'Deleted things, ready to bring back.', raw: true, build: function () { return frame('Recycle bin', 'bin.php?embed=1'); }});
   (function () {
     var take = function (test) { for (var i = 0; i < panes.length; i++) if (test(panes[i])) return panes.splice(i, 1)[0]; };
     var dict = take(function (p) { return p.id === 'dictionary'; }), bin = take(function (p) { return p.id === 'bin'; }), about = take(function (p) { return /^About/.test(p.title); });

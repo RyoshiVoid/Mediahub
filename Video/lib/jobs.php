@@ -1,6 +1,6 @@
 <?php
-// The web side of conversions. It never touches ffmpeg itself: it writes a small JSON "job" file, starts bin/mediatool (a Go program at the hub root) and reads the
-// progress file the tool keeps up to date. The same files can be used by anything else (a future Go server, a command line) without changing a line.
+// The web side of conversions. It never touches ffmpeg itself: it writes a small JSON "job" file, starts the PHP helper (Video/tools/mediatool.php with the
+// PHP command line program) and reads the progress file it keeps up to date. The same files can be used by anything else without changing a line.
 //
 //   storage/jobs/<id>.json            the job:      {id, kind: convert|resize|enhance, src, out, height, level, strength, hw, ffmpeg, ffprobe, registry}
 //   storage/jobs/<id>.progress.json   its progress: {state: starting|running|done|error|cancelled, pct, eta, speed, message, out, bytes, updated}
@@ -14,7 +14,7 @@ function sto() { return dirname(__DIR__, 2).'/storage/'; }
 function job_dir() { $d = sto().'jobs'; if (!is_dir($d)) @mkdir($d, 0777, true); return $d; }
 function var_dir() { $d = sto().'variants'; if (!is_dir($d)) @mkdir($d, 0777, true); return $d; }
 
-/* ---------------- naming (the same rules as the Go tool: Video/tools/mediatool/plan.go) ---------------- */
+/* ---------------- naming (the same rules as the helper: Video/tools/mtlib.php) ---------------- */
 function res_label($h) { return $h >= 2160 ? '4K' : ($h >= 1440 ? '2K' : (int)$h.'p'); }
 function noext($p) { return preg_replace('/\.[^.\/\\\\]*$/', '', $p); }
 function variant_name($base, $h) {   // "Show 1080p x265" -> "Show 720p x265", "Movie" -> "Movie [720p]"
@@ -46,17 +46,27 @@ function variants_paths() { return variants_index()['paths']; }
 function variant_marker($outRel) { return var_dir().'/'.md5($outRel).'.json'; }
 
 /* ---------------- the tool ---------------- */
-function mt_find($cfg) {
-    $win = DIRECTORY_SEPARATOR === '\\'; $old = __DIR__.'/../tools/'; $bin = dirname(__DIR__, 2).'/bin/';
-    $names = $win ? ['mediatool-windows-amd64.exe', 'mediatool.exe'] : (PHP_OS_FAMILY === 'Darwin' ? ['mediatool-darwin-arm64', 'mediatool-darwin-amd64', 'mediatool'] : ['mediatool-linux-amd64', 'mediatool']);
-    $cands = !empty($cfg['mediatool']) ? [$cfg['mediatool']] : [];
-    if (!$cands) foreach ($names as $n) { $cands[] = $bin.$n; $cands[] = $old.'bin/'.$n; $cands[] = $old.$n; }   // hub bin/ first, then the old places
-    foreach ($cands as $n) { $p = preg_match('~^([A-Za-z]:)?[\\\\/]~', $n) ? $n : $old.$n; if (is_file($p) && ($win || is_executable($p) || @chmod($p, 0755))) return realpath($p) ?: $p; }
+function mt_helper() { return __DIR__.'/../tools/mediatool.php'; }
+function mt_find($cfg) {   // the PHP command line program that runs the helper (not the web server's PHP: under Apache / php-fpm that is not the command line one)
+    $win = DIRECTORY_SEPARATOR === '\\'; $exe = $win ? '.exe' : ''; $sep = DIRECTORY_SEPARATOR;
+    $cands = [];
+    if (!empty($cfg['php_cli'])) $cands[] = (string)$cfg['php_cli'];
+    $env = trim((string)getenv('MEDIAHUB_PHP')); if ($env !== '') $cands[] = $env;
+    if ((PHP_SAPI === 'cli' || PHP_SAPI === 'cli-server') && defined('PHP_BINARY') && PHP_BINARY !== '') $cands[] = PHP_BINARY;
+    if (defined('PHP_BINDIR') && PHP_BINDIR !== '') $cands[] = rtrim(PHP_BINDIR, '/\\').$sep.'php'.$exe;
+    $cands[] = dirname(__DIR__, 2).$sep.'bin'.$sep.'php'.$exe;   // the bundled PHP that run.sh / start.bat use
+    foreach (explode(PATH_SEPARATOR, (string)getenv('PATH')) as $dir) if ($dir !== '') $cands[] = rtrim($dir, '/\\').$sep.'php'.$exe;
+    foreach ($cands as $p) {
+        if ($p === '' || !is_file($p)) continue;
+        if (preg_match('/fpm|cgi|httpd|apache|nginx|phpdbg/i', basename($p))) continue;   // these cannot run a command line job
+        if ($win || is_executable($p)) return realpath($p) ?: $p;
+    }
     return null;
 }
 function mt_spawn_cmd($bin, $jobFile, $windows) {
-    if ($windows) return 'start /B "" cmd /c ""'.$bin.'" run "'.$jobFile.'" >NUL 2>&1"';
-    return 'nohup '.escapeshellarg($bin).' run '.escapeshellarg($jobFile).' >/dev/null 2>&1 &';
+    $helper = mt_helper();
+    if ($windows) return 'start /B "" cmd /c ""'.$bin.'" "'.$helper.'" run "'.$jobFile.'" >NUL 2>&1"';
+    return 'nohup '.escapeshellarg($bin).' '.escapeshellarg($helper).' run '.escapeshellarg($jobFile).' >/dev/null 2>&1 &';
 }
 function conv_cfg() {   // Settings > Video & Manga > Conversion
     $f = sto().'convert.json'; $d = is_file($f) ? json_decode((string)@file_get_contents($f), true) : null; $d = is_array($d) ? $d : [];
@@ -74,7 +84,7 @@ function job_status($id) {
     $id = preg_replace('/[^a-f0-9]/', '', (string)$id); $jf = job_dir()."/$id.json"; $pf = job_dir()."/$id.progress.json";
     if (!$id || !is_file($jf)) return ['state' => 'error', 'message' => 'Unknown job'];
     $p = is_file($pf) ? json_decode((string)@file_get_contents($pf), true) : null;
-    if (!is_array($p)) return time() - filemtime($jf) < 40 ? ['state' => 'starting', 'pct' => 0] : ['state' => 'error', 'message' => 'The conversion tool did not start. Is the file in bin/ present and allowed to run (antivirus)?'];
+    if (!is_array($p)) return time() - filemtime($jf) < 40 ? ['state' => 'starting', 'pct' => 0] : ['state' => 'error', 'message' => 'The conversion helper did not start. Make sure PHP can be run from the command line (see Video/tools/README.txt).'];
     if (in_array($p['state'], ['starting', 'running'], true) && time() - (int)($p['updated'] ?? 0) > 120) return ['state' => 'error', 'message' => 'The conversion stopped unexpectedly'] + $p;
     return $p;
 }

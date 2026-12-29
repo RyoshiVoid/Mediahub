@@ -26,7 +26,7 @@ $isMp4 = fn($n) => substr($n, -4) === '.mp4' && substr($n, -5) !== '.part';
 switch ($a) {
 case 'convcfg':
     if ($isPost) { $c = conv_cfg(); foreach (['level', 'strength', 'hw'] as $k) if (isset($_POST[$k])) $c[$k] = (string)$_POST[$k]; file_put_contents(sto().'convert.json', json_encode($c)); }
-    cv_json(['ok' => 1, 'cfg' => conv_cfg(), 'tool' => $mt ? basename($mt) : null]);
+    cv_json(['ok' => 1, 'cfg' => conv_cfg(), 'tool' => $mt ? basename(mt_helper()) : null]);
 
 case 'variants': {
     $v = cv_row($db, $in['id'] ?? 0); if (!$v) cv_json(['error' => 'Video not found'], 404); $c = conv_cfg(); $mine = variants_index()['by_src'][$v['path']] ?? [];
@@ -48,7 +48,7 @@ case 'variants': {
 case 'convert': case 'resize': case 'enhance': {
     if (!$isPost) cv_json(['error' => 'POST only'], 405);
     $v = cv_row($db, $in['id'] ?? 0); if (!$v) cv_json(['error' => 'Video not found'], 404); $src = "$root/{$v['path']}"; if (!is_file($src)) cv_json(['error' => 'The original file is missing'], 404);
-    if (!$mt) cv_json(['error' => 'The conversion tool was not found. Put mediatool-*.exe from the package into bin/ in the hub folder (see Video/tools/README.txt).'], 500);
+    if (!$mt) cv_json(['error' => 'The conversion helper could not start: make sure Video/tools/mediatool.php is there and PHP can be run from the command line (see Video/tools/README.txt).'], 500);
     $c = conv_cfg(); $level = in_array($in['level'] ?? '', ['balanced', 'high', 'max'], true) ? $in['level'] : $c['level']; $str = in_array($in['strength'] ?? '', ['light', 'medium', 'strong'], true) ? $in['strength'] : $c['strength']; $h = 0; $reg = '';
     if ($a === 'resize') {
         $h = (int)($in['h'] ?? 0); if (!in_array($h, $TH, true)) cv_json(['error' => 'Choose 4K, 2K, 1080p, 720p or 480p'], 400);

@@ -11,7 +11,21 @@ $base = realpath(au_dir().'/'.$p[0]); $full = $base ? realpath($base.'/'.$p[1]) 
 require_once __DIR__.'/folders.php';
 $inside = $full && strpos($full, $base.DIRECTORY_SEPARATOR) === 0;
 // Added folders: only media files, nothing hidden (a folder may hold other private things).
-$extra = $full && !$inside && in_array($p[0], ['videos', 'manga'], true) && fd_allowed($full) && !preg_match('~(^|/)\.~', $p[1])
+// A link inside a linked folder ends up outside both: then serve it only if the library itself lists it (subtitles: a video beside them).
+function lib_lists($kind, $rel) {
+    $db = dirname(__DIR__).'/storage/'.($kind === 'videos' ? 'library.db' : 'manga.db'); if (!is_file($db)) return false;
+    try {
+        $pdo = new PDO('sqlite:'.$db); $dir = dirname($rel);
+        if ($kind === 'manga') { $q = $pdo->prepare('SELECT 1 FROM nodes WHERE path=? OR path=? LIMIT 1'); $q->execute([$rel, $dir]); return (bool)$q->fetchColumn(); }
+        if (preg_match('~\.(srt|vtt|jpe?g|png|webp)$~i', $rel)) { $q = $pdo->prepare('SELECT 1 FROM videos WHERE substr(path,1,?)=? LIMIT 1'); $q->execute([mb_strlen($dir) + 1, $dir.'/']); }
+        else { $q = $pdo->prepare('SELECT 1 FROM videos WHERE path=? LIMIT 1'); $q->execute([$rel]); }
+        return (bool)$q->fetchColumn();
+    } catch (Throwable $e) { return false; }
+}
+$top = $base ? $base.DIRECTORY_SEPARATOR.explode('/', $p[1])[0] : ''; $to = $top !== '' ? realpath($top) : false;
+// a link you made yourself directly inside storage/videos or storage/manga counts like an added folder
+$linked = $full && $to && $to !== $top && fd_within($full, $to);
+$extra = $full && !$inside && in_array($p[0], ['videos', 'manga'], true) && ($linked || fd_allowed($full) || lib_lists($p[0], $p[1])) && !preg_match('~(^|/)\.~', $p[1])
     && preg_match('~\.(mp4|m4v|mov|webm|mkv|ts|ogg|jpe?g|png|webp|gif|avif|pdf|srt|vtt)$~i', $full);
 if (!$full || !is_file($full) || (!$inside && !$extra)) { http_response_code(404); exit; }
 $ext = strtolower(pathinfo($full, PATHINFO_EXTENSION));

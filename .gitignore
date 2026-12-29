@@ -13,6 +13,7 @@
 /bin/*
 !/bin/README.txt
 !/bin/.htaccess
+/Video/tools/ffmpeg/
 
 # Logs, temporary files and editor leftovers
 *.log
@@ -31,5 +32,7 @@ desktop.ini
 *.pem
 *.key
 
-# Local tooling (not part of the Media Hub project)
-/dsh-computer-use-linux/
+# Local tooling / editor folders
+.vscode/
+.idea/
+node_modules/

@@ -2,7 +2,7 @@
 
 # Mediahub
 
-Mediahub is a self-hosted **Video + Manga library** that runs on your own computer. It is a small PHP application with SQLite databases, a vanilla JavaScript interface and an optional Go helper for video conversions. No framework, no build step and no external database server are needed.
+Mediahub is a self-hosted **Video + Manga library** that runs on your own computer. It is a small PHP application with SQLite databases, a vanilla JavaScript interface and a PHP command line helper for video conversions. No framework, no build step and no external database server are needed.
 
 ## Features
 
@@ -19,9 +19,9 @@ Mediahub is a self-hosted **Video + Manga library** that runs on your own comput
   - Required: `pdo_sqlite` / SQLite support and `mbstring`.
   - Recommended: `gd` (manga thumbnails; without it the original image is served), `zip` (CBZ/ZIP manga), `openssl`, `curl`, `fileinfo` and OPcache.
 - **ffmpeg + ffprobe** for video thumbnails, probing metadata, previews and conversions. They are optional if you only want basic playback, but videos without them have less metadata/thumbnail support.
+- Optional: **cwebp** (from the WebP tools) makes the data-saver manga copies about twice as fast; without it PHP GD does the same work.
 - A modern browser.
 - For the included Linux launcher: `curl`, `tar` and `xz` on first run if it needs to download the bundled PHP/ffmpeg (Linux x86-64 only).
-- For the bundled Go conversion helper and its tests: Go 1.21 or newer.
 
 ## Run it
 
@@ -124,6 +124,7 @@ The video scanner is written for libraries on removable or network drives:
 - **Video probing** runs up to 4 probes concurrently and at most 16 files per request. After probing, the video page refreshes only the cards whose data changed instead of reloading the whole list.
 - **Resolution sync** only writes when the inputs that affect resolution/tags changed, so ordinary Video list requests do not rewrite the database every time.
 - **Manga thumbnails** share a bounded decode pool (lock slots under `storage/mthumbs/`). The job count comes from the Speed setting (default 2) and is capped at 4 to keep memory in check; a decode that takes longer than the timeout falls back to the original image without caching a failure.
+- **Data-saver copies** (manga pages, covers, video thumbnails) are cached once in `storage/mvar/`. When the WebP tools' `cwebp` program is installed the copy is made in one native pass (decode + resize + WebP encode, about 180 ms instead of 340 ms per page); otherwise PHP GD does it. `MEDIAHUB_CWEBP` can point to a specific `cwebp` program, or be set to `0` to turn the fast path off.
 - **Phones** (narrow viewports or coarse pointers) disable backdrop blur outside the background layer and stop endless decorative animations. `prefers-reduced-motion: reduce` applies the same animation reduction on desktop. Functional spinners, progress indicators and privacy blur are kept.
 
 ## Tests
@@ -136,29 +137,26 @@ MEDIAHUB_TEST_KEEP=1 php tests/run.php   # keep the temporary copies for inspect
 ```
 
 - Each test file creates a fresh temporary copy of the application, seeds its own files and databases, and starts PHP's built-in server on a free loopback port. The real `storage/`, `database/` and media files are never touched.
-- It requires the PHP CLI with SQLite support; ffmpeg, Go and extra PHP libraries are not needed for these four test files.
+- It requires the PHP CLI with SQLite support; ffmpeg and extra PHP libraries are not needed for these test files (the conversion helper tests use small fake ffmpeg/ffprobe scripts on POSIX systems; the image variant tests use GD and cwebp only when installed).
 - Coverage:
   - `test_permissions.php` — owner-by-localhost rules, forwarding headers, account cookies, owner-only backup/invite endpoints, member/guest role gates, `trust_proxy` and guest-access settings.
   - `test_backup.php` — export envelope, path-based mapping, restore after rebuilding the video database, tag/favorite merging, safety copies, retention and invalid-backup rejection.
   - `test_delete_restore.php` — video + subtitle and manga deletion to the recycle bin, metadata saved in the bin index, restore to the original paths, and state restoration.
   - `test_scan_missing_drive.php` — empty drive folders, a removed library root, an empty scan, a dangling drive symlink, and normal removal of a missing file.
+  - `test_mediatool.php` — conversion naming rules, ffmpeg command building (copy, convert, resize, enhance, HDR, hardware encoders, VAAPI), size estimates, probe parsing, job execution, progress files, cancel and GPU→CPU fallback, scan/batch/hw/plan CLI.
+  - `test_image_variants.php` — data-saver image copies: cwebp override/disable, a broken cwebp falling back to GD, resize/aspect/size/skip/cache/stats, and the real cwebp path when it is installed.
 - Tests stop their servers and remove their temporary folders at exit, including when a run fails.
 
 Other checks:
 
 - The app's own diagnostic pages are `Video/selftest.php` and `Manga/selftest.php`. They only run from localhost and require an empty `storage/.enable_selftest` file; run them on a copy of your data, then delete that file. `Video/selftest.php?fix=1` should only be used after reviewing what it will clean.
-- The Go helper tests:
-
-  ```sh
-  cd Video/tools/mediatool
-  go test ./...
-  ```
+- The conversion helper is plain PHP (`Video/tools/mtlib.php`, CLI entry `Video/tools/mediatool.php`); its tests are part of the suite above and need no Go toolchain.
 
 ## Project layout
 
 ```
 Shared/       shared shell, CSS/JS, auth/accounts, media streaming, backup and bin APIs, icons
-Video/        video page, player, probe/thumbnail backend, database layer and Go helper
+Video/        video page, player, probe/thumbnail backend, database layer and PHP conversion helper (tools/)
 Manga/        manga reader/library, archive handling, thumbnail cache and metadata
 tests/        isolated PHP integration tests (see above)
 storage/      media and runtime data (ignored by git)

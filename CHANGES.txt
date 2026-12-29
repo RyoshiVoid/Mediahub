@@ -188,3 +188,22 @@ STEP 17 (the big built-in files in one place: bin/)
  Video/config.php, lib/jobs.php  CHANGED  ffmpeg, ffprobe and mediatool are looked for in bin/ first, then in the old folders
  router.php, bin/.htaccess  NEW/BLOCKED  /bin/ (and the old /php/) cannot be downloaded from the web
  messages, README.txt, prepare.sh  CHANGED  point at bin/
+
+STEP 18 (conversion helper in PHP: no Go program and no platform binaries)
+ NEW      Video/tools/mtlib.php, Video/tools/mediatool.php   the conversion helper (run, probe, plan, hw, scan, batch, version) is now plain PHP 8; the same JSON job / progress / cancel files and the same ffmpeg commands as before
+ CHANGED  Video/lib/jobs.php   mt_find() now finds the PHP command line program (Video/config.php 'php_cli', MEDIAHUB_PHP, the running CLI, bin/php, PATH) and starts it with mediatool.php; helper names and messages updated
+ CHANGED  Video/lib/convapi.php, Video/tools/_run.php, Video/config.php   messages; convert.php / enhance.php call the helper in-process; new optional 'php_cli' override
+ CHANGED  Video/conv.js, Shared/js/settings_sec/60-conv.js   missing-helper messages
+ NEW      tests/test_mediatool.php   port of the old Go plan tests plus job / progress / cancel / GPU fallback / CLI tests with fake ffmpeg and ffprobe (POSIX)
+ REMOVED  bin/mediatool-{linux-amd64,darwin-amd64,darwin-arm64,windows-amd64.exe} and the Go source folder Video/tools/mediatool/ (about 9.3 MB; a backup was kept outside the project)
+ DOCS     README.md, Video/tools/README.txt   no Go toolchain or per-system helper binary is needed any more
+
+STEP 19 (data-saver images: optional cwebp fast path)
+ CHANGED  Shared/remotelib.php   rm_variant() uses cwebp (decode + resize + lossy WebP encode in one C pass, about twice as fast as PHP GD: ~180 ms vs ~340 ms for a 1280x1818 page) when it is installed and exec is allowed; JPEG/PNG/WebP inputs only, GD stays the fallback. New rm_cwebp_bin(); MEDIAHUB_CWEBP=<path> picks a program, 0 or an invalid path turns the fast path off
+ NEW      tests/test_image_variants.php   cwebp override/disable, broken cwebp -> GD fallback, resize/size/skip/cache/stats, real cwebp path when present
+ DOCS     README.md   optional cwebp requirement note, performance note and test list
+
+STEP 20 (clean-up before publishing to GitHub)
+ REMOVED  lib.mjs, Video/pplus.js.orig, Video/pplus.js.rej, desktop.ini, Shared/img/claude-star.svg (unused patch leftovers and dev files; a backup was kept outside the project)
+ RESTORED bin/.htaccess, bin/README.txt (missing web-server protection and notes; README updated for the PHP conversion helper)
+ NEW      .gitignore   ignores storage/, database data, bin binaries, logs, backups and local tooling

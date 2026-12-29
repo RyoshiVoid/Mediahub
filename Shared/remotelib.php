@@ -69,6 +69,19 @@ function rm_prune() {   // oldest first, until the cache is under the limit
 }
 function rm_find($base) { foreach (['webp', 'jpg'] as $e) { $f = "$base.$e"; if (is_file($f) && filesize($f) > 0) return $f; } return null; }
 
+/* cwebp (from the WebP tools, libwebp) does decode + resize + lossy WebP encode in one C pass, about twice as fast as GD in PHP.
+   Used when it is installed; otherwise the GD code in rm_variant() does the same job. Set MEDIAHUB_CWEBP to a path to choose one,
+   or to "0" (or an invalid path) to turn this fast path off. */
+function rm_cwebp_bin() {
+    $env = getenv('MEDIAHUB_CWEBP');
+    if ($env !== false) { $env = trim($env); return ($env !== '' && $env !== '0' && is_file($env) && is_executable($env)) ? $env : ''; }
+    $win = DIRECTORY_SEPARATOR === '\\';
+    $names = $win ? ['cwebp.exe', 'cwebp.bat', 'cwebp.cmd'] : ['cwebp'];
+    $dirs = array_merge(explode(PATH_SEPARATOR, (string)getenv('PATH')), $win ? [] : ['/usr/bin', '/usr/local/bin', '/opt/homebrew/bin', '/opt/local/bin']);
+    foreach (array_filter($dirs) as $d) foreach ($names as $n) { $f = rtrim($d, '/\\').DIRECTORY_SEPARATOR.$n; if (is_file($f) && is_executable($f)) return $f; }
+    return '';
+}
+
 /* Returns the path of the small copy (made now if needed), or null = "send the original instead" (gif, tiny, unreadable, no GD, copy not smaller).
    $key identifies the source picture + its version; $load() returns the original bytes (only called when the copy does not exist yet). */
 function rm_variant($key, $load, $o = []) {   // $o: w, q (default = the chosen profile), min (originals smaller than this many bytes are left alone), spread (double pages get a wider copy)
@@ -87,18 +100,33 @@ function rm_variant($key, $load, $o = []) {   // $o: w, q (default = the chosen 
         $w = ($spread && $sw > $sh * 1.15) ? (int)($tw * 1.6) : $tw;   // double-page spread
         if ($sw <= $w && $osz < $min) { @touch("$base.skip"); return null; }   // already small
         @ini_set('memory_limit', '768M'); @set_time_limit(60);
-        $im = @imagecreatefromstring($data); unset($data); if (!$im) return null;
-        if (!imageistruecolor($im)) imagepalettetotruecolor($im);
-        if ($sw > $w) {   // imagecopyresampled (imagescale() fails with some GD builds, even on XAMPP)
-            $nh = max(1, (int)round($sh * $w / $sw)); $r = imagecreatetruecolor($w, $nh);
-            if ($r) { imagealphablending($r, false); imagesavealpha($r, true); }
-            if (!$r || !imagecopyresampled($r, $im, 0, 0, 0, 0, $w, $nh, $sw, $sh)) { if ($r) imagedestroy($r); imagedestroy($im); return null; }   // could not shrink: send the original, never a silent full-size copy
-            imagedestroy($im); $im = $r;
-        }
-        $h = imagesy($im); $webp = function_exists('imagewebp') && $h <= 16000;   // WebP cannot be taller than 16383 px (long webtoon strips fall back to JPEG)
+        $nh = $sw > $w ? max(1, (int)round($sh * $w / $sw)) : $sh;
+        $webp = function_exists('imagewebp') && $nh <= 16000;   // WebP cannot be taller than 16383 px (long webtoon strips fall back to JPEG)
         $ext = $webp ? 'webp' : 'jpg'; $tmp = "$base.".getmypid().'.tmp';
-        if ($webp) $ok = @imagewebp($im, $tmp, $q); else { imageinterlace($im, true); $ok = @imagejpeg($im, $tmp, min(85, $q + 15)); }
-        imagedestroy($im);
+        $ok = false;
+        if ($webp && function_exists('exec') && in_array($type, [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
+            $cb = rm_cwebp_bin(); $src = "$base.".getmypid().'.src';
+            if ($cb !== '' && @file_put_contents($src, $data) === strlen($data)) {
+                $cmd = escapeshellarg($cb).' -quiet -mt -q '.$q.' -m 4'.($sw > $w ? ' -resize '.$w.' 0' : '').' '.escapeshellarg($src).' -o '.escapeshellarg($tmp).(DIRECTORY_SEPARATOR === '\\' ? ' 2>NUL' : ' 2>/dev/null');
+                $out = []; $rc = 1; @exec($cmd, $out, $rc);
+                $ok = $rc === 0 && is_file($tmp) && filesize($tmp) > 0;
+            }
+            @unlink($src);
+            if (!$ok) @unlink($tmp);   // cwebp could not do it: the GD code below takes over
+        }
+        if (!$ok) {
+            $im = @imagecreatefromstring($data); if (!$im) { unset($data); return null; }
+            if (!imageistruecolor($im)) imagepalettetotruecolor($im);
+            if ($sw > $w) {   // imagecopyresampled (imagescale() fails with some GD builds, even on XAMPP)
+                $r = imagecreatetruecolor($w, $nh);
+                if ($r) { imagealphablending($r, false); imagesavealpha($r, true); }
+                if (!$r || !imagecopyresampled($r, $im, 0, 0, 0, 0, $w, $nh, $sw, $sh)) { if ($r) imagedestroy($r); imagedestroy($im); unset($data); return null; }   // could not shrink: send the original, never a silent full-size copy
+                imagedestroy($im); $im = $r;
+            }
+            if ($webp) $ok = @imagewebp($im, $tmp, $q); else { imageinterlace($im, true); $ok = @imagejpeg($im, $tmp, min(85, $q + 15)); }
+            imagedestroy($im);
+        }
+        unset($data);
         if (!$ok || !is_file($tmp) || filesize($tmp) === 0) { @unlink($tmp); return null; }
         if (filesize($tmp) >= $osz * 0.95) { @unlink($tmp); @touch("$base.skip"); return null; }   // not worth it
         $osz2 = filesize($tmp); if (!@rename($tmp, "$base.$ext")) { @copy($tmp, "$base.$ext"); @unlink($tmp); }

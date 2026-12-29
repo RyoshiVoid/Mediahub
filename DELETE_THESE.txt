@@ -11,4 +11,16 @@ Shared/api/rules.php
 Shared/js/rulesprune.js
 (storage/pin.json can stay or go: nothing reads it any more. storage/sessions.json now only holds {"trust_proxy": true/false}.)
 
-nhcheck.php
+Removed with the PHP conversion helper (STEP 18 - delete if they are still in your project):
+bin/mediatool-linux-amd64
+bin/mediatool-darwin-amd64
+bin/mediatool-darwin-arm64
+bin/mediatool-windows-amd64.exe
+Video/tools/mediatool/          (the old Go source folder)
+
+Removed in the clean-up before publishing (STEP 20 - delete if they are still in your project):
+lib.mjs
+Video/pplus.js.orig
+Video/pplus.js.rej
+desktop.ini
+Shared/img/claude-star.svg

@@ -330,12 +330,13 @@ function vres_sync($db) {   // the RESOLUTION tag (4k, 1440p, 1080p, 720p, 480p,
                 if (!$q->fetchColumn()) return false;   // still in sync: no write statements on this request
             }
         }
-        $db->exec("DELETE FROM tags WHERE lvl=-3 AND (video_id NOT IN (SELECT id FROM videos WHERE w>0 AND h>0) OR tag <> (SELECT $case FROM videos WHERE id=tags.video_id))");
-        $db->exec("INSERT OR IGNORE INTO tags(video_id,tag,lvl) SELECT id, $case, -3 FROM videos WHERE w>0 AND h>0");   // (a tag of the same name that is yours stays yours)
+        $changed = $db->exec("DELETE FROM tags WHERE lvl=-3 AND (video_id NOT IN (SELECT id FROM videos WHERE w>0 AND h>0) OR tag <> (SELECT $case FROM videos WHERE id=tags.video_id))");
+        $changed += $db->exec("INSERT OR IGNORE INTO tags(video_id,tag,lvl) SELECT id, $case, -3 FROM videos WHERE w>0 AND h>0");   // (a tag of the same name that is yours stays yours)
         if ((int)$db->query('SELECT COUNT(*) FROM tags WHERE lvl=-3')->fetchColumn() > 0) {
             static $typed = false; if (!$typed) { $typed = true; require_once __DIR__.'/../../Shared/dict.php'; $types = vtypes(); [$rid, $nt] = dict_make_type($types, 'Resolution', '#c1a574', true); if ($nt) vtypes_save($nt);
-                if ($rid) { $db->exec("INSERT OR IGNORE INTO tagkind(tag,kind) SELECT DISTINCT tag, '$rid' FROM tags WHERE lvl=-3"); } }
+                if ($rid) { $changed += $db->exec("INSERT OR IGNORE INTO tagkind(tag,kind) SELECT DISTINCT tag, '$rid' FROM tags WHERE lvl=-3"); } }
         }
+        if ($changed) bump($db);
         $db->exec("INSERT OR REPLACE INTO meta(k,v) VALUES('vresdirty',0)");
         return true;
     } catch (Throwable $e2) { error_log('vres_sync: '.$e2->getMessage()); }
@@ -504,7 +505,11 @@ function scan_run($db) {
             if ((is_link($top) && !is_dir($top)) || (is_dir($top) && count(@scandir($top) ?: []) <= 2)) continue;
             $gone[] = $id;
         }
-        if ($gone && $seen) { $rm = count($gone); purge($db, $gone); }   // (an empty scan means the drive is probably unplugged: never wipe everything)
+        if ($gone && !$seen) {   // nothing found at all: only drop what belonged to a folder you removed on the Library page
+            require_once __DIR__.'/../../Shared/folders.php'; $removed = fd_removed(); $q = $db->prepare('SELECT path FROM videos WHERE id=?');
+            $gone = array_values(array_filter($gone, function ($id) use ($q, $removed) { $q->execute([$id]); $p = (string)$q->fetchColumn(); $q->closeCursor(); return isset($removed['videos/'.explode('/', $p)[0]]); }));
+        }
+        if ($gone) { $rm = count($gone); purge($db, $gone); }   // (an empty scan means the drive is probably unplugged: never wipe everything)
         if ($n || $rm) bump($db);
         $db->commit();
     } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }

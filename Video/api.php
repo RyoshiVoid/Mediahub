@@ -2,6 +2,8 @@
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED); ini_set('display_errors', '0'); ini_set('log_errors', '1'); ini_set('error_log', dirname(__DIR__).'/storage/error.log');   // errors go to storage/error.log, never into the JSON
 require_once __DIR__.'/../Shared/authlib.php'; au_gate_json();
 require __DIR__.'/lib/db.php';
+require_once __DIR__.'/lib/hidden.php';
+require_once __DIR__.'/../Shared/uploaders.php';
 require __DIR__.'/../Shared/binlib.php';
 require_once __DIR__.'/../Shared/cachelib.php';
 require_once __DIR__.'/lib/lite.php';
@@ -45,7 +47,7 @@ function shape($db, $rows, $slim = false) {   // $slim (the list of cards, &slim
             'lite' => $lt, 'enh' => $enh, 'vars' => $vars,
         ]) + [
             'web' => $web, 'tags' => $tm[$r['id']] ?? [], 'sys' => $sm[$r['id']] ?? [], 'dict' => (object)($dm[$r['id']] ?? []), 'shared' => (int)($r['sh'] ?? 0),
-            'fav' => isset($fm[$r['id']]), 'st' => $fm[$r['id']] ?? '', 'artist' => (string)(vart_all()[$r['path']] ?? ''),
+            'fav' => isset($fm[$r['id']]), 'st' => $fm[$r['id']] ?? '', 'artist' => (string)(vart_all()[$r['path']] ?? ''), 'by' => up_name(up_map()[$r['path']] ?? null),
         ];
     }
     if ($gone && $root && is_dir($root)) purge($db, $gone);
@@ -298,13 +300,13 @@ if ($a === 'rev') {   // ?ids= = the cards on screen: any whose file is gone are
     echo json_encode(['rev' => rev($db), 'gone' => $gone]); exit;
 }
 if ($a === 'video') {
-    $st = $db->prepare('SELECT * FROM videos WHERE id=?'); $st->execute([(int)($_GET['id'] ?? 0)]);
+    $st = $db->prepare('SELECT v.* FROM videos v WHERE v.id=? AND '.hidden_sql($db)); $st->execute([(int)($_GET['id'] ?? 0)]);
     echo json_encode(['video' => shape($db, $st->fetchAll(PDO::FETCH_ASSOC))[0] ?? null]); exit;
 }
 if ($a === 'cards') {   // slim card data for a few ids: the probe loop updates only the cards whose info changed
     $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', explode(',', $_GET['ids'] ?? ''))))), 0, 200);
     if (!$ids) { echo json_encode(['videos' => []]); exit; }
-    $rows = $db->query('SELECT * FROM videos WHERE id IN('.implode(',', $ids).')')->fetchAll(PDO::FETCH_ASSOC);
+    $rows = $db->query('SELECT v.* FROM videos v WHERE v.id IN('.implode(',', $ids).') AND '.hidden_sql($db))->fetchAll(PDO::FETCH_ASSOC);
     echo json_encode(['videos' => shape($db, $rows, true)]); exit;
 }
 if ($a === 'tag' && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -332,12 +334,28 @@ if ($a === 'probe') {   // background job: read length + resolution of a few vid
 }
 if ($a === 'tags') {   // search-box tag suggestions: any tag, any folder level
     $w = implode('%', preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower(trim($_GET['q'] ?? '')), -1, PREG_SPLIT_NO_EMPTY));
-    $st = $db->prepare("SELECT t.tag,COUNT(DISTINCT t.video_id) c,MIN(".kind_sql().") k FROM tags t JOIN videos v ON v.id=t.video_id LEFT JOIN tagkind tk ON tk.tag=t.tag WHERE t.tag LIKE ? GROUP BY t.tag ORDER BY c DESC, t.tag LIMIT 24");
+    $st = $db->prepare("SELECT t.tag,COUNT(DISTINCT t.video_id) c,MIN(".kind_sql().") k FROM tags t JOIN videos v ON v.id=t.video_id LEFT JOIN tagkind tk ON tk.tag=t.tag WHERE t.tag LIKE ? AND ".hidden_sql($db)." GROUP BY t.tag ORDER BY c DESC, t.tag LIMIT 24");
     $st->execute(["%$w%"]); $tg = $st->fetchAll(PDO::FETCH_ASSOC); $qq = mb_strtolower(trim($_GET['q'] ?? ''));
-    if ($qq !== '') { $n = 0; foreach (vart_counts($db) as $an => $ac) { if (mb_strpos(mb_strtolower($an), $qq) !== false) { array_unshift($tg, ['tag' => 'artist:'.$an, 'c' => $ac, 'k' => 9, 'ar' => 1]); if (++$n >= 5) break; } } }   // matching artists first
+    if ($qq !== '') { $n = 0; foreach (vart_counts($db) as $an => $ac) { if (in_array('artist:'.$an, hidden_tags(), true)) continue; if (mb_strpos(mb_strtolower($an), $qq) !== false) { array_unshift($tg, ['tag' => 'artist:'.$an, 'c' => $ac, 'k' => 9, 'ar' => 1]); if (++$n >= 5) break; } } }   // matching artists first
     echo json_encode(['tags' => $tg]); exit;
 }
 $POST = $_SERVER['REQUEST_METHOD'] === 'POST';
+if ($a === 'hidden') {
+    if ($POST) hidden_save(array_map('strval', (array)json_decode((string)($_POST['tags'] ?? '[]'), true)));
+    echo json_encode(['hidden' => hidden_tags()], JSON_UNESCAPED_UNICODE); exit;
+}
+if ($a === 'filteropts') {   // everything the filter panel offers. Hidden tags stay listed so they can be unticked.
+    $o = ['tags' => [], 'cat' => [], 'char' => [], 'artist' => [], 'by' => [], 'ext' => []];
+    foreach ($db->query("SELECT t.tag, COUNT(DISTINCT t.video_id) c, MIN(".kind_sql().") k FROM tags t JOIN videos v ON v.id=t.video_id LEFT JOIN tagkind tk ON tk.tag=t.tag GROUP BY t.tag ORDER BY c DESC, t.tag LIMIT 2000") as $r)
+        $o[(int)$r['k'] === 1 ? 'cat' : ((int)$r['k'] === 2 ? 'char' : 'tags')][] = [$r['tag'], (int)$r['c']];
+    foreach (vart_counts($db) as $n => $c) $o['artist'][] = [(string)$n, $c];
+    $um = up_map(); $by = []; $ext = [];
+    foreach ($db->query('SELECT path FROM videos') as $r) { $u = $um[$r['path']] ?? up_owner(); $by[$u] = ($by[$u] ?? 0) + 1; $e = strtolower(pathinfo($r['path'], PATHINFO_EXTENSION)); $ext[$e] = ($ext[$e] ?? 0) + 1; }
+    arsort($by); arsort($ext);
+    foreach ($by as $n => $c) $o['by'][] = [(string)$n, $c];
+    foreach ($ext as $n => $c) $o['ext'][] = [(string)$n, $c];
+    echo json_encode($o, JSON_UNESCAPED_UNICODE); exit;
+}
 if ($a === 'edit' && $POST) {   // name + tags + favorite in one go (tags/favorite are saved even if the rename fails)
     $id = (int)($_POST['id'] ?? 0);
     $ex = $db->prepare('SELECT 1 FROM videos WHERE id=?'); $ex->execute([$id]);
@@ -528,7 +546,7 @@ if ($a === 'types') {   // your own tag types (name, colour, automatic rule). GE
 }
 if ($a === 'allmarks') {   // every bookmark of every video (the overview): newest first, joined with the video's name / folder
     $mf = dirname(VSTATE) . '/vmarks.json'; $d = is_file($mf) ? json_decode((string)file_get_contents($mf), true) : null; $m = is_array($d['m'] ?? null) ? $d['m'] : []; $items = []; $total = 0;
-    if ($m) { $ids = implode(',', array_map('intval', array_keys($m))); $rows = $db->query("SELECT id,path FROM videos WHERE id IN ($ids)")->fetchAll(PDO::FETCH_KEY_PAIR);
+    if ($m) { $ids = implode(',', array_map('intval', array_keys($m))); $rows = $db->query("SELECT v.id,v.path FROM videos v WHERE v.id IN ($ids) AND ".hidden_sql($db))->fetchAll(PDO::FETCH_KEY_PAIR);
         foreach ($m as $id => $arr) { if (!isset($rows[(int)$id]) || !is_array($arr)) continue; $ms = []; $newest = 0;
             foreach ($arr as $x) if (is_array($x) && isset($x['i'])) { $ms[] = ['i' => (string)$x['i'], 't' => (float)($x['t'] ?? 0), 'n' => (string)($x['n'] ?? ''), 'u' => (int)($x['u'] ?? 0)]; $newest = max($newest, (int)($x['u'] ?? 0)); }
             if (!$ms) continue; usort($ms, fn($p, $q) => $p['t'] <=> $q['t']); $total += count($ms); $pa = (string)$rows[(int)$id]; $dir = dirname($pa);
@@ -753,18 +771,22 @@ if ($a === 'episodes') {
     $st = $db->prepare('SELECT id,path,name FROM videos WHERE id=?'); $st->execute([(int)($_GET['id'] ?? 0)]); $r = $st->fetch(PDO::FETCH_ASSOC); $list = [];
     if ($r) {
         $dir = dirname($r['path']); $pre = $dir === '.' ? '' : $dir.'/'; $len = mb_strlen($pre);
-        $q = $db->prepare("SELECT id,name FROM videos WHERE substr(path,1,?)=? AND instr(substr(path,?),'/')=0"); $q->execute([$len, $pre, $len + 1]);
+        $q = $db->prepare("SELECT id,name FROM videos WHERE substr(path,1,?)=? AND instr(substr(path,?),'/')=0 AND ".hidden_sql($db, 'videos')); $q->execute([$len, $pre, $len + 1]);
         $list = ep_list($r, $q->fetchAll(PDO::FETCH_ASSOC));
     }
     echo json_encode(['list' => $list]); exit;
 }
 if (!$db->query('SELECT 1 FROM videos LIMIT 1')->fetch()) scan($db);
 
-if ($a === 'related') {   // up to 16 videos, most shared tags first
-    $st = $db->prepare('SELECT v.*, COUNT(*) sh FROM tags a JOIN tags b ON a.tag=b.tag AND b.video_id!=a.video_id
-        JOIN videos v ON v.id=b.video_id WHERE a.video_id=? GROUP BY v.id ORDER BY sh DESC, v.sk LIMIT 18');
-    $st->execute([(int)($_GET['id'] ?? 0)]);
-    echo json_encode(['videos' => shape($db, $st->fetchAll(PDO::FETCH_ASSOC))]); exit;
+if ($a === 'related') {   // up to 18 videos that share a tag. Random on every visit; more shared tags = better odds of being picked
+    $st = $db->prepare('SELECT b.video_id id, COUNT(*) sh FROM tags a JOIN tags b ON a.tag=b.tag AND b.video_id!=a.video_id
+        JOIN videos v ON v.id=b.video_id WHERE a.video_id=? AND '.hidden_sql($db).' GROUP BY b.video_id');
+    $st->execute([(int)($_GET['id'] ?? 0)]); $sh = []; $key = [];
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) { $sh[$r['id']] = (int)$r['sh']; $key[$r['id']] = log(mt_rand(1, mt_getrandmax()) / mt_getrandmax()) / ($r['sh'] ** 3); }   // weighted random sample (weight = shared^3)
+    arsort($key); $rows = [];
+    $one = $db->prepare('SELECT * FROM videos WHERE id=?');
+    foreach (array_slice(array_keys($key), 0, 18) as $id) { $one->execute([$id]); if ($r = $one->fetch(PDO::FETCH_ASSOC)) $rows[] = $r + ['sh' => $sh[$id]]; $one->closeCursor(); }
+    echo json_encode(['videos' => shape($db, $rows)]); exit;
 }
 
 $per = 24; $lim = min(300, (int)($_GET['limit'] ?? 0)); $page = (int)($_GET['page'] ?? 0); $w = ['1']; $p = [];
@@ -796,6 +818,15 @@ $bad = array_slice(array_filter(array_map('trim', explode(',', (string)($_GET['b
 if ($bad) { $or = []; foreach ($bad as $b) { [$be, $bv, $ba] = explode('|', $b); $or[] = "(v.path LIKE ? AND COALESCE(v.vc,'')=? AND COALESCE(v.ac,'')=?)"; array_push($p, '%.' . $be, $bv, $ba); } $w[] = '(' . implode(' OR ', $or) . ')'; }
 $minlen = max(0, (int)($_GET['minlen'] ?? 0)); if ($minlen) $w[] = 'v.dur>='.$minlen;   // filters: length / quality
 $minh = max(0, (int)($_GET['minh'] ?? 0)); if ($minh) $w[] = 'v.h>='.$minh;
+$maxlen = max(0, (int)($_GET['maxlen'] ?? 0)); if ($maxlen) $w[] = '(v.dur>0 AND v.dur<'.$maxlen.')';
+$days = max(0, (int)($_GET['days'] ?? 0)); if ($days) $w[] = 'v.mtime>='.(time() - $days * 86400);
+$ext = (string)($_GET['ext'] ?? ''); if (preg_match('/^[a-z0-9]{1,5}$/', $ext)) $w[] = "v.path LIKE '%.$ext'";
+if (($by = (string)($_GET['by'] ?? '')) !== '') {
+    $um = up_map();
+    if ($by === up_owner()) { $others = array_keys(array_filter($um, fn($u) => $u !== $by)); if ($others) { $w[] = 'v.path NOT IN(SELECT value FROM json_each(?))'; $p[] = json_encode($others, JSON_UNESCAPED_UNICODE); } }
+    else { $w[] = 'v.path IN(SELECT value FROM json_each(?))'; $p[] = json_encode(array_keys(array_filter($um, fn($u) => $u === $by)), JSON_UNESCAPED_UNICODE); }
+}
+$hid = hidden_sql($db); if ($hid !== '1') $w[] = $hid;
 $SORTS = ['long' => 'v.dur DESC, v.id', 'short' => '(v.dur IS NULL OR v.dur<=0), v.dur, v.id', 'res' => 'v.h DESC, v.id', 'name' => 'v.name COLLATE NOCASE, v.id', 'name-desc' => 'v.name COLLATE NOCASE DESC, v.id', 'new' => 'v.id DESC', 'old' => 'v.id', 'size' => 'v.size DESC, v.id', 'folder' => 'v.sk'];
 $sort = (string)($_GET['sort'] ?? '');
 if (isset($SORTS[$sort]) && $view !== 'recent' && $view !== 'resume') $order = $SORTS[$sort];   // Recent / Continue keep their own order (newest first)
@@ -836,6 +867,7 @@ if ($page === 0 && empty($_GET['lite'])) {   // tag list is cached on disk until
     }
     $res['tags'] = $tc['tags'];
     foreach (array_slice(vart_counts($db), 0, 200, true) as $n => $c) $res['tags'][] = ['tag' => 'artist:'.$n, 'c' => $c, 'm' => 1, 'kd' => 9, 'ar' => 1];   // artists join the tag list (the row "Artist"): written by hand, so not part of the cached tags
+    if (hidden_tags()) $res['tags'] = array_values(array_filter($res['tags'], fn($t) => !in_array($t['tag'], hidden_tags(), true)));
     $res['rev'] = $rv; $res['types'] = vtypes(); $res['assign'] = vassign($db) ?: new stdClass;
 }
 echo json_encode($res);

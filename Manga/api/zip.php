@@ -5,6 +5,7 @@
 error_reporting(0); ini_set('display_errors', '0'); set_time_limit(0);
 require __DIR__.'/../lib/fs.php';
 require __DIR__.'/../../Shared/zipstream.php';
+require_once __DIR__.'/../../Shared/dlslots.php';
 
 function mz_clean($rel) {   // [canonical path, real file or folder] or null  (also rejects "." = the whole library)
     $rel = trim(str_replace('\\', '/', (string)$rel), '/');
@@ -33,7 +34,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $items[] = ['name' => zs_unique($title.'.zip', $used), 'zip' => $inner, 'mtime' => filemtime($real)];
         }
     }
-    if (isset($_POST['check'])) { header('Content-Type: application/json'); echo json_encode(['count' => count($items), 'bytes' => $bytes]); exit; }
+    if (isset($_POST['check'])) { header('Content-Type: application/json'); $busy = dl_busy(); echo json_encode($busy ? ['error' => $busy] : ['count' => count($items), 'bytes' => $bytes]); exit; }
+    dl_take();
     if (!$items) { http_response_code(404); exit('Nothing to download'); }
     if (count($items) === 1) {   // one pick: no zip around the zip
         $i = $items[0];
@@ -48,5 +50,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $c = mz_clean($_GET['folder'] ?? $_GET['path'] ?? '');
 if (!$c) { http_response_code(404); exit('Folder not found'); }
 [$rel, $dir] = $c;
+dl_take();
 if (is_file($dir)) { zs_headers('application/octet-stream', basename($dir), filesize($dir)); readfile($dir); exit; }   // already an archive
 zs_send(basename($rel).'.zip', mz_folder($dir, basename($rel)));

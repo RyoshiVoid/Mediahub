@@ -89,6 +89,7 @@
         }
         skipDir = 0;
         const parent = parentOf(p);
+        d.siblings = d.siblings.filter(n => n === d.title || !isHid(join(parent, n)));
         if (L.path !== parent) { if (!await showListing(parent)) return; }
         if (keepAuto) keepAuto = false; else setAuto(false);   // auto-scroll stays on when you go to the next/previous chapter, not when you reopen one
         endCount = 0; endClock = 0;

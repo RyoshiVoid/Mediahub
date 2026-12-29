@@ -10,7 +10,7 @@
             const s = cont.querySelector('.gsent'); if (s) io.observe(s);
             if (cont === mgrid) { paintSel(); pgScan(); }   // freshly drawn cards show whether they are ticked, and get their page count
         }
-        return {set(a, empty) { items = a; n = 0; io.disconnect(); cont.innerHTML = a.length ? '' : `<div class="fmsg gmsg">${empty || '<b>Nothing here</b>'}</div>`; more(); }, items: () => items};
+        return {set(a, empty) { a = a.filter(x => x.pg !== undefined ? !isHid(x.path) : !isHid(typeof x === 'string' ? join(L.path, x) : x.vs && x.vs.path || x.p)); items = a; n = 0; io.disconnect(); cont.innerHTML = a.length ? '' : `<div class="fmsg gmsg">${empty || '<b>Nothing here</b>'}</div>`; more(); }, items: () => items};
     }
     function emptyMsg() {   // what an empty list says depends on why it is empty
         const filt = S.q.trim() || S.tags.size || S.status;
@@ -63,6 +63,7 @@
     }
     function renderMain() {
         paintViews();
+        if (S.view === 'lib' && mfilterOn()) { $('crumbs').hidden = false; renderFiltered(); return; }
         if (S.view === 'lib' && L.gname && L.ginfo) {   // a chapter's card lies over the library, which stays drawn behind it
             applyFilter(); mainLazy.set(view.map(n => ({n, p: join(L.path, n), vs: L.vs && L.vs[n]})), emptyMsg());
             const tot = L.ginfo.pages, cap = L.pgAll ? tot : Math.min(tot, 10);
@@ -74,7 +75,7 @@
         const w = words();
         let list = S.view === 'fav' ? ST.favs.filter(f => !S.status || (S.status === '_none' ? !f.s : f.s === S.status)).map(f => f.p) : ST.recent;
         if (S.view === 'fav' && S.sort === 'name-desc') list = list.slice().reverse();
-        mainLazy.set(list.map(p => VMETA[p] ? {n: VMETA[p].title, p, vs: VMETA[p]} : ({n: p.split('/').pop(), p, sub: parentOf(p)})).filter(it => { const f = fold(it.p); return w.every(x => f.includes(x)); }), emptyMsg());   // chapters show their series name underneath
+        mainLazy.set(list.map(p => VMETA[p] ? {n: VMETA[p].title, p, vs: VMETA[p]} : ({n: p.split('/').pop(), p, sub: parentOf(p)})).filter(it => { if (mfilterOn() && !(IDX[it.p] && mmatch(it.p))) return false; const f = fold(it.p); return w.every(x => f.includes(x)); }), emptyMsg());   // chapters show their series name underneath
         $('mtags').hidden = true; $('crumbs').hidden = true; $('sinfo').hidden = true; $('sch').hidden = true; $('cmore').hidden = true;
     }
     $('mviews').onclick = async e => {

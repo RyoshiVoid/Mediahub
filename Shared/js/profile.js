@@ -18,6 +18,9 @@
   function date(t) { return t ? new Date(t * 1000).toLocaleDateString() : 'never'; }
   function ago(ts) { var d = Math.max(0, Date.now() / 1000 - ts); if (d < 3600) return Math.max(1, Math.floor(d / 60)) + ' min ago'; if (d < 86400) return Math.floor(d / 3600) + ' h ago'; return date(ts); }
   var uid = new URLSearchParams(location.search).get('u') || '';
+  var st = document.createElement('style');
+  st.textContent = '.pf-ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;animation:pfin .35s ease-out}.pf-ups a{color:inherit;text-decoration:none;min-width:0;transition:translate .2s}.pf-ups a:hover{translate:0 -3px}.pf-ups img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}.pf-ups span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85em}@keyframes pfin{from{opacity:0;translate:0 10px}}@media (prefers-reduced-motion:reduce){.pf-ups,.pf-ups a{animation:none;transition:none}}';
+  document.head.appendChild(st);
   function load() {
     Promise.all([get('?u=' + encodeURIComponent(uid)), get('?a=people')]).then(function (r) {
       var d = r[0], pe = r[1];
@@ -63,6 +66,10 @@
       main.appendChild(h('div', {class: 'pf-tools'}, [h('button', {type: 'button', class: 'pf-btn primary', onclick: function () { post(new URLSearchParams({a: 'bio', bio: ta.value})).then(function (r) { msg.textContent = r.error || 'Saved'; }); }}, 'Save'), h('a', {class: 'pf-btn', href: 'settings.php#accounts', onclick: function (e) { if (window.HubAccountForm && window.HubAccountForm(p.display, load)) e.preventDefault(); }}, 'Change name or password')]));
     } else if (p.bio) { main.appendChild(h('h3', {}, 'About')); main.appendChild(h('p', {class: 'pf-bio'}, p.bio)); }
     main.appendChild(msg);
+    var ups = p.uploads || [];
+    main.appendChild(h('h3', {}, 'Uploaded videos' + (ups.length ? ' (' + ups.length + (ups.length >= 200 ? '+' : '') + ')' : '')));
+    if (!ups.length) main.appendChild(h('p', {class: 'pf-sub'}, 'Nothing yet.'));
+    else main.appendChild(h('div', {class: 'pf-ups'}, ups.map(function (v) { return h('a', {href: 'Video/#v' + v.id}, [h('img', {loading: 'lazy', alt: '', src: 'Video/thumb.php?id=' + v.id}), h('span', {}, v.name)]); })));
     main.appendChild(h('h3', {}, 'Recent comments'));
     if (!p.recent.length) main.appendChild(h('p', {class: 'pf-sub'}, 'Nothing yet.'));
     p.recent.forEach(function (c) {

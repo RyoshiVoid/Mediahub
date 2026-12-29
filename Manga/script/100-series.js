@@ -5,10 +5,12 @@
     function renderSch() {   // chapter list under the header of a chapter page: the next chapters of its series (or more by the same artist)
         const el = $('sch'), s = L.ginfo; if (!(L.gname && s)) { el.hidden = true; return; }
         const se = s.series, src = se ? {label: 'Chapters', list: se.list} : (s.related && s.related.list && s.related.list.length ? s.related : {label: 'Chapters', list: [{path: s.path, title: s.title, pages: s.pages}]}); if (!src || !src.list || !src.list.length) { el.hidden = true; return; }
-        const list = src.list; el.hidden = false;
+        const list = src.list.filter(c => !isHid(c.path)); el.hidden = false;
         el.innerHTML = `<h3>${esc(src.label)} <small>${list.length}</small></h3><div class="chl">${list.map(c => `<a class="chi${c.path === s.path ? ' cur' : ''}" href="${chHash(c.path)}"><img loading="lazy" src="api/cover.php?path=${q(c.path)}" alt="" onerror="this.classList.add('x')"><span>${esc(disp(c.title))}<small>${c.pages} page${c.pages === 1 ? '' : 's'}</small></span></a>`).join('')}</div>`;
         const box = el.querySelector('.chl'), cu = el.querySelector('.chi.cur'); if (cu) box.scrollTop = Math.max(0, cu.offsetTop - box.offsetTop - 4);   // a 2 row window onto all chapters, already at this one
     }
+    const upName = p => { const n = (window.MUP || {})[p.split('/')[0]]; return n && (window.HUB_USERS || {})[n] ? n : window.HUB_OWNER; };
+    const upLink = n => { const id = (window.HUB_USERS || {})[n]; return `<a class="upby" href="../profile.php${id ? '?u=' + id : ''}">${esc(n)}</a>`; };
     let sinfoKey = '', sinfoTok = 0, DIRECT = get('mdirect', '0') === '1';
     let ccKey = '';
     async function updateComments() {   // threads under the header: a chapter page = this chapter + its series; a series page = the series (ids, so they survive renames / moves)
@@ -27,11 +29,11 @@
         let d = null;
         if (L.gname && L.ginfo) {
             const s = L.ginfo, m = s.meta || {}, pos = posOf(s.path);
-            const rows = [['Artist', m.artist], ['Circle', m.circle], ['Parody', m.parody], ['Language', m.lang], ['Translated by', m.group], ['Event', m.event], ['ID', m.id], ['Flags', (m.flags || []).join(', ')]].filter(x => x[1]);
+            const rows = [['Artist', m.artist], ['Circle', m.circle], ['Parody', m.parody], ['Language', m.lang], ['Translated by', m.group], ['Event', m.event], ['ID', m.id], ['Flags', (m.flags || []).join(', ')], ['Uploaded by', upName(s.path)]].filter(x => x[1]);
             sinfoKey = key; el.hidden = false; el.className = 'sinfo';
             const se = s.series, chH = c => chHash(c.path);
             const strip = se ? `<div class="si-s"><a href="${se.path ? '#b=' + q(se.path) : '#b=' + q(se.cat) + '&v=' + se.id}">${esc(disp(se.title))}</a><span>${se.index ? 'chapter ' + se.index + ' of ' + se.total : ''}</span>${se.prev ? `<a class="sn" href="${chH(se.prev)}" title="${esc(se.prev.title)}">‹ Previous</a>` : ''}${se.next ? `<a class="sn" href="${chH(se.next)}" title="${esc(se.next.title)}">Next ›</a>` : ''}</div>` : `<div class="si-s"><a href="#b=${q(s.path.includes('/') ? s.path.split('/')[0] : '')}">${esc(s.path.includes('/') ? s.path.split('/')[0] : 'Library')}</a><span>single chapter · chapter 1 of 1</span></div>`;   // the series this chapter belongs to; a chapter that sits alone in its category is a series of one, so it gets the same strip
-            el.innerHTML = `<div class="si-c"><img src="${s.cover ? esc("../" + s.cover) : "api/cover.php?path=" + q(s.path)}" alt="" onerror="this.classList.add('x')"></div><div class="si-b">${strip}<h2>${esc(s.title)}</h2>${rows.length ? `<dl class="si-m">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(String(v))}</dd>`).join('')}</dl>` : ''}<p>${s.pages} page${s.pages === 1 ? '' : 's'}</p><div class="si-a"><button type="button" id="gread" class="pri">${pos && !isDone(pos) && pos.pg > 0 ? 'Read from the start' : 'Read'}</button>${pos && !isDone(pos) && pos.pg > 0 ? `<button type="button" id="gcont">Continue · page ${pos.pg + 1}</button>` : ''}<a class="si-dl" href="api/zip.php?folder=${q(s.path)}">Download .zip</a></div></div>`;
+            el.innerHTML = `<div class="si-c"><img src="${s.cover ? esc("../" + s.cover) : "api/cover.php?path=" + q(s.path)}" alt="" onerror="this.classList.add('x')"></div><div class="si-b">${strip}<h2>${esc(s.title)}</h2>${rows.length ? `<dl class="si-m">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${k === 'Uploaded by' ? upLink(v) : esc(String(v))}</dd>`).join('')}</dl>` : ''}<p>${s.pages} page${s.pages === 1 ? '' : 's'}</p><div class="si-a"><button type="button" id="gread" class="pri">${pos && !isDone(pos) && pos.pg > 0 ? 'Read from the start' : 'Read'}</button>${pos && !isDone(pos) && pos.pg > 0 ? `<button type="button" id="gcont">Continue · page ${pos.pg + 1}</button>` : ''}<a class="si-dl" href="api/zip.php?folder=${q(s.path)}">Download .zip</a></div></div>`;
             $('gread').onclick = () => { BMGO = {path: s.path, p: 0}; location.hash = '#o=' + q(s.path); };
             if ($('gcont')) $('gcont').onclick = () => { location.hash = '#o=' + q(s.path); };
             return;
@@ -52,7 +54,7 @@
         }
         sinfoKey = key; el.hidden = false; el.className = 'sinfo';
         const cont = d.paths ? posIdx.find(x => d.paths.includes(x)) : posIdx.find(x => x.startsWith(d.prefix));
-        el.innerHTML = `<div class="si-c"><img src="${esc(d.cover)}" alt="" onerror="this.classList.add('x')"></div><div class="si-b"><h2>${esc(disp(d.title))}</h2><p>${d.chapters} chapter${d.chapters === 1 ? '' : 's'} · ${d.pages} page${d.pages === 1 ? '' : 's'}${d.note ? ' · ' + d.note : ''}</p><div class="si-a">${cont ? `<button type="button" id="sicont" class="pri">${isDone(posOf(cont)) ? 'Next chapter' : 'Continue'} · ${esc(cont.split('/').pop())}</button>` : ''}${d.first ? `<button type="button" id="sifirst"${cont ? '' : ' class="pri"'}>Start from the first chapter</button>` : ''}<button type="button" id="sidirect" title="Chapters of a series can open their own page (info + pages) or go straight to the reader">${DIRECT ? 'Chapters: straight to the reader' : 'Chapters: open their page'}</button></div></div>`;
+        el.innerHTML = `<div class="si-c"><img src="${esc(d.cover)}" alt="" onerror="this.classList.add('x')"></div><div class="si-b"><h2>${esc(disp(d.title))}</h2><p>${d.chapters} chapter${d.chapters === 1 ? '' : 's'} · ${d.pages} page${d.pages === 1 ? '' : 's'}${d.note ? ' · ' + d.note : ''}</p>${window.HUB_OWNER ? `<p>Uploaded by ${upLink(upName(L.path))}</p>` : ''}<div class="si-a">${cont ? `<button type="button" id="sicont" class="pri">${isDone(posOf(cont)) ? 'Next chapter' : 'Continue'} · ${esc(cont.split('/').pop())}</button>` : ''}${d.first ? `<button type="button" id="sifirst"${cont ? '' : ' class="pri"'}>Start from the first chapter</button>` : ''}<button type="button" id="sidirect" title="Chapters of a series can open their own page (info + pages) or go straight to the reader">${DIRECT ? 'Chapters: straight to the reader' : 'Chapters: open their page'}</button></div></div>`;
         $('sidirect').onclick = () => { DIRECT = !DIRECT; store('mdirect', DIRECT ? '1' : '0'); sinfoKey = ''; renderMain(); };
         if (cont) $('sicont').onclick = () => resume(cont);
         if (d.first) $('sifirst').onclick = () => { location.hash = '#o=' + q(d.first); };
@@ -103,7 +105,7 @@
             if (g && L.gal && L.gal[g]) { const s = await getJSON('api/library.php?a=chapter&path=' + q(join(L.path, g))); if (tok !== rTok) return; if (s.kind === 'gallery') { L.gname = g; L.ginfo = s; } }
             sinfoKey = ''; renderMain(); scrollTo(0, 0);
         }
-        r ? await openReader(r, tok) : closeReader();
+        r ? await openReader(r, tok) : await Smooth.close(closeReader);
         if (tok === rTok && !selfNav) store('mlast', location.hash);
     }
     addEventListener('hashchange', e => {

@@ -99,10 +99,12 @@ function listParams() {   // the current search + filters + sort, the same for t
   const p = new URLSearchParams({q: S.q, tags: [...S.tags].join(','), view: S.view, status: S.status, sort: S.sort});
   if (S.view === 'resume') p.set('ids', resumeIds().join(','));
   if (S.minlen) p.set('minlen', S.minlen); if (S.minh) p.set('minh', S.minh); if (S.cant) p.set('bad', BADC || 'none|none|none');
+  const [lo, hi] = (S.f.dur || '').split('-'); if (+lo) p.set('minlen', lo); if (+hi) p.set('maxlen', hi);
+  for (const k of ['days', 'minh', 'ext', 'by']) if (S.f[k]) p.set(k, S.f[k]);
   return p;
 }
 function emptyHTML() {   // what an empty list says depends on why it is empty
-  const filt = S.q.trim() || S.tags.size || S.status;
+  const filt = S.q.trim() || S.tags.size || S.status || Object.values(S.f).some(Boolean) || (typeof FB !== 'undefined' && FB.hidden().length);
   if (S.view === 'resume' && !filt) return '<div class="gmsg"><b>Nothing to continue yet</b>Turn on “Remember position” in a video’s options (or in Settings): videos you stop halfway show up here, on every device that uses this server.</div>';
   if (S.view === 'fav' && !filt) return '<div class="gmsg"><b>No favourites yet</b>Tap the heart on a video to keep it here.</div>';
   if (S.view === 'recent' && !filt) return '<div class="gmsg"><b>Nothing watched yet</b>The last videos you play show up here.</div>';

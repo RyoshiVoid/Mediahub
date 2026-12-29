@@ -21,7 +21,7 @@ async function openPlayer(id, mode = 'push', autoplay = false, startAt = 0) {
   v.pause(); v.src = srcOf(cur); v.defaultPlaybackRate = v.playbackRate = spd;
   resetUI();   // the previous video's time, seek position and play/pause icon must not survive the switch
   if (autoplay) v.play().catch(() => {});   // opening a video does not start it
-  $('#title').textContent = cur.name; $('#vinfo').textContent = vinfoText(cur); $('#dl').href = cur.play; $('#dl').download = cur.file; $('#newtag').value = ''; stage.classList.remove('hide');
+  $('#title').textContent = cur.name; $('#vinfo').textContent = vinfoText(cur); $('#dl').href = cur.play + (cur.play.includes('?') ? '&dl=1' : ''); $('#dl').download = cur.file; $('#newtag').value = ''; stage.classList.remove('hide');
   $('#warn').textContent = '';   // no guessing before the player has tried
   if (window.convAfterOpen) convAfterOpen();   // Video/conv.js: offers to make a copy that plays here, and resumes a conversion that is already running
   clearTimeout(qPoll); qPoll = 0; paintQ(); $('#player').scrollTop = 0; drawTags(); paintHeart(); related(id); episodes(id); loadSubs(id); updateSession();
@@ -47,7 +47,7 @@ $('#lockb').onclick = () => setLock(true);
 $('#close').onclick = () => {   // closes the player for good, however many videos were opened on the way
   const n = pushed; pushed = 0;
   if (n > 0 && history.state?.p === 1) { history.go(-n); setTimeout(() => { if (!$('#player').hidden) { history.replaceState(null, '', location.pathname + location.search); closePlayer(); } }, 400); return; }   // (popstate closes it; this only runs if the browser did not)
-  history.replaceState(null, '', location.pathname + location.search); closePlayer();
+  history.replaceState(null, '', location.pathname + location.search); Smooth.close(closePlayer);
 };
 $('#backtop').onclick = () => {   // the video you watched before this one (opened from Related / Episodes / Next), like the mouse's Back button; with none left it returns to the list. The X next to it closes everything at once.
   const id = vstack.pop(); if (id != null) openPlayer(id, 'back', true); else $('#close').click();
@@ -56,7 +56,7 @@ $('#player').onclick = e => { if (e.target.id === 'player') $('#close').click();
 addEventListener('popstate', () => {
   const id = +location.hash.slice(2);
   if (!id && !$('#player').hidden && vstack.length) { const pid = vstack.pop(); history.pushState({p: 1}, '', '#v' + pid); openPlayer(pid, 'back', true); return; }   // mouse button 4 / swipe back = the previous video first, the list when there is none
-  id ? openPlayer(id, 'none') : $('#player').hidden || closePlayer();
+  id ? openPlayer(id, 'none') : $('#player').hidden || Smooth.close(closePlayer);
 });
 
 const openCard = e => {

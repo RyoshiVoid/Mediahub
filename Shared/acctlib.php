@@ -194,6 +194,7 @@ function acct_need() {   // the lowest role (1 guest, 2 member, 3 owner) that ma
             if ($a === 'bulk' && $m) { $o = (string)($_POST['op'] ?? ''); return $o === 'fav' ? 1 : (in_array($o, ['delete', 'rename'], true) ? 3 : 2); }
             if (in_array($a, ['tag', 'edit', 'thumb', 'tagkind', 'subup', 'subdel', 'lite', 'audiosw', 'scan'], true) && ($m || $a === 'lite' || $a === 'audiosw' || $a === 'scan')) return 2;
             return 1;
+        case 'Shared/api/upload.php': return 3;
         case 'Video/segments.php': return $m ? 2 : 1;
         case 'Video/zip.php': case 'Manga/api/zip.php': return 2;
         case 'Video/selftest.php': case 'Manga/selftest.php': case 'Manga/api/delete.php': case 'Manga/api/sort.php': case 'Shared/bin.php': case 'bin.php': case 'folders.php': case 'Shared/api/backup.php': return 3;

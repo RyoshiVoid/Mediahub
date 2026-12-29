@@ -563,7 +563,7 @@ function art_paths($needle) {   // the paths whose artist contains the text (any
 }
 function backup_edit($fn) {   // rewrite the keys of tags.json + favs.json (renamed or erased paths), so old entries never come back on a new file
     backup_flush();   // a backup that was asked for earlier in this request is made first (same order as before)
-    foreach ([BK, FAVBK, VART] as $f) {
+    foreach ([BK, FAVBK, VART, __DIR__.'/../../storage/uploaders.json'] as $f) {
         if (!is_file($f)) continue;
         $d = json_decode(file_get_contents($f), true); if (!is_array($d)) continue;
         $o = []; foreach ($d as $p => $v) { $np = $fn((string)$p); if ($np !== null) $o[$np] = $v; }

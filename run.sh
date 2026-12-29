@@ -5,7 +5,7 @@
 #   - no sudo needed: a port above 1024 is open to everybody.  (Port 80 without sudo:  sudo setcap 'cap_net_bind_service=+ep' "$(readlink -f "$(command -v php)")" )
 #   - once, if you ran it with sudo before, the files it made belong to root:   sudo chown -R "$USER":"$USER" storage
 cd "$(dirname "$0")" || exit 1
-export PHP_CLI_SERVER_WORKERS="${WORKERS:-8}"
+export PHP_CLI_SERVER_WORKERS="${WORKERS:-16}"
 # Own PHP in bin/ (the folder with the big built-in files). Downloaded once; on later starts you are ASKED before a newer 8.3 release replaces it.
 # Upstream's smaller "common" PHP build has no OPcache, which this launcher relies on, so the bundle stays "bulk".
 PHP_URL=https://dl.static-php.dev/static-php-cli/bulk

@@ -29,7 +29,7 @@ $('#vres').onchange = e => { S.minh = +e.target.value; scrollTo(0, 0); load(true
 $('#vsort').onchange = e => { S.sort = e.target.value; if (window.Hub) Hub.set({vsort: S.sort}); scrollTo(0, 0); load(true); };   // remembered (Settings > Video shows the same choice)
 function goHome() {   // clears search + tags and returns to the top of the library
   if (!$('#player').hidden) { closePlayer(); history.replaceState(null, '', location.pathname + location.search); }
-  S.q = ''; S.tags.clear(); S.view = 'all'; S.status = ''; S.cant = false; $('#vcant').classList.remove('on'); paintViews(); $('#q').value = ''; sug.hidden = true; renderTags(); load(true); scrollTo(0, 0);
+  S.q = ''; S.f = {}; S.tags.clear(); S.view = 'all'; S.status = ''; S.cant = false; $('#vcant').classList.remove('on'); paintViews(); $('#q').value = ''; sug.hidden = true; if (typeof FB !== 'undefined') FB.paint(); renderTags(); load(true); scrollTo(0, 0);
 }
 $('#home').onclick = goHome;
 

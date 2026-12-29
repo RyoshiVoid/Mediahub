@@ -326,7 +326,7 @@ if (window.frameElement && window.frameElement.classList.contains('m-dict')) {
 (function () {
   var R = document.documentElement, WIN = '[role=dialog],[role=alertdialog],[role=menu],.hmodal,.bmodal,.cmenu,dialog,#pset,#player,#reader,.hubmenu';
   var busy = new Map(), mo;
-  function off() { return R.classList.contains('nofx') || R.classList.contains('m-still'); }
+  function off() { return R.classList.contains('nofx') || R.classList.contains('m-still') || R.classList.contains('sm-closing'); }
   function anim(e, done) {
     var a = e.animate([{opacity: 1}, {opacity: 0}], {duration: 240, easing: 'ease-out', fill: 'forwards'});
     var box = e.querySelector(':scope > .mbox');

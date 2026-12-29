@@ -15,7 +15,9 @@ foreach ($ids as $id) {
     $size = filesize($p); $bytes += $size;
     $files[] = ['name' => zs_unique($r['name'], $used), 'path' => $p, 'size' => $size, 'mtime' => filemtime($p)];
 }
-if (isset($_POST['check'])) { header('Content-Type: application/json'); echo json_encode(['count' => count($files), 'bytes' => $bytes]); exit; }
+require_once __DIR__.'/../Shared/dlslots.php';
+if (isset($_POST['check'])) { header('Content-Type: application/json'); $busy = dl_busy(); echo json_encode($busy ? ['error' => $busy] : ['count' => count($files), 'bytes' => $bytes]); exit; }
+dl_take();
 if (!$files) { http_response_code(404); exit('Nothing to download'); }
 if (count($files) === 1) { zs_headers('application/octet-stream', $files[0]['name'], $files[0]['size']); readfile($files[0]['path']); exit; }   // one video needs no zip
 zs_send('videos-'.date('Y-m-d_Hi').'.zip', $files);

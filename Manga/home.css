@@ -217,3 +217,5 @@ body.selecting .card .inf{visibility:hidden}
 #bmlist .bmgo{flex:none;min-width:78px;border-radius:99px;font-weight:700;color:#ffd24a}
 #bmlist .bmnote{flex:1;min-width:0;padding:9px 12px;border-radius:12px;font:inherit;font-size:16px}
 #bmlist .bmdel{flex:none;width:36px;height:36px;padding:0!important;border-radius:50%!important;color:#ff7b7b}
+body:not(.tedit) #mtags{display:none!important}
+.upby{color:var(--hub-acc,#d97757);text-decoration:none}.upby:hover{text-decoration:underline}

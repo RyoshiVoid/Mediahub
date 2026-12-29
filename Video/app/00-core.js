@@ -7,7 +7,7 @@ addEventListener('keydown', e => {   // registered first and in the capture phas
   e.preventDefault(); if (e.shiftKey && e.key.toLowerCase() === 'l' && !e.repeat) setLock(false);
 }, true);
 addEventListener('popstate', e => { if (locked && !$('#player').hidden) { e.stopImmediatePropagation(); history.pushState({p: 1}, '', location.hash || ('#v' + (cur ? cur.id : ''))); showLockHint(); } }, true);   // the browser's Back button (or a swipe back) does not close the video
-const S = {q: '', tags: new Set(), view: 'all', status: '', sort: (window.Hub && Hub.cfg.vsort) || '', minlen: 0, minh: 0, cant: false, page: 0, busy: false, done: false}, V = {}, order = [], TC = {};
+const S = {q: '', tags: new Set(), view: 'all', status: '', sort: (window.Hub && Hub.cfg.vsort) || '', minlen: 0, minh: 0, cant: false, f: {}, page: 0, busy: false, done: false}, V = {}, order = [], TC = {};
 let TAGS = [], EPS = [], REL = [];
 const STATUS = ['Finished', "I'm watching", 'Watch for later', 'Dropped', 'Weekly drop', 'For a rewatch later'];
 const SP = [1, 1.25, 1.5, 2, 0.5], BAD = ['mkv', 'ts', '265', 'hevc', 'h265'], PER = 24, ZL = .35, ZR = .65;

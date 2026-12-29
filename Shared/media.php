@@ -39,8 +39,10 @@ if (isset($_SERVER['HTTP_RANGE']) && preg_match('/^bytes=(\d*)-(\d*)$/', trim($_
     if ($start > $end || $start >= $size) { http_response_code(416); header('Content-Range: bytes */'.$size); exit; }
     http_response_code(206); header("Content-Range: bytes $start-$end/$size");
 }
+if (!empty($_GET['dl'])) header('Content-Disposition: attachment');
 header('Content-Length: '.($end - $start + 1));
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'HEAD') exit;
+if (!empty($_GET['dl'])) { require_once __DIR__.'/dlslots.php'; dl_take(); }
 @set_time_limit(0); ignore_user_abort(false); while (ob_get_level()) @ob_end_clean();
 $h = fopen($full, 'rb'); if (!$h) { http_response_code(500); exit; }
 fseek($h, $start); $left = $end - $start + 1;

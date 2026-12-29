@@ -3,7 +3,16 @@
 error_reporting(0); ini_set('display_errors', '0');
 require_once __DIR__.'/../authlib.php'; au_gate_json();
 require_once __DIR__.'/../sociallib.php';
+if (pdo_sqlite_ready() && is_file(dirname(__DIR__, 2).'/storage/library.db') && empty($_GET['a']) && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') require_once __DIR__.'/../../Video/lib/db.php';
 header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store');
+function pf_uploads($display) {   // videos this person uploaded, without the ones the viewer hid
+    if (!pdo_sqlite_ready() || !is_file(dirname(__DIR__, 2).'/storage/library.db')) return [];
+    require_once __DIR__.'/../../Video/lib/db.php'; require_once __DIR__.'/../../Video/lib/hidden.php'; require_once __DIR__.'/../uploaders.php';
+    global $db; $um = up_map(); $o = [];
+    foreach ($db->query('SELECT v.id,v.path,v.name FROM videos v WHERE '.hidden_sql($db).' ORDER BY v.mtime DESC') as $r)
+        if (up_name($um[$r['path']] ?? null) === $display) { $o[] = ['id' => (int)$r['id'], 'name' => pathinfo($r['name'], PATHINFO_FILENAME)]; if (count($o) >= 200) break; }
+    return $o;
+}
 $out = function ($d, $c = 200) { au_json($c, $d); }; $err = function ($m, $c = 400) use ($out) { $out(['error' => $m], $c); };
 $me = acct_current(); if (!$me) $err('Sign in first', 401);
 if ((int)$me['id'] === 0 && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' && ($_GET['a'] ?? '') !== 'people' && empty($_GET['u'])) $out(['ok' => 1, 'anon' => ['role' => $me['role'], 'via' => $me['via'], 'can_create_owner' => $me['via'] === 'loopback' && !acct_has_owner()]]);   // a guest without an account, or this computer before the owner account exists: nothing to show but the way to get one
@@ -25,6 +34,7 @@ if (!$POST) {
         $out(['ok' => 1, 'people' => $o, 'me' => (int)$me['id']]);
     }
     $uid = (int)(($_GET['u'] ?? '') ?: $me['id']); $o = pf_one($uid, $me); if (!$o) $err('No such person', 404);
+    $o['uploads'] = pf_uploads($o['display']);
     $out(['ok' => 1, 'profile' => $o, 'can_avatar' => soc_can_avatar()]);
 }
 au_csrf();

@@ -5,9 +5,12 @@ const dictWhy = (x, t) => x.dict && x.dict[t] ? x.dict[t] : '';   // tags of the
 const tagChip = (x, t) => (x.sys || []).includes(t)
   ? `<span class="${kc(t)} sys${S.tags.has(t) ? ' on' : ''}" title="Read from the video itself (its resolution)"><svg class="ic"><use href="#i-info"/></svg><i class="tgt" data-f="${esc(t)}" role="button" tabindex="0" title="${S.tags.has(t) ? 'Filter on: click to turn it off' : 'Show only videos with this tag'}">${esc(t)}</i></span>`
   : `<span class="${kc(t)}${dictWhy(x, t) ? ' dct' : ''}${S.tags.has(t) ? ' on' : ''}">${dictWhy(x, t) ? '<svg class="ic"><use href="#i-book-open"/></svg>' : ''}<i class="tgt" data-f="${esc(t)}" role="button" tabindex="0" title="${dictWhy(x, t) ? esc('From the name dictionary: ' + dictWhy(x, t)) : S.tags.has(t) ? 'Filter on: click to turn it off' : 'Show only videos with this tag'}">${esc(t)}</i> <u data-t="${esc(t)}" role="button" aria-label="Remove tag ${esc(t)}" title="${dictWhy(x, t) ? 'Never tag this video with it again' : 'Remove this tag from the video'}">×</u></span>`;
+const profileURL = n => { const id = (window.HUB_USERS || {})[n]; return '../profile.php' + (id ? '?u=' + id : ''); };
 const drawArtist = () => {   // [ ARTIST | name ] right above the tags: click the name = only this artist's videos
   const a = cur && cur.artist, el = $('#vartist'), on = a && S.tags.has('artist:' + a); el.hidden = !a;
   el.innerHTML = a ? `<button type="button" class="vart${on ? ' on' : ''}" data-f="${esc('artist:' + a)}" title="${on ? 'Filter on: click to turn it off' : 'Show only videos by ' + esc(a)}"><b>Artist</b><span>${esc(a)}</span></button>` : '';
+  let by = $('#vby'); if (!by) { by = document.createElement('p'); by.id = 'vby'; el.after(by); }
+  by.innerHTML = cur && cur.by ? `Uploaded by <a href="${esc(profileURL(cur.by))}">${esc(cur.by)}</a>` : '';
 };
 const drawTags = () => { drawArtist(); $('#vtags').innerHTML = cur.tags.map(t => tagChip(cur, t)).join(''); $('#vtags').closest('.vtagrow').hidden = !cur.tags.length; };
 function playerFilter(tag) {   // a tag or the artist clicked in the player: show only those videos, click again = off

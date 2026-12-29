@@ -151,7 +151,7 @@
   }
 
   function start() {
-    watchGrid($('grid'), false); watchGrid($('mgrid'), true); overlay($('player'), true); overlay($('reader'), false);
+    watchGrid($('grid'), false); watchGrid($('mgrid'), true); 
     mangaZoom(); hoverCards($('grid')); hoverCards($('mgrid')); hoverCards($('folderGrid'));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

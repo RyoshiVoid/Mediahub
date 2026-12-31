@@ -1,6 +1,7 @@
     /* ---------- series page header: cover, title, chapters / pages, Start / Continue.  Also the category bar (how loose chapters are grouped) ---------- */
     const CAPN = () => matchMedia('(max-width: 700px)').matches ? 4 : 6;   // chapters shown before "Show more": 4 on a phone, 6 on a computer
     const chHash = p => '#b=' + q(parentOf(p)) + '&g=' + q(p.split('/').pop());
+    const topOfPage = () => { $('mlay').scrollTop = 0; scrollTo(0, 0); };   // the header card scrolls inside #mlay on a phone: open every chapter / series at its top
     $('cmore').onclick = () => { L.pgAll = !L.pgAll; renderMain(); };   // gallery page: the first 4 / 6 pages, this shows the rest
     function renderSch() {   // chapter list under the header of a chapter page: the next chapters of its series (or more by the same artist)
         const el = $('sch'), s = L.ginfo; if (!(L.gname && s)) { el.hidden = true; return; }
@@ -79,7 +80,7 @@
         L = {path: b, dirs: d.dirs, manual: mnl(d.manual), ready: true, dict: d.dict || {}, coll, vs, gal, vid: 0, vmem: [], vinfo: null, gname: '', ginfo: null}; S.q = ''; S.tags.clear(); S.view = 'lib'; S.status = '';
         $('msearch').value = ''; $('chapterSearch').value = ''; msug.hidden = true;
         if (PEND && (PEND.path || '') === b) { const c = PEND; PEND = null; S.q = c.q || ''; S.tags = new Set(c.tags || []); S.view = c.view || 'lib'; S.status = c.status || ''; if (c.sort != null) S.sort = c.sort; $('msearch').value = S.q; paintViews(); }   // a collection that lives in another folder: now that the folder is open, its search is applied
-        derive(); renderCrumbs(); renderMain(); renderDrawer(); $('scanCount').textContent = `${d.dirs.length} folders`;
+        derive(); renderCrumbs(); renderMain(); renderDrawer(); topOfPage(); $('scanCount').textContent = `${d.dirs.length} folders`;
         return true;
     }
     async function route() {
@@ -97,13 +98,13 @@
             L.vid = 0; L.vmem = []; L.vinfo = null;
             L.showAll = false;
             if (v) { const s = await getJSON('api/library.php?a=series&id=' + v); if (tok !== rTok) return; if (s.list) { L.vid = v; L.vinfo = s; L.vmem = s.list.map(c => c.path.split('/').pop()); } }
-            sinfoKey = ''; renderMain(); scrollTo(0, 0);
+            sinfoKey = ''; renderMain(); topOfPage();
         }
         if ((L.gname || '') !== g) {   // #b=<category>&g=<folder>: the page of one gallery / single chapter
             L.gname = ''; L.ginfo = null;
             L.pgAll = false;
             if (g && L.gal && L.gal[g]) { const s = await getJSON('api/library.php?a=chapter&path=' + q(join(L.path, g))); if (tok !== rTok) return; if (s.kind === 'gallery') { L.gname = g; L.ginfo = s; } }
-            sinfoKey = ''; renderMain(); scrollTo(0, 0);
+            sinfoKey = ''; renderMain(); topOfPage();
         }
         r ? await openReader(r, tok) : $('reader').hidden ? closeReader() : await Smooth.close(closeReader);   // the closing animation only when the reader is really open
         if (tok === rTok && !selfNav) store('mlast', location.hash);
@@ -168,4 +169,3 @@
     let ty = 0; reader.addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, {passive: true});
     reader.addEventListener('touchend', e => { if (ty - e.changedTouches[0].clientY > 40 && atEnd()) countEnd(); }, {passive: true});
     paintRS();
-

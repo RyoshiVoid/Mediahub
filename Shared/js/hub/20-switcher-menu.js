@@ -76,7 +76,10 @@
       '<div class="hd-body">' +
       '<nav class="hd-list" aria-label="Sections">' +
       go(target('hub'), 'layout-grid', 'Hub', '', sec === 'hub') +
-      ['video', 'manga'].map(function (s) { return go(sec === s ? BP + SECT[s].dir : target(s), SECT[s].icon, SECT[s].name, '', sec === s); }).join('') +
+      ['video', 'manga'].map(function (s) {
+        return go(sec === s ? BP + SECT[s].dir : target(s), SECT[s].icon, SECT[s].name, '', sec === s) +
+          '<button type="button" class="hm-go hm-up ownonly" data-accept="' + (s === 'manga' ? '.cbz,.zip' : 'video/*,.mkv,.ts') + '">' + ico('upload') + '<span>Upload</span><em>' + SECT[s].name + '</em></button>';
+      }).join('') +
       '<span class="hd-sep" aria-hidden="true"></span>' +
       go(BP + 'settings.php#dictionary', 'book-open', 'Dictionary', '', false) +
       (sec === 'video' || sec === 'manga' ? '<button type="button" class="hm-go hm-bin ownonly" data-bin="' + binSec + '">' + ico('trash-2') + '<span>Recycle bin</span></button>' : go(BP + 'settings.php#bin', 'trash-2', 'Recycle bin', '', false)) +
@@ -116,6 +119,7 @@
         return;
       }
       if (t.classList.contains('hm-bin')) { closeMenu(true); e.preventDefault(); if (window.HubSettings) window.HubSettings.open('#bin'); else location.href = target('settings') + '#bin'; return; }
+      if (t.classList.contains('hm-up')) { e.preventDefault(); closeMenu(true); if (window.HubUpload) window.HubUpload.pick(t.dataset.accept || '', t.querySelector('span')); return; }
       if (t.dataset.i != null) { var it = menuItems[+t.dataset.i]; closeMenu(true); if (it && it.run) it.run(); return; }
       if (t.classList.contains('hm-go')) closeMenu(true);
     });

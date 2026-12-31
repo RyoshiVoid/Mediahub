@@ -8,7 +8,7 @@ window.FilterBar = function (cfg) {
   const still = () => R.classList.contains('nofx') || R.classList.contains('m-still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const anim = (el, frames, ms = 380, delay = 0) => { if (el && !still()) el.animate(frames, {duration: ms, delay, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards'}); };
   const E = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const SECTIONS = {tags: 'Tags', cat: 'Categories', franchise: 'Franchise', char: 'Characters', artist: 'Artists'};
+  const SECTIONS = {tags: 'Tags', ...(cfg.kind === 'video' ? {cat: 'Categories'} : {}), franchise: 'Franchise', char: 'Characters', artist: 'Artists'};
   const RADIOS = {   // every filter of both libraries. Duration and Quality only exist for videos (a manga has no length or resolution to filter on)
     days: ['Date added', [['', 'Any time'], ['1', 'Last 24 hours'], ['7', 'Last week'], ['30', 'Last month'], ['365', 'Last year']]],
     ...(cfg.kind === 'video' ? {

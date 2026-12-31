@@ -8,7 +8,7 @@
     <button id="homeBtn" aria-label="Manga home" title="Manga home: back to the top of the library"><svg class="ic"><use href="#i-house"/></svg></button>
     <div class="sw"><input id="msearch" type="search" placeholder="Search folders or tags…  ( / )" autocomplete="off" aria-label="Search manga"><div id="msug" class="glass" hidden></div></div>
     <span class="hright">
-      <?php if (acct_role() === 'owner'): ?><button id="upbtn" type="button" data-accept=".cbz,.zip" title="Upload a .cbz or .zip"><svg class="ic"><use href="#i-upload"/></svg> <span>Upload</span></button><?php endif; ?><a href="../index.php?home=1" class="hubl" aria-label="Hub"><svg class="ic"><use href="#i-layout-grid"/></svg></a>
+      <a href="../index.php?home=1" class="hubl" aria-label="Hub"><svg class="ic"><use href="#i-layout-grid"/></svg></a>
     </span>
 </header>
 <div id="stk">
@@ -163,6 +163,5 @@
 <script src="script.php?v=<?= $mv ?>"></script>
 <link rel="stylesheet" href="rplus.css?v=<?= @filemtime(__DIR__.'/rplus.css') ?>"><script src="rplus.js?v=<?= @filemtime(__DIR__.'/rplus.js') ?>"></script><script src="../Shared/js/surprise.js?v=<?= @filemtime(__DIR__.'/../Shared/js/surprise.js') ?>"></script><script src="../Shared/js/stickytags.js?v=<?= @filemtime(__DIR__.'/../Shared/js/stickytags.js') ?>"></script>
 <link rel="stylesheet" href="mplayer.css?v=<?= @filemtime(__DIR__.'/mplayer.css') ?>"><script src="mplayer.js?v=<?= @filemtime(__DIR__.'/mplayer.js') ?>"></script>
-<script src="../Shared/js/upload.js?v=<?= @filemtime(__DIR__."/../Shared/js/upload.js") ?>"></script>
 </body>
 </html>

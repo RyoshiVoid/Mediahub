@@ -115,8 +115,8 @@ function dict_export() {   // the same text format, so the dictionary can be edi
 
 /* ---------------- matching ---------------- */
 function dict_index($section = '') {   // [first token => [ [tokens, [entry ids], alias], ... longest first ]]  and  id => entry
-    $db = dict_db(); $E = []; foreach ($db->query('SELECT * FROM entries') as $r) $E[(int)$r['id']] = $r;
-    $by = []; foreach ($db->query('SELECT entry_id,norm,alias FROM aliases') as $r) { if ($section !== '' && !in_array($E[(int)$r['entry_id']]['section'] ?? '', ['', $section], true)) continue; $by[$r['norm']]['ids'][] = (int)$r['entry_id']; $by[$r['norm']]['alias'] = $r['alias']; }
+    $db = dict_db(); $E = []; foreach ($db->query('SELECT * FROM entries') as $r) { $r['_sec_ok'] = $section === '' || in_array($r['section'] ?? '', ['', $section], true); $E[(int)$r['id']] = $r; }
+    $by = []; foreach ($db->query('SELECT entry_id,norm,alias FROM aliases') as $r) { if (!$E[(int)$r['entry_id']]['_sec_ok']) continue; $by[$r['norm']]['ids'][] = (int)$r['entry_id']; $by[$r['norm']]['alias'] = $r['alias']; }
     $idx = []; foreach ($by as $norm => $v) { $t = explode(' ', $norm); $idx[$t[0]][] = [$t, $v['ids'], $v['alias']]; }
     foreach ($idx as &$l) usort($l, fn($a, $b) => count($b[0]) <=> count($a[0])); return [$idx, $E];
 }
@@ -134,7 +134,7 @@ function dict_match(array $sources, $idxE = null) {   // $sources = [['text' => 
     $accept = function ($id, $h) use (&$acc, &$why, $E) {
         if (!isset($acc[$id])) $acc[$id] = true; $why[$id][] = '“'.$h['alias'].'” in '.$h['label'];
         $c = $id; for ($up = 0; $up < 6; $up++) {   // a franchise brings its category, a category brings the category it sits in
-            $pid = (int)($E[$c]['parent_id'] ?? 0); if (!$pid || ($E[$pid]['type'] ?? '') !== 'category' || !in_array($E[$c]['type'], ['franchise', 'category'], true)) break;
+            $pid = (int)($E[$c]['parent_id'] ?? 0); if (!$pid || ($E[$pid]['type'] ?? '') !== 'category' || !in_array($E[$c]['type'], ['franchise', 'category'], true) || empty($E[$pid]['_sec_ok'])) break;
             if (!isset($acc[$pid])) { $acc[$pid] = true; $why[$pid][] = 'the category of “'.$E[$c]['name'].'”'; } $c = $pid;
         }
     };
@@ -153,7 +153,7 @@ function dict_match(array $sources, $idxE = null) {   // $sources = [['text' => 
                 foreach ($ch as $c) { $p = (int)$E[$c]['parent_id']; if ($p && isset($acc[$p])) $ok[] = $c; elseif (!$p || !$E[$c]['needs_parent']) $ok[] = $c; }
                 $withParent = array_filter($ok, fn($c) => $E[$c]['parent_id'] && isset($acc[(int)$E[$c]['parent_id']]));
                 if ($withParent) $ok = array_values($withParent);   // franchise evidence beats a bare name
-                if (count($ok) === 1 && count($ch) >= 1) { $c = $ok[0]; $accept($c, $h); if ($E[$c]['parent_id']) $accept((int)$E[$c]['parent_id'], ['alias' => $E[$c]['name'], 'label' => 'its character “'.$E[$c]['name'].'”']); $done[$k] = 1; $changed = true; }
+                if (count($ok) === 1 && count($ch) >= 1) { $c = $ok[0]; $accept($c, $h); $pid = (int)$E[$c]['parent_id']; if ($pid && !empty($E[$pid]['_sec_ok'])) $accept($pid, ['alias' => $E[$c]['name'], 'label' => 'its character “'.$E[$c]['name'].'”']); $done[$k] = 1; $changed = true; }
             }
         }
         if (!$changed) break;

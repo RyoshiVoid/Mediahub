@@ -79,9 +79,8 @@ html body .hub-gate{background:rgba(10,10,14,.55)!important;-webkit-backdrop-fil
 @keyframes m-open{from{opacity:0;translate:0 24px;scale:.97}}
 @keyframes m-slide{from{translate:100% 0}}
 /* opening a manga or a video */
-html:not(.nofx):not(.m-still) body :is(#player:not([hidden]),.hub-gate:not([hidden])){animation:m-fade .3s ease-out}
-html:not(.nofx):not(.m-still) body #reader:not([hidden]){animation:m-fade .3s ease-out}
-html:not(.nofx):not(.m-still) body #player:not([hidden])>.pcol,html:not(.nofx):not(.m-still) body.mplay :is(#sinfo,#mside){animation:m-open var(--m-open) var(--m-settle)}
+html:not(.nofx):not(.m-still) body .hub-gate:not([hidden]){animation:m-fade .3s ease-out}
+html:not(.nofx):not(.m-still) body.mplay :is(#sinfo,#mside){animation:m-open var(--m-open) var(--m-settle)}
 /* the three-lines menu */
 html:not(.nofx):not(.m-still) body .hubmenu:not([hidden]){animation:m-fade var(--m-open)}
 html:not(.nofx):not(.m-still) body .hubmenu:not([hidden]) .hdrawer{animation:m-slide .32s var(--m-settle)}
@@ -173,15 +172,13 @@ html[data-mtabs=instant] .m-pill.go{transition:none}
 html[data-mpress=off] body :is(.card,.world,button,.btn,.ibtn,a.chip):active{scale:1!important;transform:none!important}
 html:not(.nofx):not(.m-still)[data-mpress=bounce] body :is(.card,.world,button,.btn,.ibtn,a.chip){transition:scale .45s cubic-bezier(.34,2.4,.64,1)!important}
 html:not(.nofx):not(.m-still)[data-mpress=bounce] body :is(.card,.world,button,.btn,.ibtn,a.chip):active{scale:.9;transition-duration:80ms!important}
-@keyframes m-sheet{from{opacity:0;translate:0 45%}}
 html:not(.nofx):not(.m-still)[data-mdialog=sheet] body :is(.hmodal,.bmodal):not([hidden])>.mbox{animation:m-sheet var(--m-open) var(--m-settle)!important}
 html:not(.nofx):not(.m-still)[data-mdialog=grow] body :is(.hmodal,.bmodal):not([hidden])>.mbox{animation:m-grow var(--m-open) var(--m-settle)!important}
 html:not(.nofx):not(.m-still)[data-mdialog=fade] body :is(.hmodal,.bmodal):not([hidden])>.mbox{animation:m-fade var(--m-open)!important}
 html[data-mdialog=off] body :is(.hmodal,.bmodal,.mbox){animation:none!important}
 html:not(.nofx):not(.m-still)[data-mmenu=fade] body .hubmenu:not([hidden]) .hdrawer{animation:m-fade var(--m-open)!important}
 html[data-mmenu=off] body :is(.hubmenu,.hubmenu .hdrawer){animation:none!important}
-html:not(.nofx):not(.m-still)[data-mopen=up] body :is(#player:not([hidden]),#reader:not([hidden])){animation:m-sheet var(--m-open) var(--m-settle)!important}
-html[data-mopen=off] body :is(#player,#reader,#player>.pcol,#sinfo,#mside,.hub-gate){animation:none!important}
+html[data-mopen=off] body :is(#sinfo,#mside,.hub-gate){animation:none!important}
 /* "Always": keep our movement even when the device asks for less */
 html:not(.nofx):not(.m-still) #m-set{animation:m-fade var(--m-surface)}
 html:not(.nofx):not(.m-still) #m-set .m-sheet{animation:m-grow var(--m-open) var(--m-settle)}

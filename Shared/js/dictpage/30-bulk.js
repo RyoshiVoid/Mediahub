@@ -1,5 +1,5 @@
-  /* ---------------- bulk paste / export ---------------- */
-  async function bulk() {
+/* ---------------- bulk paste / export ---------------- */
+async function bulk() {
     const ex = await api('export');
     modal(`<h2>Paste or export</h2>
       <p class="sub">One line per franchise or artist. After <b>|</b> come its characters, separated by <b>;</b>. Other names go after <b>=</b>. A <b>?</b> after a character means “only when its franchise is found too”. Artists start with <b>@</b>. A category starts with <b>%</b> and lists its franchises after <b>|</b>.</p>
@@ -10,9 +10,27 @@
       <div class="dperr" id="ferr"></div><div class="acts"><button type="button" id="fcancel">Close</button><span class="grow"></span><button type="button" class="pri" id="bgo">Import</button></div>`);
     $('fcancel').onclick = closeModal;
     $('bgo').onclick = async () => {
-      $('bgo').disabled = true; const r = await api('import', {text: $('btx').value}); $('bgo').disabled = false;
-      if (r.error) { $('ferr').textContent = r.error; return; }
-      toast('Imported ' + (r.categories ? r.categories + ' categories, ' : '') + r.franchises + ' franchises, ' + r.artists + ' artists, ' + r.characters + ' characters' + learnedNote(r.learned)); if (r.errors && r.errors.length) { $('ferr').textContent = r.errors.slice(0, 3).join(' · '); } else closeModal(); load();
+        $('bgo').disabled = true;
+        const r = await api('import', { text: $('btx').value });
+        $('bgo').disabled = false;
+        if (r.error) {
+            $('ferr').textContent = r.error;
+            return;
+        }
+        toast(
+            'Imported ' +
+                (r.categories ? r.categories + ' categories, ' : '') +
+                r.franchises +
+                ' franchises, ' +
+                r.artists +
+                ' artists, ' +
+                r.characters +
+                ' characters' +
+                learnedNote(r.learned),
+        );
+        if (r.errors && r.errors.length) {
+            $('ferr').textContent = r.errors.slice(0, 3).join(' · ');
+        } else closeModal();
+        load();
     };
-  }
-
+}

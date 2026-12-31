@@ -28,7 +28,6 @@ html.hub-priv .au-q *{filter:none}
 html.perf-lite *:not(#hub-bg):not(#hub-bg *),html.perf-lite *::before,html.perf-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important}
 html.perf-lite .card,html.perf-lite .tcard{content-visibility:auto;contain-intrinsic-size:auto 240px}
 /* the card -> player zoom (fx.js) flies a picture as a background-image div: blur it too while privacy mode is on */
-html.hub-priv .fxghost{filter:blur(var(--priv-blur,18px)) saturate(.8)}
 
 /* ---- less GPU / CPU while something moves (Settings > Appearance > Background quality) ---- */
 html.hub-away *,html.hub-away *::before,html.hub-away *::after{animation-play-state:paused!important}

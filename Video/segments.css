@@ -1,11 +1,79 @@
-#segskip{position:absolute;right:16px;bottom:118px;z-index:6;padding:11px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:rgba(10,10,14,.82);color:#fff;font:700 .95rem/1 inherit;cursor:pointer}
-#segskip[hidden],#segp[hidden]{display:none}
-#segmarks{position:absolute;inset:0;pointer-events:none;z-index:1}
-#segmarks i{position:absolute;bottom:0;height:4px;border-radius:2px}
-#segp{flex:1 1 100%;order:8;display:flex;flex-direction:column;gap:8px}
-#segp .segrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-#segp input:not([type=checkbox]),#segp select{padding:8px 10px;border-radius:12px;font:inherit;font-size:16px}
-#segp input:not([type=checkbox]){width:7.5em}
-#segp b{min-width:4.5em}
-#segmarks .intro{background:#7f9c8b}#segmarks .recap{background:#8fa8b8}#segmarks .ending{background:#c49599}#segmarks .preview{background:#8f86b1}
-#segp b.intro{color:#8fab99}#segp b.recap{color:#8fa8b8}#segp b.ending{color:#c49599}#segp b.preview{color:#8f86b1}
+#segskip {
+  position: absolute;
+  right: 16px;
+  bottom: 118px;
+  z-index: 6;
+  padding: 11px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(10, 10, 14, 0.82);
+  color: #fff;
+  font: 700 0.95rem/1 inherit;
+  cursor: pointer;
+}
+#segskip[hidden],
+#segp[hidden] {
+  display: none;
+}
+#segmarks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+#segmarks i {
+  position: absolute;
+  bottom: 0;
+  height: 4px;
+  border-radius: 2px;
+}
+#segp {
+  flex: 1 1 100%;
+  order: 8;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#segp .segrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+#segp input:not([type='checkbox']),
+#segp select {
+  padding: 8px 10px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 16px;
+}
+#segp input:not([type='checkbox']) {
+  width: 7.5em;
+}
+#segp b {
+  min-width: 4.5em;
+}
+#segmarks .intro {
+  background: #7f9c8b;
+}
+#segmarks .recap {
+  background: #8fa8b8;
+}
+#segmarks .ending {
+  background: #c49599;
+}
+#segmarks .preview {
+  background: #8f86b1;
+}
+#segp b.intro {
+  color: #8fab99;
+}
+#segp b.recap {
+  color: #8fa8b8;
+}
+#segp b.ending {
+  color: #c49599;
+}
+#segp b.preview {
+  color: #8f86b1;
+}

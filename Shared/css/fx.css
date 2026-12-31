@@ -13,10 +13,6 @@
 .card.sk .skl.s{height:10px;margin-top:8px;width:46%}
 .fxhid{display:none!important}
 
-/* ---- 2/4. the player and the reader fade in (the card's picture zooms over it, see fx.js); the old slide-up would fight the zoom ---- */
-@keyframes fxfade{from{opacity:0}}   /* pure fade for every open, also when no card was clicked */
-html.fx body #player,html.fx body #reader{animation:fxfade .2s var(--hub-ease) both}
-.fxghost{position:fixed;z-index:2147483000;pointer-events:none;overflow:hidden;background-color:#000;background-position:center;background-size:cover;will-change:left,top,width,height}
 
 /* ---- 5. card hover highlight that slides between the cards ---- */
 fx-hl{display:block;position:absolute;left:0;top:0;z-index:0;pointer-events:none;opacity:0;will-change:transform;--fxc:var(--hub-acc,var(--accent,var(--acc,#3b82f6)));

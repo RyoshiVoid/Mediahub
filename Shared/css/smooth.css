@@ -1,10 +1,17 @@
-@keyframes sm-in{from{opacity:0;scale:.84;translate:0 32px}}
-@keyframes sm-out{to{opacity:0;scale:.9;translate:0 28px}}
-html:not(.nofx):not(.m-still):not([data-mopen=off]):not([data-mopen=up]) body :is(#player,#reader):not([hidden]){animation:sm-in .48s cubic-bezier(.22,1,.36,1)!important;transform-origin:var(--ox,50%) var(--oy,50%)}
-html:not([data-mopen=up]) body #player:not([hidden])>.pcol{animation:none!important}
-html.sm-closing::view-transition-old(root){animation:sm-out .32s cubic-bezier(.4,0,.6,1) both;z-index:2;mix-blend-mode:normal;transform-origin:var(--ox,50%) var(--oy,50%)}
+/* The ONLY place that animates the player and the reader opening and closing. Settings > Animations > "Opening a video or manga"
+   sets data-mopen on <html>: zoom (grow from where you tapped), up (slide), fade, off. Do not add #player / #reader animations elsewhere. */
+@keyframes sm-zoom{from{opacity:0;scale:.84;translate:0 32px}}
+@keyframes sm-up{from{opacity:0;translate:0 45%}}
+@keyframes sm-fade{from{opacity:0}}
+@keyframes sm-zoom-out{to{opacity:0;scale:.9;translate:0 28px}}
+@keyframes sm-up-out{to{opacity:0;translate:0 45%}}
+@keyframes sm-fade-out{to{opacity:0}}
+html{--sm-in:sm-zoom;--sm-out:sm-zoom-out}
+html[data-mopen=up]{--sm-in:sm-up;--sm-out:sm-up-out}
+html[data-mopen=fade]{--sm-in:sm-fade;--sm-out:sm-fade-out}
+html:not(.nofx):not(.m-still):not([data-mopen=off]) body :is(#player,#reader):not([hidden]){animation:var(--sm-in) .48s cubic-bezier(.22,1,.36,1);transform-origin:var(--ox,50%) var(--oy,50%)}
+html.sm-closing::view-transition-old(root){animation:var(--sm-out) .32s cubic-bezier(.4,0,.6,1) both;z-index:2;mix-blend-mode:normal;transform-origin:var(--ox,50%) var(--oy,50%)}
 html.sm-closing::view-transition-new(root){animation:none;mix-blend-mode:normal}
-@media (prefers-reduced-motion:reduce){body :is(#player,#reader){animation:none!important}}
 /* Cards: the picture eases closer under the mouse. */
 @media (hover:hover){
   html:not(.nofx):not(.m-still) :is(#grid,#mgrid) .card .th img{transition:scale .5s cubic-bezier(.22,1,.36,1)}

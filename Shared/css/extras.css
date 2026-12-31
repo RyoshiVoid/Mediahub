@@ -15,7 +15,6 @@ html.m-setting,html.m-setting body{overflow:hidden}
   #m-set .m-shead button{width:46px;height:46px;background:var(--claude-hover)}
   #m-set .m-grab{display:block;position:absolute;left:50%;top:9px;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:var(--claude-border-strong)}
 }
-.m-ghost{position:fixed;z-index:98000;pointer-events:none;border-radius:16px;background-size:cover;background-position:center}
 
 /* inside the window: no page header, the window has its own */
 html.embed,html.embed body{background:var(--claude-surface)!important}

@@ -136,7 +136,6 @@ html body img{max-width:100%}
 
 /* decorative effects from earlier releases: keep the JS, drop the paint */
 hbg-glow,hbg-ring,hbg-base,hbg-spin,fx-ring,fx-base,fx-spin,fx-hl,.portal,.orb{display:none!important}
-.fxghost{display:none!important}
 .logo::after{display:none!important}
 
 /* ---------- forms ---------- */
